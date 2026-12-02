@@ -31,6 +31,7 @@ import {
   LuSend as Send,
   LuCloudUpload as UploadCloud,
   LuPaperclip as Paperclip,
+  LuUsers as Users,
 } from 'react-icons/lu';
 import { Botao } from '../../components/Button';
 import { Cartao } from '../../components/Card';
@@ -40,13 +41,14 @@ import { useAutenticacao } from '../../contexts/AuthContext';
 import { soundEffects } from '../../services/soundEffects';
 import { api } from '../../services/api';
 import { formatarCursoPreco, formatarCategoria } from '../../utils/formatting';
+import { modosProgressao, progressaoDoCurso } from '../../utils/courseProgression';
 import { EsqueletoPagina } from '../../components/Skeleton';
 
 export const QuestionarioAulaEditor = ({ quiz: questionario, onChange: onAlterar }) => {
   const atualQuestionario = questionario || {
-    title: 'Questionário de Avaliação',
-    description: 'Responda às questões para validar a sua compreensão da aula.',
-    pontuacaoAprovacao: 70,
+    title: '',
+    description: '',
+    pontuacaoAprovacao: '',
     recompensaExperiencia: 50,
     questions: [],
   };
@@ -65,14 +67,14 @@ export const QuestionarioAulaEditor = ({ quiz: questionario, onChange: onAlterar
       question: '',
       type,
       explanation: '',
-      points: 10,
+      points: '',
       options:
         type === 'true-false'
           ? [
               {
                 id: 'opt-tf-1',
                 text: 'Verdadeiro',
-                isCorrect: true,
+                isCorrect: false,
               },
               {
                 id: 'opt-tf-2',
@@ -85,18 +87,18 @@ export const QuestionarioAulaEditor = ({ quiz: questionario, onChange: onAlterar
             : [
                 {
                   id: 'opt-1',
-                  text: 'Opção 1 (Correta)',
-                  isCorrect: true,
+                text: '',
+                isCorrect: false,
                 },
                 {
                   id: 'opt-2',
-                  text: 'Opção 2',
+                text: '',
                   isCorrect: false,
                 },
               ],
       gradingMode: type === 'open-ended' ? 'auto' : undefined,
       keywords: type === 'open-ended' ? [] : undefined,
-      minWords: type === 'open-ended' ? 10 : undefined,
+      minWords: type === 'open-ended' ? '' : undefined,
       expectedAnswer: '',
     };
 
@@ -110,12 +112,12 @@ export const QuestionarioAulaEditor = ({ quiz: questionario, onChange: onAlterar
         ...q,
         ...updates,
       };
-      if (updates.type === 'true-false' && (!seguinteQ.options || seguinteQ.options.length !== 2)) {
+      if (updates.type === 'true-false' && q.type !== 'true-false') {
         seguinteQ.options = [
           {
             id: 'opt-tf-1',
             text: 'Verdadeiro',
-            isCorrect: true,
+            isCorrect: false,
           },
           {
             id: 'opt-tf-2',
@@ -127,17 +129,17 @@ export const QuestionarioAulaEditor = ({ quiz: questionario, onChange: onAlterar
         updates.type &&
         updates.type !== 'true-false' &&
         updates.type !== 'open-ended' &&
-        (!seguinteQ.options || seguinteQ.options.length === 0)
+        (q.type === 'true-false' || !seguinteQ.options || seguinteQ.options.length === 0)
       ) {
         seguinteQ.options = [
           {
             id: 'opt-1',
-            text: 'Opção 1',
-            isCorrect: true,
+            text: '',
+            isCorrect: false,
           },
           {
             id: 'opt-2',
-            text: 'Opção 2',
+            text: '',
             isCorrect: false,
           },
         ];
@@ -165,7 +167,7 @@ export const QuestionarioAulaEditor = ({ quiz: questionario, onChange: onAlterar
     const optContar = pergunta.options.length + 1;
     const novoOpt = {
       id: `opt-${crypto.randomUUID()}-${optContar}`,
-      text: `Opção ${optContar}`,
+      text: '',
       isCorrect: false,
     };
 
@@ -263,7 +265,7 @@ export const QuestionarioAulaEditor = ({ quiz: questionario, onChange: onAlterar
             type="text"
             value={atualQuestionario.title}
             onChange={(evento) => tratarAtualizarCampo('title', evento.target.value)}
-            placeholder="Ex: Avaliação de React e TypeScript"
+            placeholder="Nome do questionário"
             className="course-builder-field"
           />
         </div>
@@ -273,9 +275,10 @@ export const QuestionarioAulaEditor = ({ quiz: questionario, onChange: onAlterar
             type="number"
             min={0}
             max={100}
-            value={atualQuestionario.pontuacaoAprovacao}
+            value={atualQuestionario.pontuacaoAprovacao ?? ''}
+            placeholder="70"
             onChange={(evento) =>
-              tratarAtualizarCampo('pontuacaoAprovacao', Number(evento.target.value) || 0)
+              tratarAtualizarCampo('pontuacaoAprovacao', evento.target.value === '' ? '' : Number(evento.target.value))
             }
             className="course-builder-field"
           />
@@ -350,10 +353,11 @@ export const QuestionarioAulaEditor = ({ quiz: questionario, onChange: onAlterar
                     <input
                       type="number"
                       min={1}
-                      value={q.points || 10}
+                      value={q.points ?? ''}
+                      placeholder="10"
                       onChange={(evento) =>
                         tratarAtualizarPergunta(q.id, {
-                          points: Number(evento.target.value) || 1,
+                          points: evento.target.value === '' ? '' : Number(evento.target.value),
                         })
                       }
                       className="course-builder-field-2"
@@ -438,10 +442,11 @@ export const QuestionarioAulaEditor = ({ quiz: questionario, onChange: onAlterar
                       <input
                         type="number"
                         min={1}
-                        value={q.minWords || 10}
+                        value={q.minWords ?? ''}
+                        placeholder="10"
                         onChange={(evento) =>
                           tratarAtualizarPergunta(q.id, {
-                            minWords: Number(evento.target.value) || 5,
+                            minWords: evento.target.value === '' ? '' : Number(evento.target.value),
                           })
                         }
                         className="course-builder-field-5"
@@ -587,6 +592,30 @@ const PRESET_THUMBNAILS = [
   },
 ];
 
+const etapasCurso = {
+  0: { nome: 'Formato', descricao: 'Com ou sem comunidade' },
+  1: { nome: 'Apresentação', descricao: 'Informações, capa e preço' },
+  2: { nome: 'Comunidade', descricao: 'Canais e salas da turma' },
+  3: { nome: 'Programa', descricao: 'Módulos, aulas e avaliações' },
+  4: { nome: 'Revisão', descricao: 'Conferir e enviar' },
+};
+
+function aulaPronta(aula) {
+  if (!aula.title?.trim()) return false;
+  if (aula.type === 'video') return Boolean(aula.urlVideo?.trim());
+  if (aula.type === 'quiz') {
+    const perguntas = aula.quiz?.questions || [];
+    return perguntas.length > 0 && perguntas.every((pergunta) => {
+      if (!pergunta.question?.trim()) return false;
+      if (pergunta.type === 'open-ended') return true;
+      const opcoes = pergunta.options || [];
+      return opcoes.length >= 2 && opcoes.every((opcao) => opcao.text?.trim()) &&
+        opcoes.some((opcao) => opcao.isCorrect);
+    });
+  }
+  return Boolean(aula.richArticle?.markdown?.trim() || aula.content?.trim());
+}
+
 export const CursoEditorPagina = () => {
   const navigate = useNavigate();
   const [pesquisarParametros] = useSearchParams();
@@ -594,17 +623,17 @@ export const CursoEditorPagina = () => {
   const isEditarModo = !!editarCursoId;
   const { user: utilizador } = useAutenticacao();
   const { toast: aviso } = useAvisos();
-  const inicialStepParametro = Number(pesquisarParametros.get('step'));
+  const inicialStepParametro = Number(pesquisarParametros.get('step') ?? 1);
   const [ativoStep, definirAtivoStep] = useState(
-    inicialStepParametro >= 1 && inicialStepParametro <= 4 ? inicialStepParametro : 1,
+    isEditarModo && Object.hasOwn(etapasCurso, inicialStepParametro) ? inicialStepParametro : isEditarModo ? 1 : 0,
   );
   const [isSubmitting, definirIsSubmitting] = useState(false);
   const [titulo, definirTitulo] = useState('');
   const [descricao, definirDescricao] = useState('');
-  const [categoria, definirCategoria] = useState('Programação & Software');
-  const [dificuldade, definirDificuldade] = useState('Iniciante');
-  const [language, definirLanguage] = useState('Português');
-  const [isGratuito, definirIsGratuito] = useState(true);
+  const [categoria, definirCategoria] = useState('');
+  const [dificuldade, definirDificuldade] = useState('');
+  const [language, definirLanguage] = useState('');
+  const [isGratuito, definirIsGratuito] = useState(null);
   const [preco, definirPreco] = useState('');
   const [precoReferencia, definirPrecoReferencia] = useState('');
   const [duracaoHoras, definirDuracaoHoras] = useState('');
@@ -612,41 +641,59 @@ export const CursoEditorPagina = () => {
   const [isCompressingThumb, definirIsCompressingThumb] = useState(false);
   const miniaturaEntradaRef = useRef(null);
 
-  // Dynamic Curso Outcomes, Requirements & Documents
-  const [aprendizagemOutcomes, definirAprendizagemOutcomes] = useState([
-    'Construção de projetos práticos e arquiteturas escaláveis.',
-    'Domínio de ferramentas, padrões modernos e boas práticas da indústria.',
-    'Resolução de desafios reais e técnicas de depuração avançada.',
-  ]);
-  const [requisitos, definirRequisitos] = useState([
-    'Computador com acesso à Internet e navegador web moderno.',
-    'Vontade de praticar e aplicar os exercícios de cada módulo.',
-  ]);
+  const [aprendizagemOutcomes, definirAprendizagemOutcomes] = useState(['']);
+  const [requisitos, definirRequisitos] = useState(['']);
   const [documentos, definirDocumentos] = useState([]);
   const [isUploadingDoc, definirIsUploadingDoc] = useState(false);
   const docEntradaRef = useRef(null);
-  const [temCommunity, definirTemCommunity] = useState(true);
+  const [temCommunity, definirTemCommunity] = useState(null);
+  const [modoProgressao, definirModoProgressao] = useState(null);
   const [existenteCommunity, definirExistenteCommunity] = useState(false);
-  const [canais, definirCanais] = useState([
-    {
-      id: 'ch-geral',
-      name: 'geral',
-      type: 'text',
-      modoAcesso: 'discussion',
-      topic: '',
-      perguntaOrientadora: '',
-      guidelines: '',
-    },
-  ]);
+  const [canais, definirCanais] = useState([]);
   const [expandedCanalIds, definirExpandedCanalIds] = useState(new Set());
   const [collapsedModuloIds, definirCollapsedModuloIds] = useState(new Set());
   const [modulos, definirModulos] = useState([]);
   const [publicacao, definirPublicacao] = useState(null);
   const guardadoCursoId = useRef(null);
   const savingCurso = useRef(false);
+  const conteudoEtapaRef = useRef(null);
   const [isCarregamentoCurso, definirIsCarregamentoCurso] = useState(isEditarModo);
 
-  // Outcome Handlers
+  const ordemEtapas = temCommunity ? [0, 1, 3, 2, 4] : [0, 1, 3, 4];
+  const indiceEtapa = ordemEtapas.indexOf(ativoStep);
+  const etapaAnterior = ordemEtapas[indiceEtapa - 1];
+  const etapaSeguinte = ordemEtapas[indiceEtapa + 1];
+  const totalAulas = modulos.reduce((total, modulo) => total + modulo.lessons.length, 0);
+  const pendencias = [];
+  if (ativoStep === 4) {
+    if (titulo.trim().length < 2 || !descricao.trim() || !categoria.trim()) {
+      pendencias.push({ etapa: 1, texto: 'Preenche o nome, a descrição e a categoria do curso.' });
+    }
+    if (isGratuito === null) pendencias.push({ etapa: 1, texto: 'Escolhe como os alunos se inscrevem.' });
+    if (isGratuito === false && !(Number(preco) > 0)) {
+      pendencias.push({ etapa: 1, texto: 'Define o preço do curso pago.' });
+    }
+    if (!modoProgressao) pendencias.push({ etapa: 3, texto: 'Escolhe como se desbloqueiam as aulas.' });
+    if (temCommunity && canais.some(({ name }) => !name.trim())) {
+      pendencias.push({ etapa: 2, texto: 'Dá um nome aos canais que adicionaste.' });
+    }
+    if (!modulos.length || modulos.some((modulo) => !modulo.title?.trim() || !modulo.lessons.length)) {
+      pendencias.push({ etapa: 3, texto: 'Adiciona pelo menos um módulo. Cada módulo precisa de um título e de uma aula.' });
+    }
+    if (modulos.some((modulo) => modulo.lessons.some((aula) => !aulaPronta(aula)))) {
+      pendencias.push({ etapa: 3, texto: 'Completa os títulos e o conteúdo das aulas e as perguntas dos questionários.' });
+    }
+  }
+
+  function irParaEtapa(etapa) {
+    soundEffects.play('click');
+    definirAtivoStep(etapa);
+    requestAnimationFrame(() => {
+      conteudoEtapaRef.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
+      conteudoEtapaRef.current?.focus({ preventScroll: true });
+    });
+  }
+
   const tratarAdicionarResultado = () => {
     soundEffects.play('click');
     definirAprendizagemOutcomes((anterior) => [...anterior, '']);
@@ -667,7 +714,6 @@ export const CursoEditorPagina = () => {
     definirAprendizagemOutcomes((anterior) => anterior.filter((_, idx) => idx !== indice));
   };
 
-  // Requirement Handlers
   const tratarAdicionarRequisito = () => {
     soundEffects.play('click');
     definirRequisitos((anterior) => [...anterior, '']);
@@ -688,7 +734,6 @@ export const CursoEditorPagina = () => {
     definirRequisitos((anterior) => anterior.filter((_, idx) => idx !== indice));
   };
 
-  // Document / PDF Upload Handlers
   const tratarDocumentoCarregar = async (evento) => {
     const files = Array.from(evento.target.files || []);
     if (!files.length) return;
@@ -783,11 +828,11 @@ export const CursoEditorPagina = () => {
           'personal-development': 'Desenvolvimento Pessoal',
         };
         const rawCat = curso.category || '';
-        const mappedCat = catMap[rawCat.toLowerCase()] || rawCat || 'Programação & Software';
+        const mappedCat = catMap[rawCat.toLowerCase()] || rawCat;
 
         definirCategoria(mappedCat);
-        definirDificuldade(curso.difficulty || 'Iniciante');
-        definirLanguage(curso.language || 'Português');
+        definirDificuldade(curso.difficulty || '');
+        definirLanguage(curso.language || '');
         definirIsGratuito(curso.eGratuito !== undefined ? !!curso.eGratuito : true);
         definirPrecoReferencia(curso.precoReferencia == null ? '' : String(curso.precoReferencia));
         definirPreco(
@@ -796,13 +841,14 @@ export const CursoEditorPagina = () => {
             : '',
         );
         definirDuracaoHoras(
-          curso.duracaoHoras !== undefined && curso.duracaoHoras !== null
-            ? String(curso.duracaoHoras)
-            : '',
+          curso.duracaoHoras > 0 ? String(curso.duracaoHoras) : '',
         );
         definirMiniaturaUrl(curso.urlMiniatura || '');
-        definirTemCommunity(Boolean(curso.idEspaco));
-        definirExistenteCommunity(Boolean(curso.idEspaco));
+        definirModoProgressao(progressaoDoCurso(curso.modoProgressao).id);
+        const temEspaco = Boolean(curso.hasCommunity ?? curso.idEspaco);
+        definirTemCommunity(temEspaco);
+        definirExistenteCommunity(temEspaco);
+        if (!temEspaco) definirAtivoStep((etapa) => etapa === 2 ? 0 : etapa);
         definirPublicacao(curso);
         if (Array.isArray(curso.learningOutcomes)) {
           definirAprendizagemOutcomes(
@@ -825,7 +871,7 @@ export const CursoEditorPagina = () => {
               name: c.name,
               type: c.type || (c.eVoz ? 'voice' : 'text'),
               modoAcesso: c.modoAcesso || 'discussion',
-              modoVoz: 'open',
+              modoVoz: c.modoVoz || 'open',
               topic: c.topic || '',
               perguntaOrientadora: c.perguntaOrientadora || '',
               guidelines: c.guidelines || '',
@@ -844,11 +890,11 @@ export const CursoEditorPagina = () => {
                 ? m.lessons.map((l) => ({
                     id: l.id,
                     title: l.title,
-                    type: l.type || 'video',
+                    type: l.type === 'article' ? 'text' : l.type || 'video',
                     content: l.content || '',
                     urlVideo: l.urlVideo || '',
-                    duracaoMinutos: l.duracaoMinutos || 15,
-                    recompensaExperiencia: l.recompensaExperiencia || 25,
+                    duracaoMinutos: l.duracaoMinutos > 0 ? l.duracaoMinutos : '',
+                    recompensaExperiencia: l.recompensaExperiencia ?? 25,
                     quiz: l.quiz || null,
                     richArticle: l.richArticle || null,
                   }))
@@ -887,16 +933,15 @@ export const CursoEditorPagina = () => {
   const tratarAdicionarCanal = (type) => {
     soundEffects.play('click');
 
-    const contar = canais.filter((c) => c.type === type).length + 1;
     const novoChan = {
       id: `ch-${crypto.randomUUID()}`,
-      name: type === 'voice' ? `sala-ao-vivo-${contar}` : `novo-canal-${contar}`,
+      name: '',
       type,
       modoAcesso: type === 'text' ? 'discussion' : type === 'qa' ? 'qa' : undefined,
       modoVoz: type === 'voice' ? 'open' : undefined,
-      topic: 'Canal de interação da comunidade.',
+      topic: '',
       perguntaOrientadora: '',
-      guidelines: 'Comunique de forma cordial e profissional.',
+      guidelines: '',
     };
 
     definirCanais((anterior) => [...anterior, novoChan]);
@@ -929,16 +974,6 @@ export const CursoEditorPagina = () => {
 
   const tratarRemoverCanal = (id) => {
     soundEffects.play('click');
-    if (canais.length <= 1) {
-      aviso({
-        title: 'Atenção',
-        message: 'O curso deve conter pelo menos 1 canal.',
-        type: 'error',
-      });
-
-      return;
-    }
-
     if (
       isEditarModo &&
       !String(id).startsWith('ch-') &&
@@ -953,9 +988,9 @@ export const CursoEditorPagina = () => {
 
     const novoMod = {
       id: `mod-${crypto.randomUUID()}`,
-      title: `Módulo ${modulos.length + 1}`,
+      title: '',
       description: '',
-      modoDesbloqueio: 'instant',
+      modoDesbloqueio: '',
       lessons: [],
     };
 
@@ -1031,12 +1066,11 @@ export const CursoEditorPagina = () => {
     definirModulos((anterior) =>
       anterior.map((m) => {
         if (m.id !== modId) return m;
-        const contar = m.lessons.length + 1;
         const novoLes = {
           id: `les-${crypto.randomUUID()}`,
-          title: `Aula ${contar}`,
+          title: '',
           type: aulaType,
-          duracaoMinutos: 15,
+          duracaoMinutos: '',
           urlVideo: '',
           content: '',
           recompensaExperiencia: 25,
@@ -1052,7 +1086,7 @@ export const CursoEditorPagina = () => {
           novoLes.quiz = {
             title: '',
             description: '',
-            pontuacaoAprovacao: 70,
+            pontuacaoAprovacao: '',
             recompensaExperiencia: 50,
             questions: [],
           };
@@ -1172,14 +1206,23 @@ export const CursoEditorPagina = () => {
 
   const tratarPublicar = async (publicar = true) => {
     if (savingCurso.current) return;
-    if (!titulo.trim()) {
+    if (temCommunity === null) {
+      irParaEtapa(0);
+      return;
+    }
+    if (titulo.trim().length < 2) {
       aviso({
-        title: 'Campo Obrigatório',
-        message: 'Por favor, introduza o título do curso no Passo 1.',
+        title: 'Falta o nome do curso',
+        message: 'Introduz um nome com pelo menos dois caracteres na apresentação.',
         type: 'error',
       });
-      definirAtivoStep(1);
+      irParaEtapa(1);
 
+      return;
+    }
+    if (temCommunity && canais.some(({ name }) => !name.trim())) {
+      aviso({ title: 'Falta o nome de um canal', message: 'Dá um nome aos canais que adicionaste antes de guardar.', type: 'error' });
+      irParaEtapa(2);
       return;
     }
 
@@ -1192,9 +1235,9 @@ export const CursoEditorPagina = () => {
         category: categoria,
         difficulty: dificuldade,
         language,
-        price: isGratuito ? 0 : Number(preco || 0),
-        precoReferencia: isGratuito || !precoReferencia ? null : Number(precoReferencia),
-        eGratuito: isGratuito,
+        price: isGratuito === false ? Number(preco || 0) : 0,
+        precoReferencia: isGratuito === false && precoReferencia ? Number(precoReferencia) : null,
+        eGratuito: isGratuito !== false,
         estaPublicado: false,
         atualizadoEmEsperado: publicacao?.atualizadoEm,
         duracaoHoras: Number(duracaoHoras || 0),
@@ -1203,6 +1246,7 @@ export const CursoEditorPagina = () => {
         requirements: (requisitos || []).map((r) => r.trim()).filter(Boolean),
         documents: documentos || [],
         hasCommunity: temCommunity,
+        modoProgressao: modoProgressao || 'instant',
         channels: temCommunity ? canais : [],
         modules: modulos,
       };
@@ -1218,6 +1262,7 @@ export const CursoEditorPagina = () => {
       const { data: guardado } = await api.get(`/formador/cursos/${resultadoId}`);
 
       definirPublicacao(guardado);
+      definirExistenteCommunity(Boolean(guardado.hasCommunity ?? guardado.idEspaco));
       if (publicar) await api.post(`/formador/cursos/${resultadoId}/submeter-revisao`);
       aviso({
         title: publicar ? 'Curso enviado para revisão' : 'Rascunho guardado',
@@ -1266,12 +1311,12 @@ export const CursoEditorPagina = () => {
                 </h1>
               </div>
               <p className="course-builder-description-5">
-                Organize os módulos, as aulas e a comunidade do curso.
+                {isEditarModo ? titulo : 'Escolhe o formato, prepara o programa e revê o curso.'}
               </p>
             </div>
           </div>
 
-          <div className="course-builder-panel-25">
+          {ativoStep !== 0 && <div className="course-builder-panel-25">
             <Botao
               variant="secondary"
               size="sm"
@@ -1280,79 +1325,70 @@ export const CursoEditorPagina = () => {
             >
               Guardar rascunho
             </Botao>
-            <Botao
-              variant="primary"
-              size="sm"
-              leftIcon={<Send className="course-builder-trash2" />}
-              isLoading={isSubmitting}
-              onClick={() => tratarPublicar(true)}
-              className="course-builder-button-11"
-            >
-              <span>Enviar para revisão</span>
-            </Botao>
-          </div>
+          </div>}
         </div>
       </header>
 
       <div className="course-builder-main">
         {publicacao && <CursoParecer course={publicacao} />}
-        <div className="editor-workspace">
-          <nav
+        <div className={`editor-workspace${ativoStep === 0 ? ' editor-workspace--format' : ''}`}>
+          {ativoStep !== 0 && <nav
             aria-label="Progresso da criação do curso"
             className="course-builder-navigation"
           >
-            <p className="editor-nav-title">Organizar o curso</p>
+            <p className="editor-nav-title">Etapas do curso</p>
             <div className="course-builder-panel-26">
-              {[
-                {
-                  num: 1,
-                  short: '1. Identidade',
-                  label: 'Apresentação',
-                  description: 'Informações, imagem e preço',
-                },
-                {
-                  num: 2,
-                  short: '2. Canais',
-                  label: 'Comunidade',
-                  description: 'Canais e acesso dos alunos',
-                },
-                {
-                  num: 3,
-                  short: '3. Aulas',
-                  label: 'Conteúdos',
-                  description: 'Módulos, aulas e recursos',
-                },
-                {
-                  num: 4,
-                  short: '4. Publicar',
-                  label: 'Revisão',
-                  description: 'Conferir antes de enviar',
-                },
-              ].map((st) => {
-                const isAtual = ativoStep === st.num;
+              {ordemEtapas.map((etapa, indice) => {
+                const isAtual = ativoStep === etapa;
+                const { nome, descricao: resumo } = etapasCurso[etapa];
 
                 return (
                   <button
-                    key={st.num}
+                    key={etapa}
                     type="button"
                     aria-current={isAtual ? 'step' : undefined}
-                    onClick={() => {
-                      soundEffects.play('click');
-                      definirAtivoStep(st.num);
-                    }}
+                    disabled={isSubmitting}
+                    onClick={() => irParaEtapa(etapa)}
                     className={`course-builder-button-12 ${isAtual ? 'course-builder-button-13' : 'course-builder-button-14'}`}
                   >
-                    <span className="editor-step-number">{st.num}</span>
+                    <span className="editor-step-number">{indice + 1}</span>
                     <span className="editor-step-text">
-                      <strong>{st.label}</strong>
-                      <small>{st.description}</small>
+                      <strong>{nome}</strong>
+                      <small>{resumo}</small>
                     </span>
                   </button>
                 );
               })}
             </div>
-          </nav>
-          <div className="editor-content">
+          </nav>}
+          <section className="editor-content" ref={conteudoEtapaRef} tabIndex={-1} aria-label={etapasCurso[ativoStep].nome}>
+            {ativoStep === 0 && (
+              <div className="editor-format">
+                <div className="editor-format__intro">
+                  <h2>Como vai funcionar o curso?</h2>
+                  <p>As duas opções incluem aulas, recursos e avaliações. A comunidade acrescenta um espaço privado para a turma.</p>
+                </div>
+                <fieldset className="editor-format__choices" disabled={isSubmitting}>
+                  <legend className="editor-format__legend">Formato do curso</legend>
+                  <label className="editor-format__choice">
+                    <input type="radio" name="course-community" checked={temCommunity === false}
+                      disabled={existenteCommunity} onChange={() => definirTemCommunity(false)} />
+                    <BookOpen aria-hidden="true" />
+                    <strong>Sem comunidade</strong>
+                    <span>Os alunos seguem os módulos e as aulas ao seu ritmo.</span>
+                  </label>
+                  <label className="editor-format__choice">
+                    <input type="radio" name="course-community" checked={temCommunity === true}
+                      onChange={() => definirTemCommunity(true)} />
+                    <Users aria-hidden="true" />
+                    <strong>Com comunidade</strong>
+                    <span>A turma pode conversar, tirar dúvidas e participar em salas de voz.</span>
+                  </label>
+                </fieldset>
+                {existenteCommunity && <p className="editor-format__note">A comunidade está ativa. Os canais e as conversas deste curso são preservados.</p>}
+                {temCommunity === false && !existenteCommunity && <p className="editor-format__note">Podes ativar a comunidade mais tarde no editor.</p>}
+              </div>
+            )}
             {ativoStep === 1 && (
               <div className="course-builder-panel-27">
                 <Cartao className="course-builder-card">
@@ -1379,6 +1415,7 @@ export const CursoEditorPagina = () => {
                       <input
                         id="curso-nome"
                         type="text"
+                        maxLength={160}
                         value={titulo}
                         onChange={(evento) => definirTitulo(evento.target.value)}
                         placeholder="Ex.: Introdução à programação"
@@ -1404,9 +1441,10 @@ export const CursoEditorPagina = () => {
                     </div>
 
                     <div className="course-builder-panel-31">
-                      <label className="course-builder-field-label-2">Categoria</label>
+                      <label htmlFor="curso-categoria" className="course-builder-field-label-2">Categoria</label>
                       <div className="course-builder-panel-32">
                         <Seletor
+                          id="curso-categoria"
                           value={categoria}
                           onChange={(evento) => definirCategoria(evento.target.value)}
                           className="course-builder-select-2 subtle-shadow"
@@ -1418,6 +1456,7 @@ export const CursoEditorPagina = () => {
                           <option value="Programação & Software">
                             Programação & Engenharia de Software
                           </option>
+                          <option value="data">Dados & Bases de Dados</option>
                           <option value="Design & Criatividade">
                             UI/UX Design, Criatividade & Artes
                           </option>
@@ -1466,7 +1505,7 @@ export const CursoEditorPagina = () => {
                       </div>
                     </div>
 
-                    {/* Upload de Capa com Suporte a Drag & Drop */}
+
                     <div className="course-builder-panel-30">
                       <label className="course-builder-field-label-2">
                         Imagem de Capa (Arraste e solte o ficheiro ou carregue)
@@ -1583,283 +1622,236 @@ export const CursoEditorPagina = () => {
                   </Cartao>
                 </div>
 
-                {/* Competências & O que vai aprender */}
-                <Cartao className="course-builder-card">
-                  <div className="course-builder-panel-45">
-                    <div>
-                      <h3 className="course-builder-heading">
-                        <Sparkles className="course-builder-book-open" />
-                        <span>Competências & O que vai aprender</span>
-                      </h3>
-                      <p className="course-builder-description-6">
-                        Pontos-chave visíveis para os alunos sobre os conhecimentos práticos
-                        adquiridos no curso.
-                      </p>
-                    </div>
-                    <Botao
-                      type="button"
-                      variant="secondary"
-                      size="sm"
-                      leftIcon={<Plus className="course-builder-trash2" />}
-                      onClick={tratarAdicionarResultado}
-                      className="course-builder-button-22"
-                    >
-                      Adicionar Competência
-                    </Botao>
-                  </div>
+                <details className="editor-extra">
+                  <summary>
+                    <span>Objetivos, requisitos e materiais</span>
+                    <ChevronDown aria-hidden="true" />
+                  </summary>
+                  <div className="editor-extra__content">
 
-                  <div className="course-builder-panel-5">
-                    {aprendizagemOutcomes.map((resultado, idx) => (
-                      <div
-                        key={idx}
-                        className="course-builder-panel-11"
-                      >
-                        <div className="course-builder-panel-46">{idx + 1}</div>
-                        <input
-                          type="text"
-                          value={resultado}
-                          onChange={(evento) => tratarAtualizarResultado(idx, evento.target.value)}
-                          placeholder={`ex: Construção de APIs REST escaláveis com Node.js e Express...`}
-                          className="course-builder-field-13"
-                        />
-                        {aprendizagemOutcomes.length > 1 && (
-                          <button
-                            type="button"
-                            onClick={() => tratarRemoverResultado(idx)}
-                            className="course-builder-button-23"
-                            title="Remover competência"
-                          >
-                            <Trash2 className="course-builder-trash2" />
-                          </button>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </Cartao>
-
-                {/* Requisitos e Pré-requisitos */}
-                <Cartao className="course-builder-card">
-                  <div className="course-builder-panel-45">
-                    <div>
-                      <h3 className="course-builder-heading">
-                        <CheckCircle2 className="course-builder-dollar-sign" />
-                        <span>Requisitos e Pré-requisitos</span>
-                      </h3>
-                      <p className="course-builder-description-6">
-                        Ferramentas, conhecimentos ou equipamentos necessários antes de iniciar o
-                        curso.
-                      </p>
-                    </div>
-                    <Botao
-                      type="button"
-                      variant="secondary"
-                      size="sm"
-                      leftIcon={<Plus className="course-builder-trash2" />}
-                      onClick={tratarAdicionarRequisito}
-                      className="course-builder-button-22"
-                    >
-                      Adicionar Requisito
-                    </Botao>
-                  </div>
-
-                  <div className="course-builder-panel-5">
-                    {requisitos.map((pedidoItem, idx) => (
-                      <div
-                        key={idx}
-                        className="course-builder-panel-11"
-                      >
-                        <div className="course-builder-panel-47">{idx + 1}</div>
-                        <input
-                          type="text"
-                          value={pedidoItem}
-                          onChange={(evento) => tratarAtualizarRequisito(idx, evento.target.value)}
-                          placeholder={`ex: Conhecimentos básicos de JavaScript e lógica de programação...`}
-                          className="course-builder-field-13"
-                        />
-                        {requisitos.length > 1 && (
-                          <button
-                            type="button"
-                            onClick={() => tratarRemoverRequisito(idx)}
-                            className="course-builder-button-23"
-                            title="Remover requisito"
-                          >
-                            <Trash2 className="course-builder-trash2" />
-                          </button>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </Cartao>
-
-                {/* Documentos e Ficheiros de Apoio (PDFs, Materiais) */}
-                <Cartao className="course-builder-card">
-                  <div className="course-builder-panel-45">
-                    <div>
-                      <h3 className="course-builder-heading">
-                        <Paperclip className="course-builder-paperclip" />
-                        <span>Documentos & Ficheiros de Apoio (PDF, Guias, Zip)</span>
-                      </h3>
-                      <p className="course-builder-description-6">
-                        Anexe PDFs, sebentas, resumos e ficheiros de apoio para download pelos
-                        alunos inscritos.
-                      </p>
-                    </div>
-                    <div>
-                      <input
-                        ref={docEntradaRef}
-                        type="file"
-                        multiple
-                        accept=".pdf,.txt,.png,.jpg,.jpeg,.webp"
-                        onChange={tratarDocumentoCarregar}
-                        className="course-builder-field-8"
-                      />
-                      <Botao
-                        type="button"
-                        variant="secondary"
-                        size="sm"
-                        leftIcon={<UploadCloud className="course-builder-trash2" />}
-                        isLoading={isUploadingDoc}
-                        onClick={() => docEntradaRef.current?.click()}
-                        className="course-builder-button-24"
-                      >
-                        Carregar Ficheiros (PDF / ZIP)
-                      </Botao>
-                    </div>
-                  </div>
-
-                  {documentos.length === 0 ? (
-                    <div
-                      onClick={() => docEntradaRef.current?.click()}
-                      className="course-builder-panel-48"
-                    >
-                      <UploadCloud className="course-builder-upload-cloud" />
-                      <p className="course-builder-field-label-2">
-                        Clique aqui para carregar apontamentos ou documentos em PDF
-                      </p>
-                      <p className="course-builder-description-7">
-                        PDF, TXT, JPG, PNG ou WebP até 2 MB; máximo de 4 MB no total.
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="course-builder-panel-49">
-                      {documentos.map((doc, dIdx) => (
-                        <div
-                          key={doc.id || dIdx}
-                          className="course-builder-panel-50 subtle-shadow"
-                        >
-                          <div className="course-builder-panel-51">
-                            <div className="course-builder-panel-52">{doc.type || 'PDF'}</div>
-                            <div className="course-builder-panel-24">
-                              <input
-                                type="text"
-                                value={doc.title}
-                                onChange={(evento) => {
-                                  const val = evento.target.value;
-
-                                  definirDocumentos((anterior) =>
-                                    anterior.map((d, idx) =>
-                                      idx === dIdx
-                                        ? {
-                                            ...d,
-                                            title: val,
-                                          }
-                                        : d,
-                                    ),
-                                  );
-                                }}
-                                className="course-builder-field-14"
-                                placeholder="Nome do Documento"
-                              />
-                              <p className="course-builder-description-8">
-                                {doc.sizeBytes
-                                  ? `${(doc.sizeBytes / 1024 / 1024).toFixed(2)} MB`
-                                  : 'Ficheiro anexado'}{' '}
-                                • {doc.fileName || 'documento'}
-                              </p>
-                            </div>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => tratarRemoverDocumento(doc.id)}
-                            className="course-builder-button-25"
-                            title="Remover ficheiro"
-                          >
-                            <Trash2 className="course-builder-plus" />
-                          </button>
+                    <Cartao className="course-builder-card">
+                      <div className="course-builder-panel-45">
+                        <div>
+                          <h3 className="course-builder-heading">
+                            <Sparkles className="course-builder-book-open" />
+                            <span>O que os alunos vão aprender</span>
+                          </h3>
+                          <p className="course-builder-description-6">
+                            Indica as competências que os alunos vão desenvolver.
+                          </p>
                         </div>
-                      ))}
-                    </div>
-                  )}
-                </Cartao>
+                        <Botao
+                          type="button"
+                          variant="secondary"
+                          size="sm"
+                          leftIcon={<Plus className="course-builder-trash2" />}
+                          onClick={tratarAdicionarResultado}
+                          className="course-builder-button-22"
+                        >
+                          Adicionar objetivo
+                        </Botao>
+                      </div>
 
-                <div className="course-builder-panel-53">
-                  <Botao
-                    variant="primary"
-                    onClick={() => {
-                      soundEffects.play('click');
-                      definirAtivoStep(2);
-                    }}
-                    rightIcon={<ArrowRight className="course-builder-trash2" />}
-                    className="course-builder-button-26"
-                  >
-                    Continuar para Comunidade
-                  </Botao>
-                </div>
+                      <div className="course-builder-panel-5">
+                        {aprendizagemOutcomes.map((resultado, idx) => (
+                          <div
+                            key={idx}
+                            className="course-builder-panel-11"
+                          >
+                            <div className="course-builder-panel-46">{idx + 1}</div>
+                            <input
+                              type="text"
+                              value={resultado}
+                              onChange={(evento) => tratarAtualizarResultado(idx, evento.target.value)}
+                              placeholder={`ex: Construção de APIs REST escaláveis com Node.js e Express...`}
+                              className="course-builder-field-13"
+                            />
+                            {aprendizagemOutcomes.length > 1 && (
+                              <button
+                                type="button"
+                                onClick={() => tratarRemoverResultado(idx)}
+                                className="course-builder-button-23"
+                                title="Remover competência"
+                              >
+                                <Trash2 className="course-builder-trash2" />
+                              </button>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </Cartao>
+
+
+                    <Cartao className="course-builder-card">
+                      <div className="course-builder-panel-45">
+                        <div>
+                          <h3 className="course-builder-heading">
+                            <CheckCircle2 className="course-builder-dollar-sign" />
+                            <span>Requisitos</span>
+                          </h3>
+                          <p className="course-builder-description-6">
+                            Ferramentas, conhecimentos ou equipamentos necessários antes de iniciar o
+                            curso.
+                          </p>
+                        </div>
+                        <Botao
+                          type="button"
+                          variant="secondary"
+                          size="sm"
+                          leftIcon={<Plus className="course-builder-trash2" />}
+                          onClick={tratarAdicionarRequisito}
+                          className="course-builder-button-22"
+                        >
+                          Adicionar requisito
+                        </Botao>
+                      </div>
+
+                      <div className="course-builder-panel-5">
+                        {requisitos.map((pedidoItem, idx) => (
+                          <div
+                            key={idx}
+                            className="course-builder-panel-11"
+                          >
+                            <div className="course-builder-panel-47">{idx + 1}</div>
+                            <input
+                              type="text"
+                              value={pedidoItem}
+                              onChange={(evento) => tratarAtualizarRequisito(idx, evento.target.value)}
+                              placeholder={`ex: Conhecimentos básicos de JavaScript e lógica de programação...`}
+                              className="course-builder-field-13"
+                            />
+                            {requisitos.length > 1 && (
+                              <button
+                                type="button"
+                                onClick={() => tratarRemoverRequisito(idx)}
+                                className="course-builder-button-23"
+                                title="Remover requisito"
+                              >
+                                <Trash2 className="course-builder-trash2" />
+                              </button>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </Cartao>
+
+
+                    <Cartao className="course-builder-card">
+                      <div className="course-builder-panel-45">
+                        <div>
+                          <h3 className="course-builder-heading">
+                            <Paperclip className="course-builder-paperclip" />
+                            <span>Documentos & Ficheiros de Apoio (PDF, Guias, Zip)</span>
+                          </h3>
+                          <p className="course-builder-description-6">
+                            Anexe PDFs, sebentas, resumos e ficheiros de apoio para download pelos
+                            alunos inscritos.
+                          </p>
+                        </div>
+                        <div>
+                          <input
+                            ref={docEntradaRef}
+                            type="file"
+                            multiple
+                            accept=".pdf,.txt,.png,.jpg,.jpeg,.webp"
+                            onChange={tratarDocumentoCarregar}
+                            className="course-builder-field-8"
+                          />
+                          <Botao
+                            type="button"
+                            variant="secondary"
+                            size="sm"
+                            leftIcon={<UploadCloud className="course-builder-trash2" />}
+                            isLoading={isUploadingDoc}
+                            onClick={() => docEntradaRef.current?.click()}
+                            className="course-builder-button-24"
+                          >
+                            Anexar ficheiros
+                          </Botao>
+                        </div>
+                      </div>
+
+                      {documentos.length === 0 ? (
+                        <button
+                          type="button"
+                          onClick={() => docEntradaRef.current?.click()}
+                          className="course-builder-panel-48"
+                        >
+                          <UploadCloud className="course-builder-upload-cloud" aria-hidden="true" />
+                          <span className="course-builder-field-label-2">Selecionar materiais de apoio</span>
+                          <span className="course-builder-description-7">
+                            PDF, TXT, JPG, PNG ou WebP até 2 MB; máximo de 4 MB no total.
+                          </span>
+                        </button>
+                      ) : (
+                        <div className="course-builder-panel-49">
+                          {documentos.map((doc, dIdx) => (
+                            <div
+                              key={doc.id || dIdx}
+                              className="course-builder-panel-50 subtle-shadow"
+                            >
+                              <div className="course-builder-panel-51">
+                                <div className="course-builder-panel-52">{doc.type || 'PDF'}</div>
+                                <div className="course-builder-panel-24">
+                                  <input
+                                    type="text"
+                                    value={doc.title}
+                                    onChange={(evento) => {
+                                      const val = evento.target.value;
+
+                                      definirDocumentos((anterior) =>
+                                        anterior.map((d, idx) =>
+                                          idx === dIdx
+                                            ? {
+                                                ...d,
+                                                title: val,
+                                              }
+                                            : d,
+                                        ),
+                                      );
+                                    }}
+                                    className="course-builder-field-14"
+                                    placeholder="Nome do Documento"
+                                  />
+                                  <p className="course-builder-description-8">
+                                    {doc.sizeBytes
+                                      ? `${(doc.sizeBytes / 1024 / 1024).toFixed(2)} MB`
+                                      : 'Ficheiro anexado'}{' '}
+                                    • {doc.fileName || 'documento'}
+                                  </p>
+                                </div>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => tratarRemoverDocumento(doc.id)}
+                                className="course-builder-button-25"
+                                title="Remover ficheiro"
+                              >
+                                <Trash2 className="course-builder-plus" />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </Cartao>
+                  </div>
+                </details>
+
               </div>
             )}
 
-            {ativoStep === 2 && (
+            {ativoStep === 2 && temCommunity && (
               <div className="course-builder-panel-27">
-                <Cartao className="course-builder-card">
-                  <h2 className="course-builder-heading">Tipo de curso</h2>
-                  <p className="course-builder-description-6">
-                    Escolha se o curso inclui chats e salas de chamada para a turma.
-                  </p>
-                  <fieldset className="course-community-choice">
-                    <legend>Comunidade do curso</legend>
-                    <label>
-                      <input
-                        type="radio"
-                        name="course-community"
-                        checked={temCommunity}
-                        onChange={() => definirTemCommunity(true)}
-                      />{' '}
-                      Com comunidade <span>Chats, fóruns e chamadas ao vivo.</span>
-                    </label>
-                    <label>
-                      <input
-                        type="radio"
-                        name="course-community"
-                        checked={!temCommunity}
-                        disabled={existenteCommunity}
-                        onChange={() => definirTemCommunity(false)}
-                      />{' '}
-                      Sem comunidade <span>Apenas módulos, aulas e avaliações.</span>
-                    </label>
-                  </fieldset>
-                  {existenteCommunity && (
-                    <p className="course-builder-description-6">
-                      Este curso já tem uma comunidade. Os canais e as conversas existentes serão
-                      conservados.
-                    </p>
-                  )}
-                  {!temCommunity && (
-                    <p className="course-builder-description-6">
-                      Pode ativar a comunidade mais tarde ao editar o curso.
-                    </p>
-                  )}
-                </Cartao>
                 {temCommunity && (
                   <Cartao className="course-builder-card">
                     <div className="course-builder-panel-55">
                       <div>
                         <h2 className="course-builder-heading">
                           <Hash className="course-builder-book-open" />
-                          Canais de Texto e Fóruns da Comunidade
+                          Canais e salas da turma
                         </h2>
                         <p className="course-builder-description-6">
-                          Configure quais canais são puramente informativos (apenas leitura) e quais
-                          permitem discussão aberta.
+                          Organiza espaços para avisos, perguntas, conversas e chamadas ao vivo.
                         </p>
                       </div>
                       <div className="course-builder-panel-11">
@@ -1870,7 +1862,7 @@ export const CursoEditorPagina = () => {
                           leftIcon={<Plus className="course-builder-trash2" />}
                           className="course-builder-button-30"
                         >
-                          + Canal de Texto
+                          Canal de texto
                         </Botao>
                         <Botao
                           size="sm"
@@ -1879,12 +1871,13 @@ export const CursoEditorPagina = () => {
                           leftIcon={<Volume2 className="course-builder-trash2" />}
                           className="course-builder-button-31"
                         >
-                          + Sala ao Vivo
+                          Sala de voz
                         </Botao>
                       </div>
                     </div>
 
                     <div className="course-builder-panel-5">
+                      {!canais.length && <p className="editor-format__note">Ainda não há canais.</p>}
                       {canais.map((chan) => {
                         const isVoz = chan.type === 'voice';
                         const isAnnouncement = chan.modoAcesso === 'announcement';
@@ -1908,6 +1901,8 @@ export const CursoEditorPagina = () => {
                                 <input
                                   type="text"
                                   value={chan.name}
+                                  aria-label="Nome do canal"
+                                  placeholder="Nome do canal"
                                   onChange={(evento) =>
                                     tratarAtualizarCanal(chan.id, 'name', evento.target.value)
                                   }
@@ -2023,43 +2018,34 @@ export const CursoEditorPagina = () => {
                   </Cartao>
                 )}
 
-                <div className="course-builder-panel-66">
-                  <Botao
-                    variant="secondary"
-                    onClick={() => {
-                      soundEffects.play('click');
-                      definirAtivoStep(1);
-                    }}
-                    leftIcon={<ArrowLeft className="course-builder-trash2" />}
-                    className="course-builder-button-34"
-                  >
-                    Voltar
-                  </Botao>
-                  <Botao
-                    variant="primary"
-                    onClick={() => {
-                      soundEffects.play('click');
-                      definirAtivoStep(3);
-                    }}
-                    rightIcon={<ArrowRight className="course-builder-trash2" />}
-                    className="course-builder-button-26"
-                  >
-                    Continuar para Aulas & Módulos
-                  </Botao>
-                </div>
               </div>
             )}
 
             {ativoStep === 3 && (
               <div className="course-builder-panel-27">
+                <Cartao className="course-builder-card editor-progression">
+                  <fieldset>
+                    <legend>Como se desbloqueiam as aulas?</legend>
+                    <p>Escolhe a ordem que os alunos devem seguir depois de se inscreverem.</p>
+                    <div className="editor-progression__choices">
+                      {modosProgressao.map(({ id, titulo, descricao: resumo }) => (
+                        <label key={id}>
+                          <input type="radio" name="course-progression" value={id} checked={modoProgressao === id}
+                            onChange={() => definirModoProgressao(id)} />
+                          <span><strong>{titulo}</strong><small>{resumo}</small></span>
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
+                </Cartao>
                 <div className="course-builder-panel-67">
                   <div>
                     <h2 className="course-builder-heading">
                       <Layers className="course-builder-book-open" />
-                      Estrutura Curricular & Aulas
+                      Módulos e aulas
                     </h2>
                     <p className="course-builder-description-6">
-                      Adicione os módulos e as aulas do seu curso ao seu próprio ritmo.
+                      Divide o curso em módulos e adiciona vídeos, textos, questionários, recursos ou projetos.
                     </p>
                   </div>
 
@@ -2069,7 +2055,7 @@ export const CursoEditorPagina = () => {
                       leftIcon={<Plus className="course-builder-trash2" />}
                       className="course-builder-button-35"
                     >
-                      + Novo Módulo
+                      Novo módulo
                     </Botao>
                   </div>
                 </div>
@@ -2079,10 +2065,9 @@ export const CursoEditorPagina = () => {
                     <div className="course-builder-panel-69">
                       <Layers className="course-builder-layers" />
                     </div>
-                    <h3 className="course-builder-subheading-4">Nenhum módulo criado ainda</h3>
+                    <h3 className="course-builder-subheading-4">Cria o primeiro módulo</h3>
                     <p className="course-builder-description-12">
-                      O curso está pronto para receber o seu conteúdo. Clique no botão abaixo para
-                      adicionar o primeiro módulo.
+                      Agrupa as primeiras aulas por tema. Podes mudar a ordem mais tarde.
                     </p>
                     <div className="course-builder-panel-70">
                       <Botao
@@ -2091,7 +2076,7 @@ export const CursoEditorPagina = () => {
                         leftIcon={<Plus className="course-builder-trash2" />}
                         className="course-builder-button-36"
                       >
-                        + Criar Primeiro Módulo
+                        Adicionar módulo
                       </Botao>
                     </div>
                   </Cartao>
@@ -2165,10 +2150,9 @@ export const CursoEditorPagina = () => {
                             >
                               <ChevronDown className="course-builder-trash2" />
                             </button>
-                            <Seletor
-                              value={
-                                mod.modoDesbloqueio === 'sequential' ? 'sequential' : 'instant'
-                              }
+                            {modoProgressao !== 'sequential' && <Seletor
+                              value={mod.modoDesbloqueio}
+                              placeholder="Aulas livres por defeito"
                               onChange={(evento) =>
                                 tratarAtualizarModulo(
                                   mod.id,
@@ -2177,11 +2161,12 @@ export const CursoEditorPagina = () => {
                                 )
                               }
                               className="course-builder-select-5"
-                              title="Regra de desbloqueio"
+                              aria-label={`Ordem das aulas no módulo ${mIdx + 1}`}
+                              title="Ordem das aulas neste módulo"
                             >
-                              <option value="instant">Imediato</option>
-                              <option value="sequential">Sequencial</option>
-                            </Seletor>
+                              <option value="instant">Aulas livres</option>
+                              <option value="sequential">Aulas por ordem</option>
+                            </Seletor>}
                             <button
                               type="button"
                               onClick={() => tratarRemoverModulo(mod.id)}
@@ -2212,6 +2197,7 @@ export const CursoEditorPagina = () => {
                                       <input
                                         type="text"
                                         value={les.title}
+                                        aria-label={`Título da aula ${lIdx + 1}`}
                                         onChange={(evento) =>
                                           tratarAtualizarAula(
                                             mod.id,
@@ -2277,6 +2263,7 @@ export const CursoEditorPagina = () => {
                                     <div className="course-builder-panel-78">
                                       <input
                                         type="text"
+                                        aria-label="Ligação do vídeo"
                                         value={les.urlVideo || ''}
                                         onChange={(evento) =>
                                           tratarAtualizarAula(
@@ -2293,13 +2280,13 @@ export const CursoEditorPagina = () => {
                                         <span className="course-builder-label-15">Duração:</span>
                                         <input
                                           type="number"
-                                          value={les.duracaoMinutos || 15}
+                                          value={les.duracaoMinutos ?? ''}
                                           onChange={(evento) =>
                                             tratarAtualizarAula(
                                               mod.id,
                                               les.id,
                                               'duracaoMinutos',
-                                              Number(evento.target.value),
+                                              evento.target.value === '' ? '' : Number(evento.target.value),
                                             )
                                           }
                                           placeholder="Minutos"
@@ -2452,31 +2439,6 @@ export const CursoEditorPagina = () => {
                   })
                 )}
 
-                <div className="course-builder-panel-82">
-                  <Botao
-                    variant="secondary"
-                    onClick={() => {
-                      soundEffects.play('click');
-                      definirAtivoStep(2);
-                    }}
-                    leftIcon={<ArrowLeft className="course-builder-trash2" />}
-                    className="course-builder-button-45"
-                  >
-                    Voltar aos Canais
-                  </Botao>
-
-                  <Botao
-                    variant="primary"
-                    onClick={() => {
-                      soundEffects.play('click');
-                      definirAtivoStep(4);
-                    }}
-                    rightIcon={<ArrowRight className="course-builder-trash2" />}
-                    className="course-builder-button-46"
-                  >
-                    Rever curso
-                  </Botao>
-                </div>
               </div>
             )}
 
@@ -2490,51 +2452,41 @@ export const CursoEditorPagina = () => {
                         Rever o curso
                       </h2>
                       <p className="course-builder-description-6">
-                        Verifique os parâmetros configurados antes de publicar na plataforma.
+                        Confirma a apresentação e o programa antes de enviar o curso para revisão.
                       </p>
                     </div>
                   </div>
 
                   <div className="course-builder-panel-83">
                     <div className="course-builder-panel-84">
-                      <span className="course-builder-label-20">Conteúdo</span>
-                      <p className="course-builder-description-14">{modulos.length} Módulos</p>
-                      <p className="course-builder-description-15">
-                        {modulos.reduce((acc, m) => acc + (m.lessons?.length || 0), 0)} Aulas
-                      </p>
+                      <span className="course-builder-label-20">Formato</span>
+                      <p className="course-builder-description-14">{temCommunity ? 'Com comunidade' : 'Sem comunidade'}</p>
+                      {temCommunity && <p className="course-builder-description-15">{canais.length} {canais.length === 1 ? 'canal' : 'canais'}</p>}
                     </div>
 
                     <div className="course-builder-panel-84">
-                      <span className="course-builder-label-20">Competências</span>
-                      <p className="course-builder-description-14">
-                        {aprendizagemOutcomes.filter((o) => o.trim()).length} Objetivos
-                      </p>
-                      <p className="course-builder-description-16">Preenchidos</p>
+                      <span className="course-builder-label-20">Programa</span>
+                      <p className="course-builder-description-14">{modulos.length} {modulos.length === 1 ? 'módulo' : 'módulos'}</p>
+                      <p className="course-builder-description-15">{totalAulas} {totalAulas === 1 ? 'aula' : 'aulas'}</p>
+                      <p className="course-builder-description-15">{modoProgressao ? progressaoDoCurso(modoProgressao).titulo : 'Ordem por definir'}</p>
                     </div>
 
                     <div className="course-builder-panel-84">
-                      <span className="course-builder-label-20">Ficheiros / PDFs</span>
-                      <p className="course-builder-description-14">{documentos.length} Anexos</p>
-                      <p className="course-builder-description-17">Para Download</p>
-                    </div>
-
-                    <div className="course-builder-panel-84">
-                      <span className="course-builder-label-20">Canais da Turma</span>
-                      <p className="course-builder-description-14">
-                        {temCommunity ? canais.length : 0} Canais
-                      </p>
-                      <p className="course-builder-description-17">
-                        {temCommunity ? canais.filter((c) => c.type === 'voice').length : 0} Salas
-                        ao vivo
-                      </p>
-                    </div>
-
-                    <div className="course-builder-panel-84">
-                      <span className="course-builder-label-20">Acesso Turma</span>
-                      <p className="course-builder-description-14">Colaborativo</p>
-                      <p className="course-builder-description-19">Formador & Colaboradores</p>
+                      <span className="course-builder-label-20">Materiais de apoio</span>
+                      <p className="course-builder-description-14">{documentos.length} {documentos.length === 1 ? 'ficheiro' : 'ficheiros'}</p>
                     </div>
                   </div>
+
+                  {pendencias.length > 0 && (
+                    <div className="editor-review-checklist">
+                      <h3>Antes de enviar</h3>
+                      <ul>
+                        {pendencias.map(({ etapa, texto }) => (
+                          <li key={texto}><button type="button" onClick={() => irParaEtapa(etapa)}>{texto}</button></li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
 
                   <div className="course-builder-panel-85">
                     {miniaturaUrl ? (
@@ -2559,7 +2511,7 @@ export const CursoEditorPagina = () => {
                         </span>
                         <span className="course-builder-label-22">{dificuldade}</span>
                         <span className="course-builder-label-23">
-                          {isGratuito
+                          {isGratuito === null ? 'Inscrição por definir' : isGratuito
                             ? 'Gratuito'
                             : formatarCursoPreco({
                                 price: Number(preco) || 0,
@@ -2574,42 +2526,35 @@ export const CursoEditorPagina = () => {
                     <div className="course-builder-panel-88">
                       <Shield className="course-builder-shield" />
                       <div className="course-builder-panel-89">
-                        <p className="course-builder-description-21">Validação Pedagógica NEXO</p>
-                        Para salvaguardar os padrões de qualidade da comunidade NEXO, os novos
-                        cursos submetidos por formadores são revistos pela equipa de administração
-                        antes de serem publicados no catálogo aberto.
+                        <p className="course-builder-description-21">Revisão do curso</p>
+                        O curso entra no catálogo depois de ser aprovado pela equipa NEXO.
                       </div>
                     </div>
                   )}
 
-                  <div className="course-builder-panel-90">
-                    <Botao
-                      variant="secondary"
-                      onClick={() => {
-                        soundEffects.play('click');
-                        definirAtivoStep(3);
-                      }}
-                      leftIcon={<ArrowLeft className="course-builder-trash2" />}
-                      className="course-builder-button-45"
-                    >
-                      Voltar às Aulas
-                    </Botao>
-
-                    <Botao
-                      variant="primary"
-                      size="lg"
-                      isLoading={isSubmitting}
-                      onClick={() => tratarPublicar(true)}
-                      leftIcon={<Check className="course-builder-render-badge-icon" />}
-                      className="course-builder-button-47"
-                    >
-                      Enviar para revisão
-                    </Botao>
-                  </div>
                 </Cartao>
               </div>
             )}
-          </div>
+            <div className="editor-step-actions">
+              {etapaAnterior !== undefined && (
+                <Botao variant="secondary" disabled={isSubmitting} onClick={() => irParaEtapa(etapaAnterior)}
+                  leftIcon={<ArrowLeft aria-hidden="true" />}>
+                  Voltar
+                </Botao>
+              )}
+              {etapaSeguinte !== undefined ? (
+                <Botao variant="primary" disabled={temCommunity === null || isSubmitting}
+                  onClick={() => irParaEtapa(etapaSeguinte)} rightIcon={<ArrowRight aria-hidden="true" />}>
+                  {ativoStep === 0 ? 'Continuar' : etapasCurso[etapaSeguinte].nome === 'Revisão' ? 'Rever curso' : `Continuar para ${etapasCurso[etapaSeguinte].nome.toLowerCase()}`}
+                </Botao>
+              ) : (
+                <Botao variant="primary" disabled={pendencias.length > 0} isLoading={isSubmitting}
+                  onClick={() => tratarPublicar(true)} leftIcon={<Send aria-hidden="true" />}>
+                  Enviar para revisão
+                </Botao>
+              )}
+            </div>
+          </section>
         </div>
       </div>
     </div>

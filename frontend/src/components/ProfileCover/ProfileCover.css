@@ -2,22 +2,25 @@
   .profile-banner-surface {
     position: relative;
     overflow: hidden;
-    background: linear-gradient(120deg, #2563eb, #6366f1, #4338ca);
+    background: #0063ee;
+  }
+  .profile-banner-surface[data-preset='gradient-indigo'] {
+    background: #263d60;
   }
   .profile-banner-surface[data-preset='gradient-emerald'] {
-    background: linear-gradient(120deg, #059669, #14b8a6, #0891b2);
+    background: #287044;
   }
   .profile-banner-surface[data-preset='gradient-sunset'] {
-    background: linear-gradient(120deg, #f43f5e, #fb923c, #fbbf24);
+    background: #a6461b;
   }
   .profile-banner-surface[data-preset='gradient-dusk'] {
-    background: linear-gradient(120deg, #7c3aed, #a855f7, #4338ca);
+    background: #65428a;
   }
   .profile-banner-surface[data-preset='gradient-aurora'] {
-    background: linear-gradient(120deg, #22d3ee, #3b82f6, #a855f7);
+    background: #b52832;
   }
   .profile-banner-surface[data-preset='gradient-midnight'] {
-    background: linear-gradient(120deg, #334155, #171717, #090909);
+    background: #222222;
   }
   .profile-banner-surface[data-kind='color'] {
     background: var(--banner-color);

@@ -6,6 +6,10 @@ const {
 const { createHash: criarResumo } = require('node:crypto');
 const { obterConjuntoLigacoes } = require('./connection.js');
 
+function calcularChecksum(sql) {
+  return criarResumo('sha256').update(sql).digest('hex');
+}
+
 async function executarMigracoes(conjuntoLigacoes = obterConjuntoLigacoes()) {
   const client = await conjuntoLigacoes.connect();
   try {
@@ -23,17 +27,20 @@ async function executarMigracoes(conjuntoLigacoes = obterConjuntoLigacoes()) {
         require('node:path').resolve(__dirname, `./migrations/${nome}`),
         'utf8',
       );
-      const checksum = criarResumo('sha256').update(sql).digest('hex');
+      const checksum = calcularChecksum(sql);
       const existente = (
         await client.query('SELECT checksum FROM nexo_migrations WHERE name = $1', [nome])
       ).rows[0];
       if (existente && existente.checksum !== checksum) {
+        const sqlLf = sql.replace(/\r\n/g, '\n');
+        const resumos = [checksum, calcularChecksum(sqlLf), calcularChecksum(sqlLf.replace(/\n/g, '\r\n'))];
         const atualizacaoDisponivel = require('node:fs').existsSync(
           require('node:path').join(diretorio, '006_atualizar_consultas_portugues.sql'),
         );
         if (
-          !atualizacaoDisponivel ||
-          !reconhecerConsultaAnterior(nome, existente.checksum, checksum)
+          !resumos.includes(existente.checksum) &&
+          (!atualizacaoDisponivel ||
+            !resumos.some((resumo) => reconhecerConsultaAnterior(nome, existente.checksum, resumo)))
         )
           throw new Error(
             `A migração ${nome} foi alterada depois de aplicada. Resumo aplicado: ${existente.checksum}; resumo do ficheiro: ${checksum}.`,

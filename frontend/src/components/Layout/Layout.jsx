@@ -7,6 +7,9 @@ import { BarraNavegacao } from '../NavigationBar';
 import { BarraLateral } from '../Sidebar';
 import { NavegacaoInferiorMovel } from '../MobileBottomNavigation';
 
+const paginasAutenticacao = ['/entrar', '/registar', '/recuperar-palavra-passe', '/repor-palavra-passe'];
+const paginasInstitucionais = ['/ajuda', '/apoio', '/termos', '/privacidade'];
+
 export const Estrutura = () => {
   useViewportVisual();
 
@@ -45,7 +48,7 @@ export const Estrutura = () => {
     );
     const observarSeccoes = () => {
       principalConteudo
-        .querySelectorAll('section, article, [data-scroll-reveal]')
+        .querySelectorAll(':is(section, article, [data-scroll-reveal]):not([data-skip-scroll-reveal])')
         .forEach((element) => {
           if (observedElements.has(element)) return;
           observedElements.add(element);
@@ -69,17 +72,17 @@ export const Estrutura = () => {
     };
   }, [localizacao.pathname]);
 
-  const isLanding = localizacao.pathname === '/';
-  const isAutenticacaoPagina =
-    localizacao.pathname === '/entrar' ||
-    localizacao.pathname === '/registar';
+  const caminho = localizacao.pathname.replace(/\/+$/, '').toLowerCase() || '/';
+  const isLanding = caminho === '/';
+  const isAutenticacaoPagina = paginasAutenticacao.includes(caminho);
+  const isPaginaPublica = isAutenticacaoPagina || paginasInstitucionais.includes(caminho);
   const isAprenderLeitor = localizacao.pathname.startsWith('/aprender/');
   const isCursoEditor = localizacao.pathname.startsWith('/formador/cursos/');
   const isMensagens = localizacao.pathname.startsWith('/mensagens');
-  const mostrarAplicacaoBarraLateral = Boolean(utilizador) && !isLanding && !isAutenticacaoPagina;
+  const mostrarAplicacaoBarraLateral = Boolean(utilizador) && !isLanding && !isPaginaPublica;
 
   return (
-    <div className={`app-layout-panel app-shell ${isLanding ? '' : 'interface-interna'}`}>
+    <div className={`app-layout-panel app-shell ${isLanding ? 'app-layout--landing' : 'interface-interna'}${isPaginaPublica ? ' app-layout--public' : ''}`}>
       <BarraNavegacao />
 
       <div className="app-layout-panel-2">
@@ -92,7 +95,7 @@ export const Estrutura = () => {
         >
           <div
             key={localizacao.pathname}
-            className={`route-enter ${mostrarAplicacaoBarraLateral ? 'app-layout-panel-3' : ''}`}
+            className={isLanding ? undefined : `route-enter${mostrarAplicacaoBarraLateral ? ' app-layout-panel-3' : ''}`}
           >
             <Outlet />
           </div>

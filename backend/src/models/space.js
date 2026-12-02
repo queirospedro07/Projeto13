@@ -60,7 +60,7 @@ const Espaco = {
   contarEspacoPorIdAndSlug(parametros = []) {
     return consultarUm(
       `SELECT s.*,
-              u.id as owner_id, u.name as owner_name, u.username as owner_username, u."urlAvatar" as "owner_avatarUrl", CASE WHEN NOT EXISTS (SELECT 1 FROM perfis privacy WHERE privacy.id_utilizador = u.id AND (privacy.e_publico = 0 OR privacy.mostrar_biografia = 0)) THEN u.bio ELSE NULL END as owner_bio,
+              u.id as owner_id, u.name as owner_name, u.username as owner_username, u."urlAvatar" as "owner_avatarUrl", CASE WHEN NOT EXISTS (SELECT 1 FROM perfis privacy WHERE privacy.id_utilizador = u.id AND (privacy.e_publico = false OR privacy.mostrar_biografia = false)) THEN u.bio ELSE NULL END as owner_bio,
               (SELECT COUNT(*) FROM consulta_membros_espacos WHERE "idEspaco" = s.id) as "membersCount",
               (SELECT COUNT(*) FROM consulta_canais WHERE "idEspaco" = s.id) as "channelsCount"
        FROM consulta_espacos s
@@ -71,7 +71,7 @@ const Espaco = {
   },
   procurarCursoRegistoPorIdAndSlug(parametros = []) {
     return consultarUm(
-      `SELECT c.*, u.id as owner_id, u.name as owner_name, u.username as owner_username, u."urlAvatar" as "owner_avatarUrl", CASE WHEN NOT EXISTS (SELECT 1 FROM perfis privacy WHERE privacy.id_utilizador = u.id AND (privacy.e_publico = 0 OR privacy.mostrar_biografia = 0)) THEN u.bio ELSE NULL END as owner_bio
+      `SELECT c.*, u.id as owner_id, u.name as owner_name, u.username as owner_username, u."urlAvatar" as "owner_avatarUrl", CASE WHEN NOT EXISTS (SELECT 1 FROM perfis privacy WHERE privacy.id_utilizador = u.id AND (privacy.e_publico = false OR privacy.mostrar_biografia = false)) THEN u.bio ELSE NULL END as owner_bio
          FROM consulta_cursos c
          JOIN consulta_utilizadores u ON c."idFormador" = u.id
          WHERE c.id = $1 OR c.slug = $2`,
@@ -81,7 +81,7 @@ const Espaco = {
   contarAdesoesPorId(parametros = []) {
     return consultarUm(
       `SELECT s.*,
-                    u.id as owner_id, u.name as owner_name, u.username as owner_username, u."urlAvatar" as "owner_avatarUrl", CASE WHEN NOT EXISTS (SELECT 1 FROM perfis privacy WHERE privacy.id_utilizador = u.id AND (privacy.e_publico = 0 OR privacy.mostrar_biografia = 0)) THEN u.bio ELSE NULL END as owner_bio,
+                    u.id as owner_id, u.name as owner_name, u.username as owner_username, u."urlAvatar" as "owner_avatarUrl", CASE WHEN NOT EXISTS (SELECT 1 FROM perfis privacy WHERE privacy.id_utilizador = u.id AND (privacy.e_publico = false OR privacy.mostrar_biografia = false)) THEN u.bio ELSE NULL END as owner_bio,
                     (SELECT COUNT(*) FROM consulta_membros_espacos WHERE "idEspaco" = s.id) as "membersCount",
                     (SELECT COUNT(*) FROM consulta_canais WHERE "idEspaco" = s.id) as "channelsCount"
              FROM consulta_espacos s

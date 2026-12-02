@@ -44,7 +44,6 @@ export const AderirChamadaJanela = ({
     definirMounted(true);
   }, []);
 
-  // Parar faixas de mídia com segurança
   const pararFaixas = () => {
     if (multimidiaStream) {
       multimidiaStream.getTracks().forEach((t) => t.stop());
@@ -89,7 +88,6 @@ export const AderirChamadaJanela = ({
     }
   }, [isAbrir, isMicMuted, isDeafened]);
 
-  // Gestão simples de câmara e microfone na pré-visualização
   useEffect(() => {
     if (!isAbrir) return;
     let ativo = true;
@@ -133,7 +131,6 @@ export const AderirChamadaJanela = ({
           videoPrevisualizarRef.current.srcObject = stream;
         }
 
-        // Deteção simples de voz para o indicador discreto
         if (isMicOn && stream.getAudioTracks().length > 0) {
           try {
             const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -223,20 +220,20 @@ export const AderirChamadaJanela = ({
 
   const janelaConteudo = (
     <div className="join-call-modal-panel dialog-layer">
-      {/* Backdrop */}
+
       <div
         className="join-call-modal-panel-2"
         onClick={tratarFechar}
         aria-hidden="true"
       />
 
-      {/* Centering container */}
+
       <div className="join-call-modal-panel-3">
         <div
           className="join-call-modal-panel-4"
           onClick={(evento) => evento.stopPropagation()}
         >
-          {/* Cabeçalho */}
+
           <div className="join-call-modal-panel-5">
             <div>
               <span className="join-call-modal-label">{contextoTitulo || 'Chamada da Turma'}</span>
@@ -255,9 +252,9 @@ export const AderirChamadaJanela = ({
             </button>
           </div>
 
-          {/* Corpo */}
+
           <div className="join-call-modal-panel-6 custom-scrollbar">
-            {/* Caixa de Pré-visualização de Vídeo / Áudio */}
+
             <div className="join-call-modal-panel-7">
               {isCamaraOn ? (
                 <video
@@ -283,14 +280,14 @@ export const AderirChamadaJanela = ({
                 </div>
               )}
 
-              {/* Selo Tipo de Sessão */}
+
               <div className="join-call-modal-panel-10">
                 <TypeIcon className="join-call-modal-type-icon" />
                 <span>{typeConfig.label}</span>
               </div>
             </div>
 
-            {/* Controlos Rápidos de Pré-Entrada */}
+
             <div className="join-call-modal-panel-11">
               <button
                 type="button"
@@ -319,10 +316,10 @@ export const AderirChamadaJanela = ({
               </button>
             </div>
 
-            {/* Mensagem de Erro de Permissão */}
+
             {permissionErro && <div className="join-call-modal-panel-12">{permissionErro}</div>}
 
-            {/* Alerta de transferência se já estiver noutra chamada */}
+
             {ativoChamada && (
               <div className="join-call-modal-panel-13">
                 <PhoneOff className="join-call-modal-phone-off" />
@@ -338,7 +335,7 @@ export const AderirChamadaJanela = ({
               </div>
             )}
 
-            {/* Resumo simples dos dispositivos e segurança */}
+
             <div className="join-call-modal-panel-15">
               <div className="join-call-modal-panel-16">
                 <span
@@ -352,7 +349,7 @@ export const AderirChamadaJanela = ({
               </div>
             </div>
 
-            {/* Botões de Ação */}
+
             <div className="join-call-modal-panel-18">
               <Botao
                 type="button"

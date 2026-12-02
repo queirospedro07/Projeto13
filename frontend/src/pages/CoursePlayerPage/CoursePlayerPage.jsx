@@ -4,8 +4,8 @@ import { ProjetoSubmissao } from '../../components/ProjectSubmission';
 import './CoursePlayerPage.css';
 import CursoConclusao from '../../components/CourseCompletion/CourseCompletion';
 import { seguroExternoUrl } from '../../utils/safeUrl';
-import { useState, useEffect } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useState, useEffect, useEffectEvent, useRef } from 'react';
+import { useParams, Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   LuPlay as Play,
   LuHash as Hash,
@@ -13,13 +13,10 @@ import {
   LuCircleHelp as HelpCircle,
   LuFileCode2 as FileCode2,
   LuCheck as Check,
-  LuAward as Award,
   LuChevronRight as ChevronRight,
   LuChevronLeft as ChevronLeft,
   LuVideo as Video,
   LuLightbulb as Lightbulb,
-  LuSquareCheck as CheckSquare,
-  LuSquare as Square,
   LuMenu as Menu,
   LuBookOpen as BookOpen,
   LuPlus as Plus,
@@ -41,12 +38,48 @@ import { BarraLateralComunidadeCurso } from '../../components/CourseCommunitySid
 import { CursoCanalConversa } from '../../components/CourseDiscussionChannel';
 import { CursoQuestionarioVista } from '../../components/CourseQuizView';
 import { CursoDocumentosVista } from '../../components/CourseDocumentsView';
+import { AulaVideoLeitor } from '../../components/LessonVideoPlayer';
 import { AulaNotasSeparador } from '../../components/LessonNotesTab';
 import { AulaRecursosSeparador } from '../../components/LessonResourcesTab';
 import { EsqueletoPagina } from '../../components/Skeleton';
 
+function ListaDaAula({ chave, itens, onReady }) {
+  const [concluidos, definirConcluidos] = useState(() => {
+    try { return new Set(JSON.parse(localStorage.getItem(chave) || '[]')); } catch { return new Set(); }
+  });
+
+  const atualizarDisponibilidade = useEffectEvent((pronta) => onReady(pronta));
+  useEffect(() => {
+    try { localStorage.setItem(chave, JSON.stringify([...concluidos])); } catch {}
+    atualizarDisponibilidade(itens.every((item, indice) => concluidos.has(item.id || `passo-${indice + 1}`)));
+  }, [chave, concluidos, itens]);
+
+  return (
+    <fieldset className="course-player-panel-37">
+      <legend className="course-player-label-14">Passos da atividade</legend>
+      {itens.map((item, indice) => {
+        const id = item.id || `passo-${indice + 1}`;
+        const cumprido = concluidos.has(id);
+        return (
+          <label key={id} className="course-player-field-label-2">
+            <input type="checkbox" checked={cumprido} className="course-player-checklist-input" onChange={({ target }) => {
+              const seguinte = new Set(concluidos);
+              if (target.checked) seguinte.add(id);
+              else seguinte.delete(id);
+              definirConcluidos(seguinte);
+            }} />
+            <span className={cumprido ? 'course-player-label-15' : 'course-player-label-16'}>{item.text || item}</span>
+          </label>
+        );
+      })}
+    </fieldset>
+  );
+}
+
 export const CursoLeitorPagina = () => {
   const { idCurso: cursoId } = useParams();
+  const [parametros] = useSearchParams();
+  const abrirComunidade = parametros.get('vista') === 'comunidade';
   const navigate = useNavigate();
   const { user: utilizador } = useAutenticacao();
   const { activeCall: ativoChamada, iniciarChamada, terminarChamada } = useChamadaAtiva();
@@ -56,6 +89,10 @@ export const CursoLeitorPagina = () => {
   const [atualAula, definirAtualAula] = useState(null);
   const [carregamento, definirCarregamento] = useState(true);
   const [concluidoAulaIds, definirConcluidoAulaIds] = useState(new Set());
+  const [aulasProntas, definirAulasProntas] = useState({});
+  const [aulaAGuardar, definirAulaAGuardar] = useState(null);
+  const conclusaoEmCurso = useRef(false);
+  const conteudoAulaRef = useRef(null);
   const [ativoVista, definirAtivoVista] = useState(() => {
     try {
       const guardadoCursoVista = localStorage.getItem(`nexo_player_view_${cursoId}`);
@@ -103,14 +140,14 @@ export const CursoLeitorPagina = () => {
   const [novoCanalTopic, definirNovoCanalTopic] = useState('');
   const [novoCanalPergunta, definirNovoCanalPergunta] = useState('');
   const [isCreatingCanal, definirIsCreatingCanal] = useState(false);
-  const [selecionadoItens, definirSelecionadoItens] = useState({});
-  const carregarCursoDados = async () => {
+  const carregarCursoDados = async ({ aulaConcluidaId, seguinteAulaId } = {}) => {
     if (!cursoId) return;
     try {
       let dados = null;
       try {
         dados = await api.get(`/cursos/${cursoId}`).then(({ data: dados2 }) => dados2);
-      } catch {
+      } catch (erro) {
+        if (aulaConcluidaId) throw erro;
         try {
           const espacoDados = await api
             .get(`/espacos/${cursoId}`)
@@ -155,6 +192,7 @@ export const CursoLeitorPagina = () => {
       modulosListar.forEach((mod) => {
         if (Array.isArray(mod.lessons)) {
           mod.lessons.forEach((les) => {
+            if (les.type === 'article') les.type = 'text';
             if (
               les.content &&
               typeof les.content === 'string' &&
@@ -197,7 +235,17 @@ export const CursoLeitorPagina = () => {
       });
       definirConcluidoAulaIds(concluido);
 
-      const todosAulas2 = dados.modules?.flatMap((m) => m.lessons) || [];
+      const todosAulas2 = dados.modules?.flatMap((m) => m.lessons).filter((aula) => !aula.bloqueadaPor) || [];
+      if (aulaConcluidaId) {
+        definirAtualAula((anterior) => {
+          const destinoId = anterior?.id === aulaConcluidaId ? seguinteAulaId : anterior?.id;
+          return todosAulas2.find((aula) => aula.id === destinoId)
+            || todosAulas2.find((aula) => aula.id === anterior?.id)
+            || anterior;
+        });
+        return;
+      }
+
       if (todosAulas2.length > 0) {
         let destinoAula = null;
         try {
@@ -216,18 +264,18 @@ export const CursoLeitorPagina = () => {
         definirAtualAula(null);
       }
 
-      if (dados.space?.channels && dados.space.channels.length > 0) {
+      const temEspaco = Boolean(dados.hasCommunity ?? dados.space?.id);
+      if (temEspaco && dados.space?.channels?.length > 0) {
         const mapped = dados.space.channels.map((c) => ({
-          id: c.id,
-          name: c.name,
-          type: c.type === 'voice' ? 'voice' : 'text',
+          ...c,
+          type: c.eVoz ? 'voice' : c.type || 'text',
           topic: c.topic || 'Canal do espaço da turma',
         }));
 
         definirPersonalizadoCanais(mapped);
 
-        const textCanais = mapped.filter((c) => c.type === 'text');
-        let destinoCanal = textCanais[0] || mapped[0];
+        const textCanais = mapped.filter((c) => c.type !== 'voice');
+        let destinoCanal = textCanais[0];
         try {
           const guardadoCanalId = localStorage.getItem(
             `nexo_player_channel_${dados.id || cursoId}`,
@@ -239,9 +287,14 @@ export const CursoLeitorPagina = () => {
         } catch {}
 
         definirAtualTextCanal(destinoCanal);
+        definirAtivoVista((vista) => {
+          if (abrirComunidade && destinoCanal && vista !== 'live-room') return 'channel';
+          return vista === 'channel' && !destinoCanal ? 'lesson' : vista;
+        });
       } else {
         definirPersonalizadoCanais([]);
         definirAtualTextCanal(null);
+        definirAtivoVista((vista) => vista === 'channel' ? 'lesson' : vista);
       }
     } catch (erro) {
       console.error(erro);
@@ -283,7 +336,7 @@ export const CursoLeitorPagina = () => {
 
     definirPendenteAderirSala(null);
     carregarCursoDados();
-  }, [cursoId]);
+  }, [cursoId, abrirComunidade]);
   useEffect(() => {
     if (atualAula?.id && (curso?.id || cursoId)) {
       try {
@@ -291,6 +344,9 @@ export const CursoLeitorPagina = () => {
       } catch {}
     }
   }, [atualAula?.id, curso?.id, cursoId]);
+  useEffect(() => {
+    if (conteudoAulaRef.current) conteudoAulaRef.current.scrollTop = 0;
+  }, [atualAula?.id]);
   useEffect(() => {
     const isThisCursoChamada = Boolean(
       ativoChamada && String(ativoChamada.idCurso) === String(cursoId),
@@ -398,8 +454,13 @@ export const CursoLeitorPagina = () => {
     };
   }, [socket, atualTextCanal?.id]);
 
+  const atualizarAulaPronta = (id, pronta) =>
+    definirAulasProntas((anterior) => anterior[id] === pronta ? anterior : { ...anterior, [id]: pronta });
+
   const tratarMarcarConcluir = async () => {
-    if (!atualAula || !curso) return;
+    if (!atualAula || !curso || !podeConcluir || conclusaoEmCurso.current) return;
+    conclusaoEmCurso.current = true;
+    definirAulaAGuardar(atualAula.id);
     try {
       const resposta = await api
         .post(`/cursos/${curso.id}/aulas/${atualAula.id}/concluir`)
@@ -445,17 +506,29 @@ export const CursoLeitorPagina = () => {
         return;
       }
 
+      if (todosAulas.some((aula) => aula.bloqueadaPor)) {
+        await carregarCursoDados({
+          aulaConcluidaId: atualAula.id,
+          seguinteAulaId: seguinteAula?.id,
+        });
+      } else if (seguinteAula) {
+        definirAtualAula((anterior) => anterior?.id === atualAula.id ? seguinteAula : anterior);
+      }
+
       aviso({
         title: 'Aula Concluída!',
         message: `Progresso: ${resposta.enrollment?.percentagemProgresso ?? 0}%`,
         type: 'success',
       });
-    } catch {
+    } catch (erro) {
       aviso({
         title: 'Erro',
-        message: 'Não foi possível marcar a aula como concluída',
+        message: erro.message || 'Não foi possível marcar a aula como concluída',
         type: 'error',
       });
+    } finally {
+      conclusaoEmCurso.current = false;
+      definirAulaAGuardar(null);
     }
   };
 
@@ -610,6 +683,21 @@ export const CursoLeitorPagina = () => {
       ? todosAulas[atualAulaIndice + 1]
       : null;
   const isAtualConcluido = concluidoAulaIds.has(atualAula?.id);
+  const passosDaAula = atualAula?.richArticle?.checklist || atualAula?.checklist;
+  const temPassos = Array.isArray(passosDaAula) && passosDaAula.length > 0;
+  const aulaPronta = Boolean(aulasProntas[atualAula?.id])
+    || (!temPassos && ['text', 'article', 'resource'].includes(atualAula?.type));
+  const podeConcluir = aulaPronta && !atualAula?.bloqueadaPor && !isAtualConcluido && !aulaAGuardar;
+  const motivoBloqueio = atualAula?.bloqueadaPor
+    ? `Para abrir esta aula, conclui primeiro «${atualAula.bloqueadaPor}».`
+    : {
+        video: 'Vê o vídeo até ao fim para poderes concluir a aula.',
+        quiz: 'Obtém aprovação no questionário para concluir a aula.',
+        project: 'O formador precisa de aprovar a tua entrega.',
+      }[atualAula?.type] || 'Completa todos os passos da atividade.';
+  const podeContinuar = seguinteAula
+    && (!seguinteAula.bloqueadaPor || seguinteAula.bloqueadaPor === atualAula?.title);
+  const mostrarMotivo = !isAtualConcluido && (!aulaPronta || Boolean(atualAula?.bloqueadaPor));
   if (carregamento) {
     return <EsqueletoPagina variant="player" label="A carregar o ambiente do curso" />;
   }
@@ -619,14 +707,16 @@ export const CursoLeitorPagina = () => {
   }
 
   const cursoDocs = curso.documents || curso.resources || [];
+  const chaveDaLista = `nexo_aula_passos_${utilizador?.id}_${atualAula?.id}`;
+  const temCommunity = Boolean(curso.hasCommunity ?? curso.space?.id);
 
   return (
     <div className="course-player-panel-3">
-      {/* Desktop BarraLateral */}
+
       <div className="course-player-panel-4">
         <BarraLateralComunidadeCurso
           tituloCurso={curso.title}
-          hasCommunity={Boolean(curso.hasCommunity)}
+          hasCommunity={temCommunity}
           idCurso={curso.id}
           isCreatorOrAdmin={isFormadorOrAdministracao}
           customChannels={personalizadoCanais}
@@ -675,7 +765,7 @@ export const CursoLeitorPagina = () => {
         />
       </div>
 
-      {/* Mobile Drawer */}
+
       {mobileBarraLateralAbrir && (
         <div className="course-player-panel-5">
           <div
@@ -685,7 +775,7 @@ export const CursoLeitorPagina = () => {
           <div className="course-player-panel-7">
             <BarraLateralComunidadeCurso
               tituloCurso={curso.title}
-              hasCommunity={Boolean(curso.hasCommunity)}
+              hasCommunity={temCommunity}
               idCurso={curso.id}
               isCreatorOrAdmin={isFormadorOrAdministracao}
               customChannels={personalizadoCanais}
@@ -851,24 +941,11 @@ export const CursoLeitorPagina = () => {
               </Link>
             )}
 
-            {ativoVista === 'lesson' && atualAula && (
-              <button
-                onClick={tratarMarcarConcluir}
-                className={`course-player-button-5 ${isAtualConcluido ? 'course-player-button-6' : 'course-player-button-7'}`}
-              >
-                {isAtualConcluido ? (
-                  <>
-                    <Check className="course-player-check" />
-                    <span className="course-player-label-6">Concluída</span>
-                    <span className="course-player-label-7">Feito</span>
-                  </>
-                ) : (
-                  <>
-                    <span className="course-player-label-6">Marcar como Concluída</span>
-                    <span className="course-player-label-7">Concluir</span>
-                  </>
-                )}
-              </button>
+            {ativoVista === 'lesson' && isAtualConcluido && (
+              <span className="course-player-completed" role="status">
+                <Check aria-hidden="true" />
+                Aula concluída
+              </span>
             )}
 
             {inLiveSala && ativoVista !== 'live-room' && (
@@ -979,7 +1056,7 @@ export const CursoLeitorPagina = () => {
               </p>
               {isFormadorOrAdministracao && (
                 <Link
-                  to={`/formador/cursos/${curso.id}/edit?step=3`}
+                  to={`/formador/cursos/${curso.id}/editar?step=3`}
                   className="course-player-link-2"
                 >
                   <Plus className="course-player-users" />
@@ -988,19 +1065,27 @@ export const CursoLeitorPagina = () => {
               )}
             </div>
           ) : (
-            <div className="course-player-panel-17 custom-scrollbar">
+            <div className="course-player-panel-17 custom-scrollbar" ref={conteudoAulaRef}>
+              {atualAula.type === 'video' && (
+                <AulaVideoLeitor
+                  key={atualAula.id}
+                  urlVideo={atualAula.urlVideo}
+                  title={atualAula.title}
+                  duracaoMinutos={atualAula.duracaoMinutos}
+                  onVideoEnd={() => atualizarAulaPronta(atualAula.id, true)}
+                />
+              )}
               {atualAula?.type === 'quiz' && (
                 <CursoQuestionarioVista
                   key={atualAula.id}
                   idAula={atualAula.id}
-                  onCompleteQuiz={() => !isAtualConcluido && tratarMarcarConcluir()}
-                  onNextLesson={seguinteAula ? () => definirAtualAula(seguinteAula) : undefined}
+                  onProgressReady={(pronta) => atualizarAulaPronta(atualAula.id, pronta)}
                 />
               )}
 
               {atualAula?.type === 'resource' && (
                 <>
-                  <p className="course-player-description">
+                  <p className="course-player-activity">
                     {typeof atualAula.content === 'string' ? atualAula.content : ''}
                   </p>
                   <AulaRecursosSeparador
@@ -1024,10 +1109,10 @@ export const CursoLeitorPagina = () => {
                   idAula={atualAula.id}
                   title={atualAula.title}
                   description={atualAula.content}
-                  onApproved={tratarMarcarConcluir}
+                  onProgressReady={(pronta) => atualizarAulaPronta(atualAula.id, pronta)}
                 />
               )}
-              {atualAula?.type === 'text' && (
+              {['text', 'article'].includes(atualAula.type) && (
                 <div className="course-player-panel-33">
                   <div className="course-player-panel-34">
                     <div>
@@ -1042,7 +1127,7 @@ export const CursoLeitorPagina = () => {
                     <div className="course-player-panel-35">
                       <Lightbulb className="course-player-lightbulb" />
                       <div>
-                        <p className="course-player-description-5">Dica Pro do Instrutor:</p>
+                        <p className="course-player-description-5">Dica prática</p>
                         <p>{atualAula.richArticle?.calloutText || atualAula.calloutText}</p>
                       </div>
                     </div>
@@ -1052,45 +1137,21 @@ export const CursoLeitorPagina = () => {
                     {atualAula.content || 'Sem conteúdo adicional nesta aula.'}
                   </div>
 
-                  {Array.isArray(atualAula.richArticle?.checklist || atualAula.checklist) &&
-                    (atualAula.richArticle?.checklist || atualAula.checklist).length > 0 && (
-                      <div className="course-player-panel-37">
-                        <span className="course-player-label-14">Checklist de Aprendizagem:</span>
-                        {(atualAula.richArticle?.checklist || atualAula.checklist).map((chk) => (
-                          <label
-                            key={chk.id || chk}
-                            onClick={() =>
-                              definirSelecionadoItens((anterior) => ({
-                                ...anterior,
-                                [chk.id || chk]: !anterior[chk.id || chk],
-                              }))
-                            }
-                            className="course-player-field-label-2"
-                          >
-                            {selecionadoItens[chk.id || chk] ? (
-                              <CheckSquare className="course-player-check-square" />
-                            ) : (
-                              <Square className="course-player-square" />
-                            )}
-                            <span
-                              className={
-                                selecionadoItens[chk.id || chk]
-                                  ? 'course-player-label-15'
-                                  : 'course-player-label-16'
-                              }
-                            >
-                              {chk.text || chk}
-                            </span>
-                          </label>
-                        ))}
-                      </div>
-                    )}
+                  {temPassos && (
+                    <ListaDaAula
+                      key={chaveDaLista}
+                      chave={chaveDaLista}
+                      itens={passosDaAula}
+                      onReady={(pronta) => atualizarAulaPronta(atualAula.id, pronta)}
+                    />
+                  )}
                 </div>
               )}
 
               <div className="course-player-panel-38">
                 {anteriorAula ? (
                   <button
+                    disabled={Boolean(anteriorAula.bloqueadaPor)}
                     onClick={() => definirAtualAula(anteriorAula)}
                     className="course-player-button-12"
                   >
@@ -1101,23 +1162,45 @@ export const CursoLeitorPagina = () => {
                   <div />
                 )}
 
-                {seguinteAula ? (
-                  <button
-                    onClick={() => definirAtualAula(seguinteAula)}
-                    className="course-player-button-13"
-                  >
-                    <span className="course-player-label-17">Próxima: {seguinteAula.title}</span>
-                    <ChevronRight className="course-player-chevron-left" />
-                  </button>
-                ) : (
-                  <button
-                    onClick={tratarMarcarConcluir}
-                    className="course-player-button-14"
-                  >
-                    <Award className="course-player-chevron-left" />
-                    <span>Concluir última aula</span>
-                  </button>
-                )}
+                <div className="course-player-completion">
+                  {mostrarMotivo && (
+                    <p id="motivo-conclusao-aula" className="course-player-completion-note">{motivoBloqueio}</p>
+                  )}
+                  {!isAtualConcluido ? (
+                    <button
+                      type="button"
+                      disabled={!podeConcluir}
+                      aria-describedby={mostrarMotivo ? 'motivo-conclusao-aula' : undefined}
+                      onClick={tratarMarcarConcluir}
+                      className="course-player-button-13"
+                    >
+                      <span>{aulaAGuardar === atualAula.id
+                        ? 'A guardar…'
+                        : podeContinuar ? 'Concluir e continuar' : 'Concluir aula'}</span>
+                      {podeContinuar && <ChevronRight className="course-player-chevron-left" aria-hidden="true" />}
+                    </button>
+                  ) : seguinteAula && (!podeContinuar ? (
+                    <p className="course-player-completion-note">
+                      Para abrir a próxima aula, conclui primeiro «{seguinteAula.bloqueadaPor}».
+                    </p>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={Boolean(aulaAGuardar)}
+                      onClick={() => {
+                        if (!seguinteAula.bloqueadaPor) definirAtualAula(seguinteAula);
+                        else carregarCursoDados({
+                          aulaConcluidaId: atualAula.id,
+                          seguinteAulaId: seguinteAula.id,
+                        });
+                      }}
+                      className="course-player-button-13"
+                    >
+                      <span className="course-player-label-17">Próxima: {seguinteAula.title}</span>
+                      <ChevronRight className="course-player-chevron-left" aria-hidden="true" />
+                    </button>
+                  ))}
+                </div>
               </div>
 
               <div>
@@ -1164,11 +1247,18 @@ export const CursoLeitorPagina = () => {
           ))}
 
         {ativoVista === 'quiz' && (
-          <CursoQuestionarioVista
-            lessons={(curso.modules || [])
-              .flatMap((m) => m.lessons || [])
-              .filter((l) => l.type === 'quiz')}
-          />
+          <div
+            className="course-player-quiz-scroll custom-scrollbar"
+            role="region"
+            aria-label="Questionários do curso"
+            tabIndex={0}
+          >
+            <CursoQuestionarioVista
+              lessons={(curso.modules || [])
+                .flatMap((m) => m.lessons || [])
+                .filter((l) => l.type === 'quiz' && !l.bloqueadaPor)}
+            />
+          </div>
         )}
 
         {ativoVista === 'documents' && <CursoDocumentosVista documents={cursoDocs} />}
@@ -1348,7 +1438,7 @@ export const CursoLeitorPagina = () => {
         </Janela>
       )}
 
-      {/* Janela de confirmação com informações principais antes de entrar na chamada */}
+
       <AderirChamadaJanela
         isOpen={Boolean(pendenteAderirSala)}
         roomName={pendenteAderirSala}

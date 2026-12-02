@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Janela } from '../Dialog';
 import { Botao } from '../Button';
-import { obterYouTubeIncorporadoUrl } from '../LessonVideoPlayer/LessonVideoPlayer';
+import { obterVideoIncorporado } from '../LessonVideoPlayer/LessonVideoPlayer';
 import { seguroExternoUrl, seguroDescarregarUrl } from '../../utils/safeUrl';
 import { EsqueletoLinhas } from '../Skeleton';
 import {
@@ -15,7 +15,7 @@ import './CourseReviewPanel.css';
 function AulaPrevisualizar({ lesson: aula }) {
   if (!aula) return <p>O curso ainda não tem aulas para rever.</p>;
   const video = seguroExternoUrl(aula.urlVideo);
-  const YouTube = video ? obterYouTubeIncorporadoUrl(video) : null;
+  const incorporado = obterVideoIncorporado(video);
   const article = aula.richArticle;
   const questionario = aula.quiz;
   const conteudo =
@@ -28,10 +28,11 @@ function AulaPrevisualizar({ lesson: aula }) {
       </span>
       <h3>{aula.title}</h3>
       {video &&
-        (YouTube ? (
+        (incorporado ? (
           <iframe
             title={`Vídeo: ${aula.title}`}
-            src={YouTube}
+            src={incorporado.src}
+            referrerPolicy="strict-origin-when-cross-origin"
             allowFullScreen
           />
         ) : (

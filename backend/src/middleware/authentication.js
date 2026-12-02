@@ -66,7 +66,7 @@ const proteger = async (pedido, resposta, seguinte) => {
     }
 
     const utilizador = await consultarUm(
-      `SELECT id, email, nome_utilizador AS username, nome AS name, papel AS role, (papel = 'CREATOR' OR (papel = 'ADMIN' AND admin_formador = 1)) AS "eFormador", esta_suspenso AS "estaSuspenso", versao_sessao AS "versaoSessao" FROM utilizadores WHERE id = $1`,
+      `SELECT id, email, nome_utilizador AS username, nome AS name, papel AS role, (papel = 'CREATOR' OR (papel = 'ADMIN' AND admin_formador = true)) AS "eFormador", esta_suspenso AS "estaSuspenso", versao_sessao AS "versaoSessao" FROM utilizadores WHERE id = $1`,
       [payload.id],
     );
     if (!utilizador || Number(payload.version || 0) !== Number(utilizador.versaoSessao || 0)) {
@@ -115,7 +115,7 @@ const opcionalAutenticacao = async (pedido, resposta, seguinte) => {
 
   try {
     const utilizador = await consultarUm(
-      `SELECT id, email, nome_utilizador AS username, nome AS name, papel AS role, (papel = 'CREATOR' OR (papel = 'ADMIN' AND admin_formador = 1)) AS "eFormador", esta_suspenso AS "estaSuspenso", versao_sessao AS "versaoSessao" FROM utilizadores WHERE id = $1`,
+      `SELECT id, email, nome_utilizador AS username, nome AS name, papel AS role, (papel = 'CREATOR' OR (papel = 'ADMIN' AND admin_formador = true)) AS "eFormador", esta_suspenso AS "estaSuspenso", versao_sessao AS "versaoSessao" FROM utilizadores WHERE id = $1`,
       [payload.id],
     );
     if (

@@ -1,7 +1,5 @@
 @layer reset, base, ui, components, pages, overrides;
 
-/* Browser defaults and shared rendering variables. */
-
 @layer reset {
   *,
   ::before,
@@ -302,21 +300,14 @@
   }
 }
 
-/* Typography, document layout and shared controls. */
-
 @layer base {
   :root {
+    color-scheme: only light;
     --font-sans: 'NexoFont', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     --bg-card: #fff;
     --border-color: #e5e5e5;
     --text-primary: #171717;
     --text-secondary: #737373;
-  }
-  html.dark {
-    --bg-card: #171717;
-    --border-color: #333;
-    --text-primary: #f5f5f5;
-    --text-secondary: #a3a3a3;
   }
 
   @font-face {
@@ -401,11 +392,6 @@
       color 0.2s ease;
   }
 
-  html.dark body {
-    background-color: #121212;
-    color: #ffffff;
-  }
-
   h1,
   h2,
   h3,
@@ -419,15 +405,6 @@
     transition: color 0.2s ease;
   }
 
-  html.dark h1,
-  html.dark h2,
-  html.dark h3,
-  html.dark h4,
-  html.dark h5,
-  html.dark h6 {
-    color: #ffffff;
-  }
-
   button,
   input,
   select,
@@ -436,12 +413,6 @@
   code,
   pre {
     font-family: inherit;
-  }
-
-  html.dark input:not([type='checkbox']):not([type='radio']),
-  html.dark textarea,
-  html.dark select {
-    color-scheme: dark;
   }
 
   input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not(
@@ -485,18 +456,6 @@
     box-shadow: 0 0 0 3px rgb(37 99 235 / 0.15);
   }
 
-  html.dark select {
-    border-color: #333333;
-    background-color: #1c1c1c;
-    color: #f4f4f5;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  }
-
-  html.dark select:focus {
-    border-color: #60a5fa;
-    box-shadow: 0 0 0 3px rgb(96 165 250 / 0.2);
-  }
-
   input::placeholder,
   textarea::placeholder {
     font-weight: 400;
@@ -509,9 +468,12 @@
   }
 }
 
-/* Shared interactions, themes, dialogs and custom select controls. */
-
 @layer overrides {
+  @keyframes nexo-enter-up {
+    from { opacity: 0; translate: 0 0.75rem; }
+    to { opacity: 1; translate: 0; }
+  }
+
   @keyframes route-enter {
     from {
       opacity: 0;
@@ -572,25 +534,13 @@
     background: #f8fafc;
   }
 
-  html.dark .custom-scrollbar::-webkit-scrollbar-track {
-    background: #121212;
-  }
-
   .custom-scrollbar::-webkit-scrollbar-thumb {
     background: #cbd5e1;
     border-radius: 9999px;
   }
 
-  html.dark .custom-scrollbar::-webkit-scrollbar-thumb {
-    background: #262626;
-  }
-
   .custom-scrollbar::-webkit-scrollbar-thumb:hover {
     background: #94a3b8;
-  }
-
-  html.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: #404040;
   }
 
   .no-scrollbar::-webkit-scrollbar {
@@ -609,38 +559,8 @@
     border: 1px solid #e2e8f0;
   }
 
-  html.dark .glass-panel {
-    background: #1a1a1a;
-    border: 1px solid #1c1c1c;
-  }
-
   .speaking-ring {
     box-shadow: 0 0 0 4px #10b981;
-  }
-
-  html.dark {
-    color-scheme: dark;
-    background-color: #121212;
-  }
-
-  html.dark input:not([type='checkbox']):not([type='radio']),
-  html.dark textarea,
-  html.dark select {
-    background-color: #1a1a1a;
-    border-color: #333333;
-    color: #ffffff;
-  }
-
-  html.dark input::placeholder,
-  html.dark textarea::placeholder {
-    color: #71717a;
-  }
-
-  html.dark input:focus,
-  html.dark textarea:focus,
-  html.dark select:focus {
-    border-color: #2563eb;
-    background-color: #202020;
   }
 
   a:focus-visible,
@@ -650,29 +570,10 @@
     outline-offset: 2px;
   }
 
-  html.dark a:focus-visible,
-  html.dark button:focus-visible,
-  html.dark [role='button']:focus-visible {
-    outline-color: #60a5fa;
-  }
-
   input:not([type='checkbox']):not([type='radio']):focus-visible,
   textarea:focus-visible {
     outline: 2px solid #2563eb;
     outline-offset: 2px;
-  }
-
-  html.dark input:not([type='checkbox']):not([type='radio']):focus-visible,
-  html.dark textarea:focus-visible {
-    outline-color: #60a5fa;
-  }
-
-  html.dark pre,
-  html.dark code,
-  html.dark kbd {
-    background-color: #121212;
-    border-color: #262626;
-    color: #e5e5e5;
   }
 
   .pb-safe {
@@ -758,14 +659,6 @@
       background-color 150ms ease;
   }
 
-  html.dark select:not([multiple]) {
-    background-color: #202020;
-    border-color: #3b3b3b;
-    color: #f4f4f5;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='m6 8 4 4 4-4' stroke='%23a1a1aa' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.28);
-  }
-
   select:not([multiple]):hover:not(:disabled) {
     border-color: #94a3b8;
   }
@@ -776,11 +669,6 @@
     box-shadow:
       0 0 0 3px rgb(37 99 235 / 0.18),
       0 1px 2px rgb(15 23 42 / 0.06);
-  }
-
-  html.dark select:focus-visible {
-    border-color: #60a5fa;
-    box-shadow: 0 0 0 3px rgb(96 165 250 / 0.2);
   }
 
   select:disabled {
@@ -795,26 +683,13 @@
     font-size: 0.875rem;
   }
 
-  html.dark option {
-    background-color: #1a1a1a;
-    color: #f8fafc;
-  }
-
   option:checked {
     background-color: #2563eb;
     color: #ffffff;
   }
 
-  .app-navbar {
-    box-shadow: 0 1px 0 rgb(0 0 0 / 0.02);
-  }
-
   .app-sidebar {
     border-color: #e5e5e5;
-  }
-
-  html.dark .app-sidebar {
-    border-color: #2b2b2b;
   }
 
   .app-sidebar a[aria-current='page'] {
@@ -829,10 +704,6 @@
 
   .app-sidebar a:focus-visible {
     outline-offset: -2px;
-  }
-
-  html.dark .app-sidebar a[aria-current='page'] {
-    box-shadow: inset 0 0 0 1px rgb(96 165 250 / 0.12);
   }
 
   .dialog-layer {

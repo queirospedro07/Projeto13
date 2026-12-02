@@ -82,7 +82,6 @@ export const SocialPartilharJanela = ({
         });
         onFechar();
       } catch {
-        // Utilizador cancelled or share failed
       }
     }
   };
@@ -97,7 +96,7 @@ export const SocialPartilharJanela = ({
 
       <div className="social-share-modal-panel-3">
         <Cartao className="social-share-modal-card">
-          {/* Header */}
+
           <div className="social-share-modal-panel-4">
             <div className="social-share-modal-panel-5">
               <div className="social-share-modal-panel-6">
@@ -115,7 +114,7 @@ export const SocialPartilharJanela = ({
 
           <p className="social-share-modal-description">{titulo}</p>
 
-          {/* Social Share Grid */}
+
           <div className="social-share-modal-panel-7">
             {partilharLigacoes.map((ligacao) => {
               const Icon = ligacao.icon;
@@ -135,7 +134,7 @@ export const SocialPartilharJanela = ({
             })}
           </div>
 
-          {/* Copy Link Input */}
+
           <div className="social-share-modal-panel-8">
             <label className="social-share-modal-field-label">Copiar Ligação Direta</label>
             <div className="social-share-modal-panel-9">
@@ -163,7 +162,7 @@ export const SocialPartilharJanela = ({
             </div>
           </div>
 
-          {/* Partilha do sistema quando o navegador a suporta. */}
+
           {typeof navigator !== 'undefined' && navigator.share && (
             <Botao
               variant="secondary"

@@ -35,7 +35,6 @@ if (process.env.TRUST_PROXY_HOPS) {
 
 if (process.env.NODE_ENV === 'production' && !process.env.CLIENT_URL && !process.env.FRONTEND_URL)
   console.warn('Aviso: CLIENT_URL / FRONTEND_URL não configurados.');
-// Middlewares de segurança e parsing
 aplicacao.use(helmetMiddleware);
 aplicacao.use(corsMiddleware);
 aplicacao.options('*', corsMiddleware);
@@ -78,7 +77,6 @@ aplicacao.use(
 );
 aplicacao.use(higienizarInputs);
 
-// Rota de estado do servidor
 aplicacao.get(['/api/estado', '/api/health', '/estado', '/health'], async (_Pedido, resposta) => {
   try {
     await consultarUm('SELECT 1 AS available');
@@ -97,7 +95,6 @@ aplicacao.get(['/api/estado', '/api/health', '/estado', '/health'], async (_Pedi
   }
 });
 
-// Servidores STUN para chamadas WebRTC
 aplicacao.get(['/api/servidores-ice', '/api/ice-servers', '/servidores-ice', '/ice-servers'], autenticar, (pedido, resposta) => {
   resposta.setHeader('Cache-Control', 'no-store');
   resposta.json({
@@ -105,7 +102,6 @@ aplicacao.get(['/api/servidores-ice', '/api/ice-servers', '/servidores-ice', '/i
   });
 });
 
-// Rotas da API (suporta prefixos /api e chamadas diretas)
 aplicacao.use(['/api/autenticacao', '/api/auth', '/autenticacao', '/auth'], autenticacaoRotas);
 aplicacao.use(['/api/cursos', '/api/courses', '/cursos', '/courses'], cursoRotas);
 aplicacao.use(['/api/pagamentos', '/api/payments', '/pagamentos', '/payments'], pagamentoRotas);
@@ -127,7 +123,6 @@ aplicacao.use((pedido, resposta) => {
   });
 });
 
-// Tratamento de erros
 aplicacao.use((erro, pedido, resposta, _Seguinte) => {
   console.error(erro.stack || erro);
 

@@ -18,10 +18,6 @@ const {
 const { assincronoTratador } = require('../middleware/asyncHandler.js');
 const router = Router();
 
-// ==============================================================
-// ROTAS DE GESTÃO EXCLUSIVAS DE ADMINISTRADORES
-// ==============================================================
-// ROTAS DE GESTÃO EXCLUSIVAS DE ADMINISTRADORES
 
 router.use(autenticar, exigirCargo('ADMIN'));
 router.get(['/estatisticas', '/stats'], assincronoTratador(obterAdministracaoEstatisticas));
@@ -35,7 +31,6 @@ router.put(
   assincronoTratador(atualizarAdministracaoUtilizadoresPorIdSuspender),
 );
 
-// Candidaturas a Criador
 router.get('/creator-applications', assincronoTratador(obterAdministracaoFormadorCandidaturas));
 router.put(
   '/creator-applications/:id/aprovar',
@@ -46,7 +41,6 @@ router.put(
   assincronoTratador(atualizarAdministracaoFormadorCandidaturasPorIdRejeitar),
 );
 
-// Moderação de Cursos
 router.get(['/cursos', '/courses'], assincronoTratador(obterAdministracaoCursos));
 router.put(
   ['/cursos/:id/aprovar', '/courses/:id/aprovar'],

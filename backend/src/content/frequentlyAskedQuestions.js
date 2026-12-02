@@ -110,8 +110,8 @@ const ajudaPerguntasFrequentes = [
         a: 'É necessário concluir as aulas e obter aprovação nas avaliações e projetos exigidos. O servidor verifica os requisitos antes de emitir o certificado.',
       },
       {
-        q: 'Como confirmo a autenticidade de um certificado?',
-        a: 'Utilize a ligação pública de verificação ou a credencial que aparece no certificado. A página de verificação apresenta os dados do certificado emitido pela plataforma.',
+        q: 'Onde posso descarregar o certificado?',
+        a: 'Abra o curso concluído a partir da sua conta e selecione o certificado. Na página do certificado, use o botão Descarregar PDF.',
       },
     ],
   },

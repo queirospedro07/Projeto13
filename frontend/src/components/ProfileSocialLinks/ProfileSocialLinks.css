@@ -38,14 +38,4 @@
   .profile-social-links-compact a {
     padding: 0.55rem;
   }
-  .dark .profile-social-links a {
-    background: #202020;
-    border-color: #363636;
-    color: #d4d4d4;
-  }
-  .dark .profile-social-links a:hover {
-    background: #1b2940;
-    border-color: #335687;
-    color: #93c5fd;
-  }
 }

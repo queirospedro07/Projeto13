@@ -1,5 +1,6 @@
 const { sortearAvatarInicial } = require('../services/defaultAvatar');
 const bcrypt = require('bcryptjs');
+const { randomUUID } = require('node:crypto');
 const { consultarUm, consultarTodos, executar, transacao } = require('../database/connection.js');
 const Utilizador = {
   async procurarPorEmail(email) {
@@ -47,8 +48,8 @@ const Utilizador = {
   }) {
     const cleanNomeUtilizador = nomeUtilizador.toLowerCase().trim();
     const cleanEmail = email.toLowerCase().trim();
-    const palavraPasseResumo = await bcrypt.hash(palavraPasse, 10);
-    const utilizadorId = `user-${Date.now()}-${Math.random().toString(36).substr(2, 6)}`;
+    const palavraPasseResumo = await bcrypt.hash(palavraPasse, 12);
+    const utilizadorId = randomUUID();
     const agora = new Date().toISOString();
     const selecionadoAvatarUrl = sortearAvatarInicial();
     const destinoCargo = cargo === 'CREATOR' ? 'CREATOR' : 'STUDENT';
@@ -56,7 +57,7 @@ const Utilizador = {
     await transacao(async () => {
       await executar(
         `INSERT INTO utilizadores (id, email, nome_utilizador, hash_palavra_passe, nome, papel, url_avatar, biografia, localizacao, meta_diaria_minutos, minutos_hoje, minutos_totais, esta_suspenso, criado_em, atualizado_em)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, '', '', 45, 0, 0, 0, $8, $9)`,
+         VALUES ($1, $2, $3, $4, $5, $6, $7, '', '', 45, 0, 0, false, $8, $9)`,
         [
           utilizadorId,
           cleanEmail,
@@ -76,13 +77,13 @@ const Utilizador = {
         );
       await executar(
         `INSERT INTO perfis (id, id_utilizador, titulo_perfil, e_publico, mostrar_classificacao, preferencia_tema)
-         VALUES ($1, $2, '', 1, 1, 'light')`,
+         VALUES ($1, $2, '', true, true, 'light')`,
         [`prof-${utilizadorId}`, utilizadorId],
       );
       await executar(
         `INSERT INTO notificacoes (id, id_utilizador, tipo, titulo, conteudo, ligacao, esta_lida, criado_em)
-         VALUES ($1, $2, 'welcome', 'Bem-vindo ao NEXO!', 'Explore o catálogo de cursos e conecte-se com a comunidade.', '/explore', 0, $3)`,
-        [`notif-${Date.now()}`, utilizadorId, agora],
+         VALUES ($1, $2, 'welcome', 'Bem-vindo ao NEXO!', 'Explora o catálogo de cursos e conhece a comunidade.', '/explorar', false, $3)`,
+        [randomUUID(), utilizadorId, agora],
       );
     });
 

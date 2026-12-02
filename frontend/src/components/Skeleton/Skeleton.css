@@ -198,11 +198,6 @@
     grid-column: 1 / -1;
   }
 
-  html.dark .skeleton {
-    background: linear-gradient(90deg, #292929 25%, #353535 50%, #292929 75%);
-    background-size: 200% 100%;
-  }
-
   @keyframes skeleton-shimmer {
     to {
       background-position: -200% 0;

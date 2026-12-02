@@ -2,6 +2,7 @@ import { FiGithub as Github } from 'react-icons/fi';
 import { useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Logotipo } from '../Logo';
+import { BotaoPreferenciasCookies } from '../CookieConsent';
 import './Footer.css';
 
 export default function Rodape() {
@@ -11,7 +12,6 @@ export default function Rodape() {
   const trailRef = useRef([]);
   const animFrameRef = useRef(null);
 
-  // Exact Pace (paceapp.space) interactive radial expanding puff ripple trail
   useEffect(() => {
     const canvas = canvasRef.current;
     const rodape = rodapeRef.current;
@@ -40,7 +40,6 @@ export default function Rodape() {
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      const isDark = document.documentElement.classList.contains('dark');
       for (let i = trailRef.current.length - 1; i >= 0; i--) {
         const p = trailRef.current[i];
 
@@ -52,15 +51,9 @@ export default function Rodape() {
         }
 
         const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.radius);
-        if (isDark) {
-          grad.addColorStop(0, `rgba(59, 130, 246, ${p.opacity * 0.95})`);
-          grad.addColorStop(0.5, `rgba(99, 102, 241, ${p.opacity * 0.45})`);
-          grad.addColorStop(1, 'rgba(59, 130, 246, 0)');
-        } else {
-          grad.addColorStop(0, `rgba(25, 149, 250, ${p.opacity * 0.95})`);
-          grad.addColorStop(0.5, `rgba(59, 130, 246, ${p.opacity * 0.4})`);
-          grad.addColorStop(1, 'rgba(25, 149, 250, 0)');
-        }
+        grad.addColorStop(0, `rgba(25, 149, 250, ${p.opacity * 0.95})`);
+        grad.addColorStop(0.5, `rgba(59, 130, 246, ${p.opacity * 0.4})`);
+        grad.addColorStop(1, 'rgba(25, 149, 250, 0)');
 
         ctx.fillStyle = grad;
         ctx.beginPath();
@@ -135,21 +128,21 @@ export default function Rodape() {
         onMouseMove={tratarRatoMover}
         className="footer-footer ui-group"
       >
-        {/* Subtle Ambient Background Gradient */}
+
         <div className="footer-panel">
           <div className="footer-panel-2" />
         </div>
 
-        {/* Real-Time Interactive Fluid Pace-Style Cursor Trail Canvas */}
+
         <canvas
           ref={canvasRef}
           className="footer-canvas"
         />
 
         <div className="footer-panel-3">
-          {/* Main Grid */}
+
           <div className="footer-panel-4">
-            {/* Brand & Description */}
+
             <div className="footer-panel-5">
               <Logotipo
                 size="lg"
@@ -160,9 +153,9 @@ export default function Rodape() {
               </p>
             </div>
 
-            {/* Navigation Links - 3 columns */}
+
             <div className="footer-panel-6">
-              {/* Column 1: Áreas de Estudo */}
+
               <div className="footer-panel-7">
                 <span className="footer-label">Áreas de Estudo</span>
                 <ul className="footer-list">
@@ -217,7 +210,7 @@ export default function Rodape() {
                 </ul>
               </div>
 
-              {/* Column 2: Plataforma */}
+
               <div className="footer-panel-7">
                 <span className="footer-label">Plataforma</span>
                 <ul className="footer-list">
@@ -272,7 +265,7 @@ export default function Rodape() {
                 </ul>
               </div>
 
-              {/* Column 3: Comunidade & Inquéritos */}
+
               <div className="footer-panel-8">
                 <span className="footer-label">Comunidade & Moderação</span>
                 <ul className="footer-list">
@@ -308,7 +301,7 @@ export default function Rodape() {
             </div>
           </div>
 
-          {/* Bottom Bar: Copyright & Terms */}
+
           <div className="footer-panel-9">
             <span>© {atualYear} NEXO. Todos os direitos reservados.</span>
             <div className="footer-panel-10">
@@ -333,14 +326,15 @@ export default function Rodape() {
                 Dúvidas & FAQ
               </Link>
               <span>•</span>
+              <BotaoPreferenciasCookies className="footer-link-4">Cookies</BotaoPreferenciasCookies>
+              <span>•</span>
               <span>Portugal</span>
             </div>
           </div>
         </div>
 
-        {/* Giant Monumental Wordmark NEXO: Pure Black in Light Mode (#000000), Pure White in Dark Mode */}
-        <div className="footer-panel-11">
-          <div className="footer-panel-12">NEXO</div>
+        <div className="footer-wordmark" aria-hidden="true">
+          <img src="/nexo_wordmark.svg" alt="" width="528" height="114" loading="lazy" />
         </div>
       </footer>
     </>

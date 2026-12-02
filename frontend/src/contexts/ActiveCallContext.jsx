@@ -79,7 +79,6 @@ export const FornecedorChamadaAtiva = ({ children: conteudoFilho }) => {
           soundEffects.reproduzirMute();
         } else {
           soundEffects.reproduzirAtivarMicrofone();
-          // Desmutar enquanto ensurdecido desativa também o ensurdecimento
           definirIsDeafened(false);
           try {
             localStorage.setItem('nexo_deafened', 'false');
@@ -102,7 +101,6 @@ export const FornecedorChamadaAtiva = ({ children: conteudoFilho }) => {
 
         if (seguinte) {
           soundEffects.reproduzirSilenciarAudio();
-          // Ao ficar ensurdecido, o microfone desliga-se automaticamente também!
           definirIsMicMuted(true);
           try {
             localStorage.setItem('nexo_mic_muted', 'true');

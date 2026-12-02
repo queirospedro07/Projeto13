@@ -1,5 +1,3 @@
-/* Styles for Rodape. */
-
 @layer components {
   .footer-footer {
     position: relative;
@@ -15,13 +13,6 @@
     transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
     transition-duration: 150ms;
-  }
-
-  .footer-footer:is(.dark *) {
-    --nexo-border-opacity: 1;
-    border-color: rgb(23 23 23 / var(--nexo-border-opacity, 1));
-    --nexo-bg-opacity: 1;
-    background-color: rgb(5 6 8 / var(--nexo-bg-opacity, 1));
   }
 
   .footer-panel {
@@ -48,10 +39,6 @@
       var(--nexo-drop-shadow);
   }
 
-  .footer-panel-2:is(.dark *) {
-    background-image: radial-gradient(ellipse at center, rgba(59, 130, 246, 0.18), transparent 70%);
-  }
-
   .footer-canvas {
     pointer-events: none;
     position: absolute;
@@ -60,10 +47,6 @@
     height: 100%;
     width: 100%;
     mix-blend-mode: multiply;
-  }
-
-  .footer-canvas:is(.dark *) {
-    mix-blend-mode: screen;
   }
 
   .footer-panel-3 {
@@ -127,11 +110,6 @@
     color: rgb(82 82 82 / var(--nexo-text-opacity, 1));
   }
 
-  .footer-description:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(163 163 163 / var(--nexo-text-opacity, 1));
-  }
-
   .footer-panel-6 {
     display: grid;
     min-width: 0;
@@ -184,11 +162,6 @@
     color: rgb(28 28 28 / var(--nexo-text-opacity, 1));
   }
 
-  .footer-label:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(255 255 255 / var(--nexo-text-opacity, 1));
-  }
-
   .footer-list > :not([hidden]) ~ :not([hidden]) {
     --nexo-space-y-reverse: 0;
     margin-top: calc(0.625rem * calc(1 - var(--nexo-space-y-reverse)));
@@ -198,11 +171,6 @@
   .footer-list {
     --nexo-text-opacity: 1;
     color: rgb(82 82 82 / var(--nexo-text-opacity, 1));
-  }
-
-  .footer-list:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(163 163 163 / var(--nexo-text-opacity, 1));
   }
 
   .footer-link {
@@ -216,11 +184,6 @@
     color: rgb(37 99 235 / var(--nexo-text-opacity, 1));
   }
 
-  .footer-link:hover:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(255 255 255 / var(--nexo-text-opacity, 1));
-  }
-
   .footer-link-2 {
     font-weight: 450;
     transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
@@ -231,11 +194,6 @@
   .footer-link-2:hover {
     --nexo-text-opacity: 1;
     color: rgb(37 99 235 / var(--nexo-text-opacity, 1));
-  }
-
-  .footer-link-2:hover:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(255 255 255 / var(--nexo-text-opacity, 1));
   }
 
   .footer-panel-8 {
@@ -268,11 +226,6 @@
     color: rgb(37 99 235 / var(--nexo-text-opacity, 1));
   }
 
-  .footer-link-3:hover:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(255 255 255 / var(--nexo-text-opacity, 1));
-  }
-
   .footer-github {
     height: 1rem;
     width: 1rem;
@@ -291,13 +244,6 @@
     padding-top: 1.5rem;
     font-size: 0.75rem;
     line-height: 1rem;
-    --nexo-text-opacity: 1;
-    color: rgb(115 115 115 / var(--nexo-text-opacity, 1));
-  }
-
-  .footer-panel-9:is(.dark *) {
-    --nexo-border-opacity: 1;
-    border-color: rgb(23 23 23 / var(--nexo-border-opacity, 1));
     --nexo-text-opacity: 1;
     color: rgb(115 115 115 / var(--nexo-text-opacity, 1));
   }
@@ -328,77 +274,24 @@
     color: rgb(41 41 41 / var(--nexo-text-opacity, 1));
   }
 
-  .footer-link-4:hover:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(212 212 212 / var(--nexo-text-opacity, 1));
-  }
-
-  .footer-panel-11 {
-    pointer-events: none;
+  .footer-wordmark {
+    --footer-mark-width: min(96vw, 90rem);
     position: relative;
-    z-index: 10;
-    margin-top: 0.5rem;
-    width: 100%;
-    user-select: none;
-    overflow: hidden;
-    line-height: 1;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    margin-top: 1rem;
+    padding-top: clamp(2.25rem, 7vw, 6rem);
+    overflow: clip;
+    pointer-events: none;
   }
 
-  .footer-panel-12 {
-    --nexo-translate-y: 20%;
-    transform: translate(var(--nexo-translate-x), var(--nexo-translate-y))
-      rotate(var(--nexo-rotate)) skewX(var(--nexo-skew-x)) skewY(var(--nexo-skew-y))
-      scaleX(var(--nexo-scale-x)) scaleY(var(--nexo-scale-y));
-    white-space: nowrap;
-    text-align: center;
-    font-family: var(--font-sans);
-    font-size: clamp(4rem, 25vw, 34rem);
-    font-weight: 700;
-    text-transform: uppercase;
-    line-height: 0.65;
-    letter-spacing: -0.06em;
-    --nexo-text-opacity: 1;
-    color: rgb(0 0 0 / var(--nexo-text-opacity, 1));
-  }
-
-  .footer-panel-12:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(255 255 255 / var(--nexo-text-opacity, 1));
-  }
-
-  @media (min-width: 640px) {
-    .footer-panel-12 {
-      letter-spacing: -0.08em;
-    }
+  .footer-wordmark img {
+    width: var(--footer-mark-width);
+    max-width: none;
+    height: auto;
+    margin-bottom: calc(-1 * var(--footer-mark-width) * 32 / 528);
+    filter: brightness(0);
   }
 }
 
-/* Theme and shared surface adjustments. */
-
-@layer overrides {
-  html.dark .footer-footer {
-    background-color: #1a1a1a;
-    border-color: #333333;
-  }
-
-  html.dark .footer-panel-9 {
-    border-color: #333333;
-  }
-
-  html.dark .footer-label {
-    color: #ffffff;
-  }
-
-  html.dark .footer-description,
-  html.dark .footer-list {
-    color: #a1a1aa;
-  }
-
-  html.dark .footer-panel-9 {
-    color: #71717a;
-  }
-
-  .footer-panel-12 {
-    font-family: var(--font-sans);
-  }
-}

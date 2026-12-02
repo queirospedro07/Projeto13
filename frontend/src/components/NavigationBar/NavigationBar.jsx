@@ -1,16 +1,13 @@
 import { podeEnsinar } from '../../utils/permissions';
 import './NavigationBar.css';
 import Notificacoes from '../Notifications/Notifications';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
   LuLogOut as LogOut,
   LuPlus as Plus,
   LuBookOpen as BookOpen,
   LuSettings as Settings,
-  LuSun as Sun,
-  LuMoon as Moon,
-  LuMonitor as Monitor,
   LuChartNoAxesColumn as BarChart3,
   LuArrowRight as ArrowRight,
   LuMessageSquare as MessageSquare,
@@ -18,23 +15,42 @@ import {
   LuSparkles as Sparkles,
   LuShield as Shield,
   LuSearch as Search,
+  LuMenu as Menu,
 } from 'react-icons/lu';
 import { useAutenticacao } from '../../contexts/AuthContext';
-import { useTema } from '../../contexts/ThemeContext';
 import { Avatar } from '../Avatar';
-import { Logotipo } from '../Logo';
+import { Logotipo, LogotipoIcone } from '../Logo';
 import { useAvisos } from '../Alerts';
 import { PesquisaGlobal } from '../GlobalSearch';
 
 export const BarraNavegacao = () => {
   const { user: utilizador, terminarSessao: terminarSessao } = useAutenticacao();
-  const { theme: tema, toggleTheme: alternarTema, actualTheme: actualTema } = useTema();
   const { toast: aviso } = useAvisos();
   const navigate = useNavigate();
   const localizacao = useLocation();
+  const ePaginaInicial = localizacao.pathname === '/';
+  const ePaginaAcesso = ['/entrar', '/registar'].includes(localizacao.pathname);
   const eAreaGestao = /^\/(formador|administracao)(\/|$)/.test(localizacao.pathname);
   const [mostrarPerfilMenu, definirMostrarPerfilMenu] = useState(false);
   const [mostrarMobilePesquisar, definirMostrarMobilePesquisar] = useState(false);
+  const barraRef = useRef(null);
+
+  useEffect(() => {
+    if (!ePaginaInicial) return undefined;
+    const barra = barraRef.current;
+
+    function atualizarBarra() {
+      barra.toggleAttribute('data-docked', window.scrollY > 36);
+    }
+
+    atualizarBarra();
+    window.addEventListener('scroll', atualizarBarra, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', atualizarBarra);
+      barra.removeAttribute('data-docked');
+    };
+  }, [ePaginaInicial]);
+
   const tratarTerminarSessao = () => {
     terminarSessao();
     definirMostrarPerfilMenu(false);
@@ -58,9 +74,9 @@ export const BarraNavegacao = () => {
 
   return (
     <>
-      <header className="navbar-header app-navbar">
+      <header ref={barraRef} className={`navbar-header app-navbar${ePaginaInicial ? ' navbar-landing' : ''}`}>
         <div className="navbar-panel">
-          {/* Logótipo */}
+
           <div className="navbar-panel-2">
             <Link
               to={homeDestino}
@@ -70,17 +86,26 @@ export const BarraNavegacao = () => {
                 size="md"
                 showText={true}
               />
+              {ePaginaInicial && <LogotipoIcone className="navbar-landing__mark" />}
             </Link>
           </div>
 
-          {/* Barra de pesquisa central */}
-          <div className="navbar-panel-3">
-            <PesquisaGlobal />
-          </div>
+          {ePaginaInicial && !utilizador ? (
+            <nav className="navbar-landing__links" aria-label="Nesta página">
+              <Link to="/explorar">Cursos</Link>
+              <a href="#apresentacao">Vídeo</a>
+              <a href="#plataforma">Plataforma</a>
+              <a href="#faq">FAQ</a>
+            </nav>
+          ) : (
+            <div className="navbar-panel-3">
+              <PesquisaGlobal />
+            </div>
+          )}
 
-          {/* Ações à direita */}
+
           <div className="navbar-panel-2">
-            {/* Botão de pesquisa para mobile */}
+
             {utilizador && (
               <button
                 onClick={() => definirMostrarMobilePesquisar((v) => !v)}
@@ -92,23 +117,8 @@ export const BarraNavegacao = () => {
               </button>
             )}
 
-            <button
-              onClick={alternarTema}
-              className="navbar-button-2"
-              aria-label="Alternar tema"
-              title="Alternar Tema"
-            >
-              {tema === 'system' ? (
-                <Monitor className="navbar-monitor" />
-              ) : actualTema === 'dark' ? (
-                <Moon className="navbar-moon" />
-              ) : (
-                <Sun className="navbar-sun" />
-              )}
-            </button>
-
             {!utilizador ? (
-              <div className="navbar-panel-4">
+              <div key={ePaginaAcesso ? localizacao.pathname : 'acoes'} className="navbar-panel-4" data-auth-entry={ePaginaAcesso || undefined}>
                 <Link
                   to="/entrar"
                   className="navbar-link-2"
@@ -122,6 +132,19 @@ export const BarraNavegacao = () => {
                   <span>Criar Conta</span>
                   <ArrowRight className="navbar-arrow-right" />
                 </Link>
+                {ePaginaInicial && (
+                  <details className="navbar-landing__mobile-menu">
+                    <summary aria-label="Secções da página"><Menu aria-hidden="true" /></summary>
+                    <nav aria-label="Nesta página" onClick={(evento) => {
+                      if (evento.target.closest('a')) evento.currentTarget.parentElement.open = false;
+                    }}>
+                      <Link to="/explorar">Cursos</Link>
+                      <a href="#apresentacao">Vídeo</a>
+                      <a href="#plataforma">Plataforma</a>
+                      <a href="#faq">Perguntas frequentes</a>
+                    </nav>
+                  </details>
+                )}
               </div>
             ) : (
               <div className="navbar-panel-5">
@@ -159,7 +182,7 @@ export const BarraNavegacao = () => {
                         onClick={() => definirMostrarPerfilMenu(false)}
                       />
                       <div className="navbar-panel-8">
-                        {/* Utilizador card */}
+
                         <div className="navbar-panel-9">
                           <Avatar
                             src={utilizador.urlAvatar}
@@ -271,7 +294,7 @@ export const BarraNavegacao = () => {
           </div>
         </div>
 
-        {/* Pesquisa em mobile */}
+
         {mostrarMobilePesquisar && (
           <div className="navbar-panel-12 navbar-mobile-search-surface">
             <PesquisaGlobal onClose={() => definirMostrarMobilePesquisar(false)} />

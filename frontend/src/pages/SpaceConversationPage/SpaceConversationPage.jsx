@@ -541,7 +541,7 @@ export const EspacoConversaPagina = () => {
         </Janela>
       )}
 
-      {/* Janela de confirmação com informações principais antes de entrar na chamada da comunidade */}
+
       <AderirChamadaJanela
         isOpen={Boolean(pendenteVozSala)}
         roomName={pendenteVozSala}

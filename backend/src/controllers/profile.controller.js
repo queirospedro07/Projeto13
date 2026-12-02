@@ -3,11 +3,11 @@ const { isSeguroImagem, isSeguroCapa } = require('../validation/content.js');
 const {
   obterPerfilSocialLigacoes,
   guardarPerfilSocialLigacoes,
+  atualizarPerfilSocialLegado,
   validarSocialLigacoes,
 } = require('../models/profileSocialLinks.js');
 const { transacao } = require('../database/connection.js');
 
-// GET /autenticacao/user/:identifier — Perfil público de um utilizador
 const obterPerfilUtilizadorPorIdentificador = async (pedido, resposta) => {
   try {
     const cleanId = (pedido.params.identifier || '').trim();
@@ -128,14 +128,17 @@ const atualizarPerfilPerfil = async (pedido, resposta) => {
       mostrarCursos: mostrarCursos,
     } = pedido.body;
     let cleanSocialLigacoes;
-    if (socialLigacoes !== undefined) {
-      try {
+    let ligacoesLegadas = [];
+    try {
+      if (socialLigacoes !== undefined) {
         cleanSocialLigacoes = validarSocialLigacoes(socialLigacoes);
-      } catch (erro) {
-        return resposta.status(400).json({
-          error: erro.message,
-        });
+      } else {
+        ligacoesLegadas = Object.entries({ github, linkedin, website })
+          .filter(([, url]) => url !== undefined)
+          .map(([rede, url]) => [rede, url === null ? null : validarSocialLigacoes({ [rede]: url })[rede]]);
       }
+    } catch (erro) {
+      return resposta.status(400).json({ error: erro.message });
     }
 
     if (
@@ -197,12 +200,6 @@ const atualizarPerfilPerfil = async (pedido, resposta) => {
         await Perfil.atualizarPerfisPorIdUtilizador([
           tituloPerfil !== undefined ? 1 : 0,
           tituloPerfil ?? null,
-          github !== undefined ? 1 : 0,
-          github ?? null,
-          linkedin !== undefined ? 1 : 0,
-          linkedin ?? null,
-          website !== undefined ? 1 : 0,
-          website ?? null,
           capaUrl !== undefined ? 1 : 0,
           capaUrl || null,
           temaPreferencia || null,
@@ -219,9 +216,6 @@ const atualizarPerfilPerfil = async (pedido, resposta) => {
           `prof-${pedido.user.id}`,
           pedido.user.id,
           tituloPerfil ?? null,
-          github ?? null,
-          linkedin ?? null,
-          website ?? null,
           capaUrl ?? null,
           temaPreferencia || 'light',
           isPublico !== undefined ? (isPublico ? 1 : 0) : 1,
@@ -235,6 +229,8 @@ const atualizarPerfilPerfil = async (pedido, resposta) => {
 
       if (cleanSocialLigacoes !== undefined)
         await guardarPerfilSocialLigacoes(pedido.user.id, cleanSocialLigacoes);
+      else if (ligacoesLegadas.length)
+        await atualizarPerfilSocialLegado(pedido.user.id, ligacoesLegadas);
     });
 
     const atualizado = await Perfil.procurarAtualizadoPorId([pedido.user.id]);

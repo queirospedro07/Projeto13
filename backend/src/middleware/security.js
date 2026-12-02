@@ -24,20 +24,12 @@ const permitidoOrigins = [
       .filter((url) => url !== '*'),
   ),
 ];
-if (process.env.NODE_ENV !== 'production') {
-  permitidoOrigins.push(
-    'http://localhost:5173',
-    'http://localhost:5174',
-    'http://localhost:3000',
-    'http://127.0.0.1:5173',
-    'http://127.0.0.1:5174',
-  );
-}
-
 function isOrigemPermitido(origem) {
   if (!origem) return true;
   const normalizedOrigem = normalizarOrigem(origem);
-  return permitidoOrigins.includes(normalizedOrigem);
+  const origemLocal = /^https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/.test(normalizedOrigem);
+  return permitidoOrigins.includes(normalizedOrigem) ||
+    (process.env.NODE_ENV !== 'production' && origemLocal);
 }
 
 const helmetMiddleware = helmet({
@@ -127,7 +119,8 @@ function higienizarInputs(pedido, resposta, seguinte) {
     });
   }
 
-  const noTrimKeys = new Set(['password', 'currentPassword', 'newPassword', 'content', 'code']);
+  const noTrimKeys = new Set(['content', 'code']);
+  const passwordKeys = new Set(['password', 'currentPassword', 'newPassword']);
   if (Array.isArray(pedido.body))
     return resposta.status(400).json({
       error: 'O corpo do pedido deve ser um objeto.',
@@ -149,8 +142,8 @@ function higienizarInputs(pedido, resposta, seguinte) {
       }
 
       if (typeof obj[chave] === 'string') {
+        if (passwordKeys.has(chave)) continue;
         const withoutNulls = obj[chave].replace(/\0/g, '');
-
         obj[chave] = noTrimKeys.has(chave) ? withoutNulls : withoutNulls.trim();
       } else if (typeof obj[chave] === 'object') {
         clean(obj[chave], depth + 1);

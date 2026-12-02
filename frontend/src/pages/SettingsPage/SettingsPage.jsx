@@ -3,10 +3,6 @@ import { PagamentoHistorico } from '../../components/PaymentHistory';
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  LuSun as Sun,
-  LuMoon as Moon,
-  LuMonitor as Monitor,
-  LuCheck as Check,
   LuLogOut as LogOut,
   LuSparkles as Sparkles,
   LuArrowRight as ArrowRight,
@@ -21,7 +17,6 @@ import { Botao } from '../../components/Button';
 import { Distintivo } from '../../components/Badge';
 import { Seletor } from '../../components/Select';
 import { useAutenticacao } from '../../contexts/AuthContext';
-import { useTema } from '../../contexts/ThemeContext';
 import { useAvisos } from '../../components/Alerts';
 import { api } from '../../services/api';
 
@@ -31,7 +26,6 @@ export const DefinicoesPagina = () => {
     terminarSessao: terminarSessao,
     atualizarUtilizador,
   } = useAutenticacao();
-  const { theme: tema, setTheme: definirTema } = useTema();
   const { toast: aviso } = useAvisos();
   const [emailNotifs, definirEmailNotifs] = useState(() => {
     return localStorage.getItem(`nexo_notif_email_${utilizador?.id}`) !== 'false';
@@ -43,7 +37,6 @@ export const DefinicoesPagina = () => {
     return localStorage.getItem(`nexo_notif_mentions_${utilizador?.id}`) !== 'false';
   });
 
-  // Perfil Privacy & Visibility settings
   const [isPublico, definirIsPublico] = useState(utilizador?.profile?.ePublico !== false);
   const [mostrarBiografia, definirMostrarBiografia] = useState(
     utilizador?.profile?.mostrarBiografia !== false,
@@ -61,7 +54,6 @@ export const DefinicoesPagina = () => {
     utilizador?.profile?.mostrarCursos !== false,
   );
 
-  // Direct Messages & Permissions settings
   const [mensagemDiretaPermission, definirMensagemDiretaPermission] = useState(() => {
     return localStorage.getItem(`nexo_dm_permission_${utilizador?.id}`) || 'FRIENDS_ONLY';
   });
@@ -199,63 +191,11 @@ export const DefinicoesPagina = () => {
         </div>
         <h1 className="settings-page-title">Definições da Conta</h1>
         <p className="settings-page-description">
-          Gira as suas preferências visuais, permissões de mensagens, privacidade e sessão.
+          Gira as suas notificações, permissões de mensagens, privacidade e sessão.
         </p>
       </div>
 
-      {/* 1. Aparência & Tema */}
-      <Cartao className="settings-page-card">
-        <h3 className="settings-page-subheading">Aparência & Tema</h3>
-        <p className="settings-page-description-2">
-          Escolha o modo de apresentação visual da plataforma.
-        </p>
 
-        <div className="settings-page-panel-4">
-          <button
-            onClick={() => definirTema('light')}
-            className={`settings-page-button ${tema === 'light' ? 'settings-page-button-2' : 'settings-page-button-3'}`}
-          >
-            <div className="settings-page-panel-5">
-              <Sun className="settings-page-sun" />
-              {tema === 'light' && <Check className="settings-page-check" />}
-            </div>
-            <div>
-              <p className="settings-page-description-3">Modo Claro (Padrão)</p>
-              <p className="settings-page-description-4">Fundo branco puro & alto contraste</p>
-            </div>
-          </button>
-
-          <button
-            onClick={() => definirTema('dark')}
-            className={`settings-page-button ${tema === 'dark' ? 'settings-page-button-2' : 'settings-page-button-3'}`}
-          >
-            <div className="settings-page-panel-5">
-              <Moon className="settings-page-moon" />
-              {tema === 'dark' && <Check className="settings-page-check" />}
-            </div>
-            <div>
-              <p className="settings-page-description-3">Modo Escuro (Preto OLED)</p>
-              <p className="settings-page-description-4">Preto puro (#000000) & alto contraste</p>
-            </div>
-          </button>
-
-          <button
-            onClick={() => definirTema('system')}
-            className={`settings-page-button ${tema === 'system' ? 'settings-page-button-2' : 'settings-page-button-3'}`}
-          >
-            <div className="settings-page-panel-5">
-              <Monitor className="settings-page-monitor" />
-              {tema === 'system' && <Check className="settings-page-check" />}
-            </div>
-            <div>
-              <p className="settings-page-description-3">Sincronizado com o Sistema</p>
-              <p className="settings-page-description-4">Segue as preferências do sistema</p>
-            </div>
-          </button>
-        </div>
-      </Cartao>
-
-      {/* 2. Permissões de Contacto & Mensagens Diretas (DMs) */}
       <Cartao className="settings-page-card-2">
         <div className="settings-page-panel-6">
           <h3 className="settings-page-subheading-2">
@@ -269,7 +209,7 @@ export const DefinicoesPagina = () => {
         </div>
 
         <div className="settings-page-panel-7">
-          {/* Quem pode enviar DMs */}
+
           <div className="settings-page-panel-8">
             <div className="settings-page-panel-9">
               <label
@@ -318,7 +258,7 @@ export const DefinicoesPagina = () => {
             </div>
           </div>
 
-          {/* Modo Pedido de Mensagem */}
+
           <div className="settings-page-panel-11">
             <div className="settings-page-panel-12">
               <label
@@ -342,7 +282,7 @@ export const DefinicoesPagina = () => {
             />
           </div>
 
-          {/* Visibilidade da Lista de Amigos */}
+
           <div className="settings-page-panel-13">
             <div className="settings-page-panel-9">
               <label
@@ -385,7 +325,7 @@ export const DefinicoesPagina = () => {
             </div>
           </div>
 
-          {/* Estado de Presença / Atividade */}
+
           <div className="settings-page-panel-13">
             <div className="settings-page-panel-9">
               <label
@@ -428,7 +368,7 @@ export const DefinicoesPagina = () => {
             </div>
           </div>
 
-          {/* Recibos de Leitura ("Dar Vista") */}
+
           <div className="settings-page-panel-11">
             <div className="settings-page-panel-12">
               <label
@@ -463,7 +403,7 @@ export const DefinicoesPagina = () => {
         </Botao>
       </Cartao>
 
-      {/* 3. Privacidade e Visibilidade do Perfil */}
+
       <Cartao className="settings-page-card-2">
         <div className="settings-page-panel-14">
           <div>
@@ -493,7 +433,7 @@ export const DefinicoesPagina = () => {
         </div>
 
         <div className="settings-page-panel-15">
-          {/* Perfil Público Geral */}
+
           <div className="settings-page-panel-16">
             <div className="settings-page-panel-12">
               <p className="settings-page-description-7">
@@ -513,7 +453,7 @@ export const DefinicoesPagina = () => {
             />
           </div>
 
-          {/* Biografia */}
+
           <div className="settings-page-panel-17">
             <div className="settings-page-panel-12">
               <p className="settings-page-description-8">Mostrar Biografia e Apresentação</p>
@@ -529,7 +469,7 @@ export const DefinicoesPagina = () => {
             />
           </div>
 
-          {/* Localização */}
+
           <div className="settings-page-panel-17">
             <div className="settings-page-panel-12">
               <p className="settings-page-description-8">Mostrar Localização / Cidade</p>
@@ -545,7 +485,7 @@ export const DefinicoesPagina = () => {
             />
           </div>
 
-          {/* Redes Sociais */}
+
           <div className="settings-page-panel-17">
             <div className="settings-page-panel-12">
               <p className="settings-page-description-8">Mostrar Redes Sociais & Links Externos</p>
@@ -561,7 +501,7 @@ export const DefinicoesPagina = () => {
             />
           </div>
 
-          {/* Cursos Matriculados */}
+
           <div className="settings-page-panel-17">
             <div className="settings-page-panel-12">
               <p className="settings-page-description-8">
@@ -592,7 +532,7 @@ export const DefinicoesPagina = () => {
         </Botao>
       </Cartao>
 
-      {/* 4. Notificações */}
+
       <Cartao className="settings-page-card-2">
         <div>
           <h3 className="settings-page-subheading-3">
@@ -661,7 +601,7 @@ export const DefinicoesPagina = () => {
         </Botao>
       </Cartao>
 
-      {/* 5. Candidatura a Formador */}
+
       {utilizador?.role !== 'CREATOR' && utilizador?.role !== 'ADMIN' && (
         <Cartao className="settings-page-card-2">
           <div>
@@ -704,7 +644,7 @@ export const DefinicoesPagina = () => {
       )}
 
       <PagamentoHistorico />
-      {/* 6. Gestão de Sessão */}
+
       <Cartao className="settings-page-card-3">
         <div>
           <h4 className="settings-page-caption">Gestão de Sessão</h4>

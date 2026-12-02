@@ -26,13 +26,6 @@
       var(--nexo-shadow);
   }
 
-  .cartao-curso-panel-17:is(.dark *) {
-    --nexo-border-opacity: 1;
-    border-color: rgb(38 38 38 / var(--nexo-border-opacity, 1));
-    --nexo-bg-opacity: 1;
-    background-color: rgb(13 15 20 / var(--nexo-bg-opacity, 1));
-  }
-
   .cartao-curso-link {
     position: relative;
     display: block;
@@ -97,11 +90,6 @@
     color: rgb(115 115 115 / var(--nexo-text-opacity, 1));
   }
 
-  .cartao-curso-panel-20:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(161 161 170 / var(--nexo-text-opacity, 1));
-  }
-
   .cartao-curso-graduation-cap {
     height: 0.875rem;
     width: 0.875rem;
@@ -131,16 +119,6 @@
     color: rgb(37 99 235 / var(--nexo-text-opacity, 1));
   }
 
-  .cartao-curso-subheading:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(255 255 255 / var(--nexo-text-opacity, 1));
-  }
-
-  .cartao-curso-subheading:hover:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(96 165 250 / var(--nexo-text-opacity, 1));
-  }
-
   .cartao-curso-description-4 {
     margin-top: 0.5rem;
     overflow: hidden;
@@ -153,11 +131,6 @@
     color: rgb(82 82 82 / var(--nexo-text-opacity, 1));
   }
 
-  .cartao-curso-description-4:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(161 161 170 / var(--nexo-text-opacity, 1));
-  }
-
   .cartao-curso-panel-21 {
     margin-top: 1rem;
     display: flex;
@@ -167,11 +140,6 @@
     line-height: 1rem;
     --nexo-text-opacity: 1;
     color: rgb(115 115 115 / var(--nexo-text-opacity, 1));
-  }
-
-  .cartao-curso-panel-21:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(161 161 170 / var(--nexo-text-opacity, 1));
   }
 
   .cartao-curso-panel-22 {
@@ -222,13 +190,6 @@
     color: rgb(255 255 255 / var(--nexo-text-opacity, 1));
   }
 
-  .cartao-curso-link-5:is(.dark *) {
-    --nexo-bg-opacity: 1;
-    background-color: rgb(255 255 255 / var(--nexo-bg-opacity, 1));
-    --nexo-text-opacity: 1;
-    color: rgb(23 23 23 / var(--nexo-text-opacity, 1));
-  }
-
   .cartao-curso-user {
     height: 1rem;
     width: 1rem;
@@ -237,10 +198,6 @@
   }
 }
 @layer overrides {
-  html.dark .cartao-curso-panel-17 {
-    background: #000;
-    border-color: #262626;
-  }
   .cartao-curso-panel-17 {
     display: flex;
     flex-direction: column;

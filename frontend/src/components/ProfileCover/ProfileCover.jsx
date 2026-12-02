@@ -1,29 +1,39 @@
 import './ProfileCover.css';
 
+export const PREDEFINICAO_CAPA = 'gradient-nexo';
+
 export const BANNER_PRESETS = [
   {
+    value: PREDEFINICAO_CAPA,
+    label: 'Azul',
+  },
+  {
     value: 'gradient-indigo',
-    label: 'Índigo',
+    label: 'Azul-escuro',
   },
   {
     value: 'gradient-emerald',
-    label: 'Esmeralda',
+    label: 'Verde',
   },
   {
     value: 'gradient-sunset',
-    label: 'Pôr do sol',
+    label: 'Laranja',
   },
   {
     value: 'gradient-dusk',
-    label: 'Crepúsculo',
+    label: 'Roxo',
   },
   {
     value: 'gradient-aurora',
-    label: 'Aurora',
+    label: 'Vermelho',
+  },
+  {
+    value: '#555b63',
+    label: 'Cinzento',
   },
   {
     value: 'gradient-midnight',
-    label: 'Meia-noite',
+    label: 'Preto',
   },
 ];
 
@@ -34,7 +44,7 @@ export function PerfilCapa({
 }) {
   valor = typeof valor === 'string' ? valor : '';
 
-  const preset = BANNER_PRESETS.some((p) => p.value === valor) ? valor : 'gradient-indigo';
+  const preset = BANNER_PRESETS.some((p) => p.value === valor) ? valor : PREDEFINICAO_CAPA;
   const isColor =
     /^(?:#[\da-f]{3,8}|(?:rgb|hsl)a?\([^;"'\\]+\)|linear-gradient\([^;"'\\]+\))$/i.test(valor);
   const isImagem = /^(https?:\/\/|data:image\/|\/)/i.test(valor);

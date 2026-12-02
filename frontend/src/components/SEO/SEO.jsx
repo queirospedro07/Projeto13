@@ -1,24 +1,18 @@
 import { useEffect } from 'react';
 
-/**
- * Lightweight native SEO component that dynamically updates document title,
- * canonical link, OpenGraph, Twitter and description meta tags.
- */
 export const SEO = ({
   title: titulo = 'NEXO — Cursos e comunidade de aprendizagem',
   description:
     descricao = 'NEXO — Plataforma de aprendizagem online, mentoria por voz e vídeo em direto, certificação digital verificada e estúdio de criadores em Portugal.',
   canonical,
   ogType = 'website',
-  ogImage: ogImagem = '/hero-showcase.jpg',
+  ogImage: ogImagem = '/nexo_wordmark.png',
   keywords = 'cursos online, formação prática, mentoria por voz e vídeo, certificados portugal, programação, marketing, negócios, NEXO',
   structuredData: structuredDados,
 }) => {
   useEffect(() => {
-    // 1. Page Title
     document.title = titulo.includes('NEXO') ? titulo : `${titulo} | NEXO`;
 
-    // 2. Helper to set or update meta tag
     const definirMetaTag = (attribute, valor, conteudo) => {
       if (!conteudo) return;
       let element = document.querySelector(`meta[${attribute}="${valor}"]`);
@@ -31,11 +25,9 @@ export const SEO = ({
       element.setAttribute('content', conteudo);
     };
 
-    // 3. Meta Description & Keywords
     definirMetaTag('name', 'description', descricao);
     definirMetaTag('name', 'keywords', keywords);
 
-    // 4. OpenGraph
     definirMetaTag('property', 'og:title', titulo);
     definirMetaTag('property', 'og:description', descricao);
     definirMetaTag('property', 'og:type', ogType);
@@ -57,7 +49,6 @@ export const SEO = ({
 
     definirMetaTag('property', 'og:url', atualUrl);
 
-    // 5. Twitter Cartao
     definirMetaTag('name', 'twitter:card', 'summary_large_image');
     definirMetaTag('name', 'twitter:title', titulo);
     definirMetaTag('name', 'twitter:description', descricao);
@@ -69,7 +60,6 @@ export const SEO = ({
       definirMetaTag('name', 'twitter:image', completoImagemUrl);
     }
 
-    // 6. Canonical URL
     let canonicalLigacao = document.querySelector('link[rel="canonical"]');
     if (canonical) {
       if (!canonicalLigacao) {
@@ -83,7 +73,6 @@ export const SEO = ({
       canonicalLigacao.setAttribute('href', atualUrl);
     }
 
-    // 7. Structured Data (JSON-LD)
     if (structuredDados) {
       let script = document.getElementById('nexo-structured-data');
       if (!script) {

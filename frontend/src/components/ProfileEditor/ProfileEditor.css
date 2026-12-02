@@ -12,14 +12,6 @@
     --editor-card: #fff;
     --editor-text: #262626;
   }
-  .dark .profile-editor {
-    --editor-border: #333;
-    --editor-muted: #a3a3a3;
-    --editor-surface: #171717;
-    --editor-card: #202020;
-    --editor-text: #f5f5f5;
-    color: var(--editor-text);
-  }
   .profile-editor-intro {
     padding: 1.75rem 2rem 1.5rem;
     border-bottom: 1px solid var(--editor-border);
@@ -30,9 +22,6 @@
     font-size: 0.625rem;
     font-weight: 600;
     letter-spacing: 0.14em;
-  }
-  .dark .profile-editor-eyebrow {
-    color: #93c5fd;
   }
   .profile-editor-intro p {
     margin: 0.5rem 0 0.35rem;
@@ -183,9 +172,6 @@
   }
   .profile-editor-error:empty {
     display: none;
-  }
-  .dark .profile-editor-error {
-    color: #fca5a5;
   }
   .profile-editor-field-meta .profile-editor-error {
     display: block;

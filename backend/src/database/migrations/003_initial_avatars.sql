@@ -1,4 +1,3 @@
--- Remove apenas imagens predefinidas; conserva fotografias carregadas pelo utilizador.
 UPDATE utilizadores SET url_avatar = NULL
 WHERE url_avatar = '/avatar-default.svg'
    OR url_avatar LIKE 'https://api.dicebear.com/%'

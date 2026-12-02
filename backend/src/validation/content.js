@@ -1,8 +1,6 @@
 function isSeguroImagem(valor, { allowEmpty = true } = {}) {
   if (typeof valor !== 'string') return false;
   if (!valor) return allowEmpty;
-  // Reject control characters in image URLs.
-  // eslint-disable-next-line no-control-regex
   if (valor.length > 2800000 || /[\u0000-\u001f]/.test(valor)) return false;
   if (valor.startsWith('data:')) {
     const match = /^data:image\/(png|jpeg|webp);base64,([a-z\d+/]+={0,2})$/i.exec(valor);
@@ -36,13 +34,16 @@ function isSeguroCapa(valor) {
     isSeguroImagem(valor) ||
     (typeof valor === 'string' &&
       (/^#[\da-f]{3,8}$/i.test(valor) ||
-        /^gradient-(indigo|emerald|sunset|dusk|aurora|midnight)$/.test(valor) ||
+        /^gradient-(nexo|indigo|emerald|sunset|dusk|aurora|midnight)$/.test(valor) ||
         /^(rgb|hsl)a?\([\d\s.,%/+-]+\)$/i.test(valor)))
   );
 }
 
 function validarCursoBody(pedido, resposta, seguinte) {
   const body = pedido.body || {};
+  if (body.modoProgressao !== undefined && !['instant', 'modules', 'sequential'].includes(body.modoProgressao)) {
+    return resposta.status(400).json({ error: 'Escolhe uma ordem de aprendizagem válida.' });
+  }
   if (
     body.duracaoHoras !== undefined &&
     (typeof body.duracaoHoras !== 'number' ||

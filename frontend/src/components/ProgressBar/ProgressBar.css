@@ -1,5 +1,3 @@
-/* Styles for BarraProgresso. */
-
 @layer ui {
   .progress-bar-heights-sm {
     height: 0.5rem;
@@ -44,20 +42,10 @@
     color: rgb(115 115 115 / var(--nexo-text-opacity, 1));
   }
 
-  .progress-bar-panel-2:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(161 161 170 / var(--nexo-text-opacity, 1));
-  }
-
   .progress-bar-label {
     font-weight: 600;
     --nexo-text-opacity: 1;
     color: rgb(28 28 28 / var(--nexo-text-opacity, 1));
-  }
-
-  .progress-bar-label:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(255 255 255 / var(--nexo-text-opacity, 1));
   }
 
   .progress-bar-panel-3 {
@@ -66,11 +54,6 @@
     border-radius: 9999px;
     --nexo-bg-opacity: 1;
     background-color: rgb(229 229 229 / var(--nexo-bg-opacity, 1));
-  }
-
-  .progress-bar-panel-3:is(.dark *) {
-    --nexo-bg-opacity: 1;
-    background-color: rgb(39 39 42 / var(--nexo-bg-opacity, 1));
   }
 
   .progress-bar-panel-4 {
@@ -82,24 +65,6 @@
     transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
   }
 }
-
-/* Theme and shared surface adjustments. */
-
-@layer ui {
-  html.dark .progress-bar-panel-3 {
-    background-color: #2b2b2b;
-  }
-
-  html.dark .progress-bar-label {
-    color: #ffffff;
-  }
-
-  html.dark .progress-bar-panel-2 {
-    color: #71717a;
-  }
-}
-
-/* Values supplied by application state. */
 
 @layer ui {
   .progress-bar-dynamic-1 {

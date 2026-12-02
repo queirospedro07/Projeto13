@@ -1,5 +1,6 @@
 const { assincronoTratador } = require('../middleware/asyncHandler.js');
 const { isSeguroImagem } = require('../validation/content.js');
+const { erroPalavraPasse } = require('../validation/password.js');
 const { Router } = require('express');
 const { body } = require('express-validator');
 const {
@@ -12,7 +13,6 @@ const { proteger: proteger } = require('../middleware/authentication.js');
 const perfilRotas = require('./profile.routes.js');
 const router = Router();
 
-// Validação dos dados de registo.
 const registarValidation = [
   body('termosAceites')
     .custom((valor) => valor === true)
@@ -33,15 +33,11 @@ const registarValidation = [
     .matches(/^[a-zA-Z0-9_]{3,30}$/)
     .withMessage('Nome de utilizador deve ter 3–30 caracteres (letras, números ou _)'),
   body('email').isEmail().withMessage('Endereço de email inválido').normalizeEmail(),
-  body('password')
-    .isString()
-    .bail()
-    .isLength({
-      min: 12,
-    })
-    .withMessage('A palavra-passe deve ter pelo menos 12 caracteres')
-    .custom((valor) => Buffer.byteLength(valor, 'utf8') <= 72)
-    .withMessage('A palavra-passe não pode exceder 72 bytes'),
+  body('password').custom((valor) => {
+    const erro = erroPalavraPasse(valor);
+    if (erro) throw new Error(erro);
+    return true;
+  }),
   body('urlAvatar')
     .optional({
       nullable: true,
@@ -72,10 +68,12 @@ const iniciarSessaoValidation = [
     })
     .bail()
     .notEmpty()
-    .withMessage('Palavra-passe é obrigatória'),
+    .withMessage('Palavra-passe é obrigatória')
+    .bail()
+    .custom((valor) => Buffer.byteLength(valor, 'utf8') <= 72 && !/\p{Cc}/u.test(valor))
+    .withMessage('Palavra-passe inválida.'),
 ];
 
-// Endpoints
 router.post(['/registar', '/register'], registarValidation, assincronoTratador(registar));
 router.post(['/entrar', '/login'], iniciarSessaoValidation, assincronoTratador(iniciarSessao));
 router.get(['/eu', '/me'], proteger, assincronoTratador(obterMe));
@@ -83,7 +81,6 @@ if (process.env.NODE_ENV === 'development' && process.env.ENABLE_DEMO_LOGIN === 
   router.get('/demo/:role?', assincronoTratador(demonstracaoIniciarSessao));
 }
 
-// Rotas de perfil e relações entre utilizadores.
 router.use('/', perfilRotas);
 exports.registerValidation = registarValidation;
 exports.loginValidation = iniciarSessaoValidation;

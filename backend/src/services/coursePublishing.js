@@ -66,7 +66,7 @@ async function validarCursoParaRevisao(curso) {
 
 async function notify(utilizadorId, titulo, conteudo, ligacao) {
   await executar(
-    "INSERT INTO notificacoes(id,id_utilizador,tipo,titulo,conteudo,ligacao,esta_lida,criado_em) VALUES($1,$2,'system',$3,$4,$5,0,$6)",
+    "INSERT INTO notificacoes(id,id_utilizador,tipo,titulo,conteudo,ligacao,esta_lida,criado_em) VALUES($1,$2,'system',$3,$4,$5,false,$6)",
     [randomUUID(), utilizadorId, titulo, conteudo, ligacao, new Date().toISOString()],
   );
 }
@@ -93,7 +93,7 @@ async function submeterCurso(utilizador, id) {
     const agora = new Date().toISOString();
 
     await executar(
-      "UPDATE cursos SET estado_aprovacao='PENDING', e_publicado=0, submetido_para_revisao_em=$1, atualizado_em=$1 WHERE id=$2",
+      "UPDATE cursos SET estado_aprovacao='PENDING', e_publicado=false, submetido_para_revisao_em=$1, atualizado_em=$1 WHERE id=$2",
       [agora, id],
     );
 

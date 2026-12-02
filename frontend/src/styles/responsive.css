@@ -1,4 +1,3 @@
-/* Shared touch controls and viewport sizing for the application shell. */
 @layer overrides {
   @media (pointer: coarse) {
     input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']),

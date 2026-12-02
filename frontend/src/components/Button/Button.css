@@ -1,5 +1,3 @@
-/* Styles for Botao. */
-
 @layer ui {
   .button-base-styles {
     display: inline-flex;
@@ -29,10 +27,6 @@
   .button-base-styles:disabled {
     cursor: not-allowed;
     opacity: 0.5;
-  }
-
-  .button-base-styles:focus-visible:is(.dark *) {
-    --nexo-ring-color: rgb(96 165 250 / 0.4);
   }
 
   .button-sizes-sm {
@@ -102,20 +96,6 @@
       scaleX(var(--nexo-scale-x)) scaleY(var(--nexo-scale-y));
   }
 
-  .button-variants-primary:is(.dark *) {
-    --nexo-border-opacity: 1;
-    border-color: rgb(255 255 255 / var(--nexo-border-opacity, 1));
-    --nexo-bg-opacity: 1;
-    background-color: rgb(255 255 255 / var(--nexo-bg-opacity, 1));
-    --nexo-text-opacity: 1;
-    color: rgb(23 23 23 / var(--nexo-text-opacity, 1));
-  }
-
-  .button-variants-primary:hover:is(.dark *) {
-    --nexo-bg-opacity: 1;
-    background-color: rgb(243 243 243 / var(--nexo-bg-opacity, 1));
-  }
-
   .button-variants-blue {
     border-width: 1px;
     --nexo-border-opacity: 1;
@@ -165,20 +145,6 @@
       scaleX(var(--nexo-scale-x)) scaleY(var(--nexo-scale-y));
   }
 
-  .button-variants-secondary:is(.dark *) {
-    --nexo-border-opacity: 1;
-    border-color: rgb(38 38 38 / var(--nexo-border-opacity, 1));
-    --nexo-bg-opacity: 1;
-    background-color: rgb(23 23 23 / var(--nexo-bg-opacity, 1));
-    --nexo-text-opacity: 1;
-    color: rgb(245 245 245 / var(--nexo-text-opacity, 1));
-  }
-
-  .button-variants-secondary:hover:is(.dark *) {
-    --nexo-bg-opacity: 1;
-    background-color: rgb(38 38 38 / var(--nexo-bg-opacity, 1));
-  }
-
   .button-variants-outline {
     border-width: 1px;
     --nexo-border-opacity: 1;
@@ -199,18 +165,6 @@
       scaleX(var(--nexo-scale-x)) scaleY(var(--nexo-scale-y));
   }
 
-  .button-variants-outline:is(.dark *) {
-    --nexo-border-opacity: 1;
-    border-color: rgb(64 64 64 / var(--nexo-border-opacity, 1));
-    --nexo-text-opacity: 1;
-    color: rgb(229 229 229 / var(--nexo-text-opacity, 1));
-  }
-
-  .button-variants-outline:hover:is(.dark *) {
-    --nexo-bg-opacity: 1;
-    background-color: rgb(23 23 23 / var(--nexo-bg-opacity, 1));
-  }
-
   .button-variants-ghost {
     --nexo-text-opacity: 1;
     color: rgb(82 82 82 / var(--nexo-text-opacity, 1));
@@ -221,18 +175,6 @@
     background-color: rgb(243 243 243 / var(--nexo-bg-opacity, 1));
     --nexo-text-opacity: 1;
     color: rgb(28 28 28 / var(--nexo-text-opacity, 1));
-  }
-
-  .button-variants-ghost:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(163 163 163 / var(--nexo-text-opacity, 1));
-  }
-
-  .button-variants-ghost:hover:is(.dark *) {
-    --nexo-bg-opacity: 1;
-    background-color: rgb(23 23 23 / var(--nexo-bg-opacity, 1));
-    --nexo-text-opacity: 1;
-    color: rgb(255 255 255 / var(--nexo-text-opacity, 1));
   }
 
   .button-variants-danger {
@@ -289,15 +231,6 @@
       scaleX(var(--nexo-scale-x)) scaleY(var(--nexo-scale-y));
   }
 
-  .button-variants-glow:is(.dark *) {
-    --nexo-border-opacity: 1;
-    border-color: rgb(255 255 255 / var(--nexo-border-opacity, 1));
-    --nexo-bg-opacity: 1;
-    background-color: rgb(255 255 255 / var(--nexo-bg-opacity, 1));
-    --nexo-text-opacity: 1;
-    color: rgb(23 23 23 / var(--nexo-text-opacity, 1));
-  }
-
   .button-icon {
     margin-left: -0.25rem;
     margin-right: 0.5rem;
@@ -313,41 +246,6 @@
 
   .button-icon-path {
     opacity: 0.75;
-  }
-}
-
-/* Theme and shared surface adjustments. */
-
-@layer ui {
-  html.dark .button-variants-secondary {
-    background-color: #232323;
-    border-color: #333333;
-  }
-
-  html.dark .button-variants-outline {
-    border-color: #333333;
-  }
-
-  html.dark .button-variants-secondary,
-  html.dark .button-variants-outline {
-    color: #ffffff;
-  }
-
-  html.dark .button-variants-ghost {
-    color: #a1a1aa;
-  }
-
-  html.dark .button-variants-outline:hover,
-  html.dark .button-variants-ghost:hover {
-    background-color: #262626;
-  }
-
-  html.dark .button-variants-secondary:hover {
-    background-color: #303030;
-  }
-
-  html.dark .button-variants-ghost:hover {
-    color: #ffffff;
   }
 }
 @layer overrides {

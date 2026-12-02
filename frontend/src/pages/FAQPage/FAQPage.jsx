@@ -1,11 +1,10 @@
 import './FAQPage.css';
 import { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import {
   LuSearch as Search,
   LuLifeBuoy as LifeBuoy,
   LuBookOpen as BookOpen,
-  LuArrowUpRight as ArrowUpRight,
   LuChevronDown as ChevronDown,
   LuX as X,
   LuSearchX as SearchX,
@@ -15,6 +14,7 @@ import { Botao } from '../../components/Button';
 import { SEO } from '../../components/SEO';
 import { filtrarPerguntasFrequentes } from '../../utils/helpSearch';
 import { EsqueletoLinhas } from '../../components/Skeleton';
+import { LigacoesPublicas } from '../../components/PublicPages/PublicPages';
 
 const manual = [
   [
@@ -70,7 +70,6 @@ export function PerguntasFrequentesPagina() {
 
   const visible = filtrarPerguntasFrequentes(categorias, consultar, categoria);
   const resultadoContar = visible.reduce((contar, group) => contar + group.items.length, 0);
-  const totalPerguntas = categorias.reduce((contar, group) => contar + group.items.length, 0);
   const repor = () => {
     definirConsultar('');
     definirCategoria('all');
@@ -82,29 +81,10 @@ export function PerguntasFrequentesPagina() {
         title="Perguntas frequentes — NEXO"
         description="Encontre respostas sobre a sua conta, cursos, pagamentos de demonstração, avaliações, certificados e comunidade."
       />
-      <div className="help-center">
+      <div className="help-center public-support">
         <header className="help-center-heading">
-          <span className="help-center-eyebrow">
-            <LifeBuoy aria-hidden="true" /> CENTRO DE AJUDA
-          </span>
-          <h1>
-            Uma dúvida?
-            <br />
-            <span>Encontre a resposta.</span>
-          </h1>
-          <p>
-            Da primeira aula ao próximo curso. Tudo o que precisa de saber para aproveitar a NEXO.
-          </p>
-          <div className="help-center-actions">
-            <Link to="/explorar">
-              Explorar cursos <ArrowUpRight aria-hidden="true" />
-            </Link>
-            {!carregamento && !erro && (
-              <span>
-                {totalPerguntas} respostas · {categorias.length} temas
-              </span>
-            )}
-          </div>
+          <h1>Dúvidas e suporte</h1>
+          <p>Encontra respostas sobre a tua conta, os cursos, as avaliações e os certificados.</p>
         </header>
         <nav
           className="help-center-tabs"
@@ -135,7 +115,7 @@ export function PerguntasFrequentesPagina() {
             Guia de utilização
           </button>
         </nav>
-        <section aria-label={separador === 'faq' ? 'Perguntas frequentes' : 'Guia de utilização'}>
+        <section aria-label={separador === 'faq' ? 'Perguntas frequentes' : 'Guia de utilização'} data-skip-scroll-reveal>
           {separador === 'faq' ? (
             <>
               <div
@@ -143,18 +123,13 @@ export function PerguntasFrequentesPagina() {
                 role="search"
               >
                 <Search aria-hidden="true" />
-                <label
-                  className="sr-only"
-                  htmlFor="help-search"
-                >
-                  Pesquisar nas perguntas e respostas
-                </label>
                 <input
                   id="help-search"
                   type="search"
+                  aria-label="Pesquisar nas perguntas e respostas"
                   value={consultar}
                   onChange={(evento) => definirConsultar(evento.target.value)}
-                  placeholder="Pesquise, por exemplo, certificados ou pagamentos"
+                  placeholder="Pesquisar, por exemplo, certificados"
                   maxLength={160}
                 />
                 {consultar && (
@@ -197,7 +172,7 @@ export function PerguntasFrequentesPagina() {
                   role="alert"
                 >
                   <h2>Não foi possível carregar a ajuda</h2>
-                  <p>Verifique a ligação e tente novamente.</p>
+                  <p>Verifica a ligação e tenta novamente.</p>
                   <Botao
                     variant="outline"
                     onClick={() => definirRevision((valor) => valor + 1)}
@@ -219,7 +194,7 @@ export function PerguntasFrequentesPagina() {
                     <div className="help-center-state">
                       <SearchX aria-hidden="true" />
                       <h2>Ainda não encontrámos essa resposta</h2>
-                      <p>Experimente palavras mais curtas ou consulte todos os temas.</p>
+                      <p>Experimenta palavras mais curtas ou consulta todos os temas.</p>
                       <Botao
                         variant="outline"
                         onClick={repor}
@@ -233,6 +208,7 @@ export function PerguntasFrequentesPagina() {
                         <section
                           className="help-center-group"
                           key={group.category}
+                          data-skip-scroll-reveal
                         >
                           <header>
                             <h2>{group.category}</h2>
@@ -260,28 +236,16 @@ export function PerguntasFrequentesPagina() {
             </>
           ) : (
             <div className="help-center-guide">
-              {manual.map(([titulo, body], indice) => (
-                <article key={titulo}>
-                  <span>{String(indice + 1).padStart(2, '0')}</span>
-                  <div>
-                    <h2>{titulo}</h2>
-                    <p>{body}</p>
-                  </div>
+              {manual.map(([titulo, body]) => (
+                <article key={titulo} data-skip-scroll-reveal>
+                  <h2>{titulo}</h2>
+                  <p>{body}</p>
                 </article>
               ))}
             </div>
           )}
         </section>
-        <footer className="help-center-footer">
-          <BookOpen aria-hidden="true" />
-          <div>
-            <h2>O próximo passo é seu.</h2>
-            <p>Explore o catálogo e encontre algo novo para aprender.</p>
-          </div>
-          <Link to="/explorar">
-            Ver cursos <ArrowUpRight aria-hidden="true" />
-          </Link>
-        </footer>
+        <LigacoesPublicas />
       </div>
     </>
   );

@@ -124,7 +124,6 @@ const enviarConversaCanaisPorCanalIdMensagens = async (pedido, resposta) => {
       });
     }
 
-    // File uploads need a dedicated storage service; never accept arbitrary inline files.
     if (attachments != null && (!Array.isArray(attachments) || attachments.length > 0)) {
       return resposta.status(400).json({
         error: 'Os anexos ainda não estão disponíveis. Partilhe uma ligação na mensagem.',
@@ -132,15 +131,12 @@ const enviarConversaCanaisPorCanalIdMensagens = async (pedido, resposta) => {
     }
 
     const mensagemId = randomUUID();
-    const attachStr = attachments ? JSON.stringify(attachments) : null;
-
     await Conversa.inserirMensagens([
       mensagemId,
       canalId,
       utilizadorId,
       conteudo.trim(),
       replyToId || null,
-      attachStr,
       agora,
       agora,
     ]);

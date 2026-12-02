@@ -107,7 +107,7 @@ const Curso = {
   contarCursoPorIdAndSlugAndEspacoId(parametros = []) {
     return consultarUm(
       `SELECT c.*,
-              u.id as creator_id, u.name as creator_name, u.username as creator_username, u."urlAvatar" as "creator_avatarUrl", CASE WHEN NOT EXISTS (SELECT 1 FROM perfis privacy WHERE privacy.id_utilizador = u.id AND (privacy.e_publico = 0 OR privacy.mostrar_biografia = 0)) THEN u.bio ELSE NULL END as creator_bio,
+              u.id as creator_id, u.name as creator_name, u.username as creator_username, u."urlAvatar" as "creator_avatarUrl", CASE WHEN NOT EXISTS (SELECT 1 FROM perfis privacy WHERE privacy.id_utilizador = u.id AND (privacy.e_publico = false OR privacy.mostrar_biografia = false)) THEN u.bio ELSE NULL END as creator_bio,
               (SELECT COUNT(*) FROM consulta_inscricoes WHERE "idCurso" = c.id) as "studentsCount"
        FROM consulta_cursos c
        LEFT JOIN consulta_utilizadores u ON c."idFormador" = u.id
@@ -118,7 +118,7 @@ const Curso = {
   procurarEspacosPorIdAndSlug(parametros = []) {
     return consultarUm(
       `SELECT s.*,
-                u.id as owner_id, u.name as owner_name, u.username as owner_username, u."urlAvatar" as "owner_avatarUrl", CASE WHEN NOT EXISTS (SELECT 1 FROM perfis privacy WHERE privacy.id_utilizador = u.id AND (privacy.e_publico = 0 OR privacy.mostrar_biografia = 0)) THEN u.bio ELSE NULL END as owner_bio
+                u.id as owner_id, u.name as owner_name, u.username as owner_username, u."urlAvatar" as "owner_avatarUrl", CASE WHEN NOT EXISTS (SELECT 1 FROM perfis privacy WHERE privacy.id_utilizador = u.id AND (privacy.e_publico = false OR privacy.mostrar_biografia = false)) THEN u.bio ELSE NULL END as owner_bio
          FROM consulta_espacos s
          LEFT JOIN consulta_utilizadores u ON s."idProprietario" = u.id
          WHERE s.id = $1 OR s.slug = $2 OR LOWER(s.id) = LOWER($3) OR LOWER(s.slug) = LOWER($4)`,
@@ -128,7 +128,7 @@ const Curso = {
   contarAssociadoCursoPorEspacoIdAndId(parametros = []) {
     return consultarUm(
       `SELECT c.*,
-                  u.id as creator_id, u.name as creator_name, u.username as creator_username, u."urlAvatar" as "creator_avatarUrl", CASE WHEN NOT EXISTS (SELECT 1 FROM perfis privacy WHERE privacy.id_utilizador = u.id AND (privacy.e_publico = 0 OR privacy.mostrar_biografia = 0)) THEN u.bio ELSE NULL END as creator_bio,
+                  u.id as creator_id, u.name as creator_name, u.username as creator_username, u."urlAvatar" as "creator_avatarUrl", CASE WHEN NOT EXISTS (SELECT 1 FROM perfis privacy WHERE privacy.id_utilizador = u.id AND (privacy.e_publico = false OR privacy.mostrar_biografia = false)) THEN u.bio ELSE NULL END as creator_bio,
                   (SELECT COUNT(*) FROM consulta_inscricoes WHERE "idCurso" = c.id) as "studentsCount"
            FROM consulta_cursos c
            LEFT JOIN consulta_utilizadores u ON c."idFormador" = u.id
@@ -144,7 +144,7 @@ const Curso = {
   },
   listarModulosPorCursoIdParaObterCursoPorId(parametros = []) {
     return consultarTodos(
-      'SELECT * FROM consulta_modulos_curso WHERE "idCurso" = $1 ORDER BY "indiceOrdem" ASC',
+      'SELECT * FROM consulta_modulos_curso WHERE "idCurso" = $1 ORDER BY "indiceOrdem" ASC, id ASC',
       parametros,
     );
   },
@@ -154,7 +154,7 @@ const Curso = {
          FROM consulta_aulas l
          LEFT JOIN consulta_questionarios q ON q."idAula" = l.id
          WHERE l."idModulo" = $1
-         ORDER BY l."indiceOrdem" ASC`,
+         ORDER BY l."indiceOrdem" ASC, l.id ASC`,
       parametros,
     );
   },
@@ -275,7 +275,7 @@ const Curso = {
   },
   inserirNotificacoes(parametros = []) {
     return executar(
-      "INSERT INTO notificacoes (id, id_utilizador, tipo, titulo, conteudo, ligacao, esta_lida, criado_em) VALUES ($1, $2, 'course_update', $3, $4, $5, 0, $6)",
+      "INSERT INTO notificacoes (id, id_utilizador, tipo, titulo, conteudo, ligacao, esta_lida, criado_em) VALUES ($1, $2, 'course_update', $3, $4, $5, false, $6)",
       parametros,
     );
   },

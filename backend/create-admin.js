@@ -3,8 +3,9 @@ const {
   executar,
   transacao,
   fecharBaseDados,
-} = require('../src/database/connection.js');
-const Utilizador = require('../src/models/user.js');
+} = require('./src/database/connection.js');
+const Utilizador = require('./src/models/user.js');
+const { erroPalavraPasse } = require('./src/validation/password.js');
 
 async function principal() {
   const email = process.env.ADMIN_EMAIL;
@@ -16,14 +17,13 @@ async function principal() {
       !email ||
       !/^\S+@\S+\.\S+$/.test(email) ||
       !nomeUtilizador ||
-      !/^\w{3,30}$/.test(nomeUtilizador) ||
-      !palavraPasse ||
-      palavraPasse.length < 12 ||
-      Buffer.byteLength(palavraPasse, 'utf8') > 72
+      !/^\w{3,30}$/.test(nomeUtilizador)
     )
       throw new Error(
-        'Configure ADMIN_EMAIL, ADMIN_USERNAME e ADMIN_PASSWORD (mínimo de 12 caracteres e máximo de 72 bytes) no ambiente.',
+        'Configura ADMIN_EMAIL e ADMIN_USERNAME no ambiente.',
       );
+    const erroPassword = erroPalavraPasse(palavraPasse);
+    if (erroPassword) throw new Error(`ADMIN_PASSWORD: ${erroPassword}`);
     await ligarBaseDados();
     if (
       (await Utilizador.procurarPorEmail(email)) ||

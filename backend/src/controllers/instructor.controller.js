@@ -2,6 +2,8 @@ const { guardarPrecoReferencia, obterPrecoReferencia } = require('../services/co
 const { lerJsonCompativel } = require('../utils/fieldCompatibility.js');
 const { submeterCurso, verificarVersao } = require('../services/coursePublishing');
 const Formador = require('../models/instructor.js');
+const Autenticacao = require('../models/authentication.js');
+const Utilizador = require('../models/user.js');
 const { assincronoParaCada } = require('../utils/asyncCollections.js');
 const { podeGerirCurso } = require('../services/courseAccess.js');
 const { randomUUID } = require('node:crypto');
@@ -96,7 +98,6 @@ const enviarFormadorCandidatar = async (pedido, resposta) => {
       agora,
     ]);
 
-    // Notificar administradores
     const administradores = await Formador.listarAdministradores();
     for (const administracao of administradores) {
       await Formador.inserirNotificacoes([
@@ -371,16 +372,15 @@ const atualizarFormadorCursosPorCursoId = async (pedido, resposta) => {
       verificarVersao(atual, pedido.body.atualizadoEmEsperado);
       pertencente = atual;
 
-      // Limpar a referência antes de alterar o preço para respeitar a restrição do esquema.
       const referenciaAnterior = await obterPrecoReferencia(cursoId);
 
       await guardarPrecoReferencia(cursoId, { precoReferencia: null }, 0, false);
       await Formador.atualizarCursoDetalhes(false, [
         titulo && titulo.trim() ? titulo.trim() : null,
         descricao !== undefined ? descricao.trim() : null,
-        categoria && categoria.trim() ? categoria.trim() : null,
-        dificuldade && dificuldade.trim() ? dificuldade.trim() : null,
-        language && language.trim() ? language.trim() : null,
+        categoria?.trim() ?? null,
+        dificuldade?.trim() ?? null,
+        language?.trim() ?? null,
         (isGratuito ?? pertencente.eGratuito) ? 0 : Number(preco ?? pertencente.price),
         (isGratuito ?? pertencente.eGratuito) ? 1 : 0,
         seguroIsPublicado,
@@ -405,6 +405,7 @@ const atualizarFormadorCursosPorCursoId = async (pedido, resposta) => {
         documentosStr,
         agora,
         cursoId,
+        pedido.body.modoProgressao ?? null,
       ]);
       await guardarPrecoReferencia(
         cursoId,
@@ -461,7 +462,7 @@ const atualizarFormadorCursosPorCursoId = async (pedido, resposta) => {
             : null;
           if (exists) {
             await Formador.atualizarModulo([
-              mod.title || `Módulo ${mIdx + 1}`,
+              mod.title ?? `Módulo ${mIdx + 1}`,
               mod.description || '',
               mIdx,
               desbloqueio,
@@ -474,7 +475,7 @@ const atualizarFormadorCursosPorCursoId = async (pedido, resposta) => {
             await Formador.inserirCursoModulos([
               modId,
               cursoId,
-              mod.title || `Módulo ${mIdx + 1}`,
+              mod.title ?? `Módulo ${mIdx + 1}`,
               mod.description || '',
               mIdx,
               desbloqueio,
@@ -514,11 +515,11 @@ const atualizarFormadorCursosPorCursoId = async (pedido, resposta) => {
                 : null;
               if (lesExists) {
                 await Formador.atualizarAula([
-                  les.title || `Aula ${lIdx + 1}`,
+                  les.title ?? `Aula ${lIdx + 1}`,
                   les.type || 'video',
                   conteudoToStore,
                   les.urlVideo || '',
-                  Number(les.duracaoMinutos || 15),
+                  Number(les.duracaoMinutos ?? 15),
                   lIdx,
                   Number(les.recompensaExperiencia || 25),
                   lesId,
@@ -530,11 +531,11 @@ const atualizarFormadorCursosPorCursoId = async (pedido, resposta) => {
                 await Formador.inserirAulas([
                   lesId,
                   modId,
-                  les.title || `Aula ${lIdx + 1}`,
+                  les.title ?? `Aula ${lIdx + 1}`,
                   les.type || 'video',
                   conteudoToStore,
                   les.urlVideo || '',
-                  Number(les.duracaoMinutos || 15),
+                  Number(les.duracaoMinutos ?? 15),
                   lIdx,
                   Number(les.recompensaExperiencia || 25),
                 ]);
@@ -690,25 +691,26 @@ const obterFormadorCursos = async (pedido, resposta) => {
 const eliminarFormadorCursosPorCursoId = async (pedido, resposta) => {
   try {
     const { idCurso: cursoId } = pedido.params;
-    const curso = await Formador.procurarCursoPorId([cursoId]);
-    if (!curso) {
-      return resposta.status(404).json({
-        error: 'Curso não encontrado',
-      });
+    const { username, password } = pedido.body || {};
+    if (typeof username !== 'string' || !username || username.length > 64 ||
+        typeof password !== 'string' || !password || [...password].length > 128) {
+      return resposta.status(400).json({ error: 'Introduz o teu nome de utilizador e a tua palavra-passe.' });
     }
-
-    if (pedido.user.role !== 'ADMIN' && curso.idFormador !== pedido.user.id) {
-      return resposta.status(403).json({
-        error: 'Só pode eliminar cursos que criou',
-      });
+    const credencial = await Autenticacao.procurarPalavraPassePorId(pedido.user.id);
+    if (!credencial || pedido.user.username.toLowerCase() !== username.toLowerCase() ||
+        !(await Utilizador.compararPalavraPasse(password, credencial.hash))) {
+      return resposta.status(403).json({ error: 'O nome de utilizador ou a palavra-passe estão incorretos.' });
     }
-
-    const outroCursoUsesEspaco =
-      curso.idEspaco && (await Formador.procurarCursosPorEspacoId([curso.idEspaco, cursoId]));
-    const eliminarPertencenteEspaco =
-      curso.idEspaco && curso.spaceOwnerId === curso.idFormador && !outroCursoUsesEspaco;
 
     await transacao(async () => {
+      await bloquearTransacao(`course-community:${cursoId}`);
+      const curso = await Formador.procurarCursoPorId([cursoId]);
+      if (!curso) throw Object.assign(new Error('Curso não encontrado.'), { status: 404 });
+      if (pedido.user.role !== 'ADMIN' && curso.idFormador !== pedido.user.id)
+        throw Object.assign(new Error('Só podes eliminar cursos que criaste.'), { status: 403 });
+
+      const eliminarPertencenteEspaco = curso.idEspaco && curso.spaceOwnerId === curso.idFormador &&
+        !(await Formador.procurarCursosPorEspacoId([curso.idEspaco, cursoId]));
       await Formador.eliminarCursosPorId([cursoId]);
       if (eliminarPertencenteEspaco) {
         await Formador.eliminarEspacosPorIdAndProprietarioId([curso.idEspaco, curso.idFormador]);
@@ -720,6 +722,7 @@ const eliminarFormadorCursosPorCursoId = async (pedido, resposta) => {
       id: cursoId,
     });
   } catch (erro) {
+    if (erro.status) return resposta.status(erro.status).json({ error: erro.message });
     console.error('Delete course error:', erro);
 
     return resposta.status(500).json({
@@ -755,9 +758,9 @@ const enviarFormadorCursos = async (pedido, resposta) => {
       requirements: requisitos,
       documents: documentos,
     } = pedido.body;
-    if (!titulo || !categoria) {
+    if (typeof titulo !== 'string' || titulo.trim().length < 2) {
       return resposta.status(400).json({
-        error: 'Título e categoria são obrigatórios',
+        error: 'O título deve ter pelo menos dois caracteres.',
       });
     }
 
@@ -811,14 +814,14 @@ const enviarFormadorCursos = async (pedido, resposta) => {
             'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=100&auto=format&fit=crop&q=80',
           capaUrl ||
             'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=1200&auto=format&fit=crop&q=80',
-          categoria,
+          categoria || 'Geral',
           formadorId,
           agora,
         ]);
         await Formador.inserirAdesoes([randomUUID(), formadorId, resolvedEspacoId, agora]);
 
         const canaisToInserir =
-          Array.isArray(canais) && canais.length > 0
+          Array.isArray(canais)
             ? canais
             : [
                 {
@@ -864,9 +867,9 @@ const enviarFormadorCursos = async (pedido, resposta) => {
         titulo,
         slug,
         descricao || '',
-        categoria,
-        dificuldade || 'Intermédio',
-        miniaturaUrl ||
+        categoria ?? '',
+        dificuldade ?? 'Intermédio',
+        miniaturaUrl ??
           'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=800&auto=format&fit=crop&q=80',
         miniaturaPosicao || '50% 50%',
         capaUrl || null,
@@ -876,8 +879,8 @@ const enviarFormadorCursos = async (pedido, resposta) => {
         isPub,
         aprovacaoEstado,
         agora,
-        duracaoHoras ? Number(duracaoHoras) : 10.0,
-        language || 'Português',
+        duracaoHoras === undefined ? 10 : Number(duracaoHoras),
+        language ?? 'Português',
         formadorId,
         resolvedEspacoId,
         defChamadaModo,
@@ -888,6 +891,7 @@ const enviarFormadorCursos = async (pedido, resposta) => {
         documentosStr,
         agora,
         agora,
+        pedido.body.modoProgressao ?? 'instant',
       ]);
       await guardarPrecoReferencia(cursoId, pedido.body, preco || 0, Boolean(isGratuito));
       if (Array.isArray(modulos)) {
@@ -898,7 +902,7 @@ const enviarFormadorCursos = async (pedido, resposta) => {
           await Formador.inserirCursoModulosParaLookup([
             modId,
             cursoId,
-            mod.title || `Módulo ${mIdx + 1}`,
+            mod.title ?? `Módulo ${mIdx + 1}`,
             mod.description || '',
             mIdx,
             desbloqueio,
@@ -919,11 +923,11 @@ const enviarFormadorCursos = async (pedido, resposta) => {
               await Formador.inserirAulasParaLookup([
                 lesId,
                 modId,
-                les.title || `Aula ${lIdx + 1}`,
+                les.title ?? `Aula ${lIdx + 1}`,
                 les.type || 'video',
                 conteudoToStore,
                 les.urlVideo || '',
-                Number(les.duracaoMinutos || 15),
+                Number(les.duracaoMinutos ?? 15),
                 lIdx,
                 Number(les.recompensaExperiencia || 25),
               ]);

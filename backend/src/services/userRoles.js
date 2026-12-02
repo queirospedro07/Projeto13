@@ -61,7 +61,7 @@ async function alterarUtilizadorCargo(actorId, utilizadorId, entrada) {
           : 'Aluno';
 
     await executar(
-      "INSERT INTO notificacoes(id,id_utilizador,tipo,titulo,conteudo,ligacao,esta_lida,criado_em) VALUES($1,$2,'system','Permissões da conta atualizadas',$3,'/perfil',0,$4)",
+      "INSERT INTO notificacoes(id,id_utilizador,tipo,titulo,conteudo,ligacao,esta_lida,criado_em) VALUES($1,$2,'system','Permissões da conta atualizadas',$3,'/perfil',false,$4)",
       [
         randomUUID(),
         utilizadorId,

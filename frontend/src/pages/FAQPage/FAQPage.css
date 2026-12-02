@@ -1,330 +1,224 @@
 @layer pages {
   .help-center {
-    max-width: 1120px;
+    width: min(100%, 66rem);
     margin: 0 auto;
-    padding: 2.5rem 2rem 5rem;
-    color: var(--text-primary);
+    padding-block: clamp(2.4rem, 6vw, 4.6rem) 1rem;
   }
-  .help-center-heading {
-    padding: clamp(1.5rem, 5vw, 3.5rem);
-    background: linear-gradient(
-      125deg,
-      color-mix(in srgb, #2563eb 7%, var(--bg-card)),
-      var(--bg-card)
-    );
-    border: 1px solid var(--border-color);
-    border-radius: 1.5rem;
-  }
-  .help-center-eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: 0.7rem;
-    letter-spacing: 0.12em;
-    font-weight: 700;
-    color: #2563eb;
-  }
-  .help-center-eyebrow svg {
-    width: 1rem;
-    height: 1rem;
-  }
-  .help-center h1 {
-    font-size: clamp(2rem, 5vw, 3.5rem);
-    line-height: 1.12;
-    letter-spacing: -0.045em;
-    margin: 1.25rem 0;
-    font-weight: 700;
-  }
-  .help-center h1 > span {
-    color: var(--text-secondary);
-  }
-  .help-center p {
-    color: var(--text-secondary);
-    line-height: 1.75;
-    font-size: 0.9rem;
-  }
+
   .help-center-heading > p {
-    max-width: 34rem;
+    max-width: 58ch;
+    margin-top: 0.75rem;
+    color: var(--public-muted);
   }
-  .help-center-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 1.5rem;
-    margin-top: 1.5rem;
-    font-size: 0.8rem;
-  }
-  .help-center-actions > span {
-    color: var(--text-secondary);
-  }
-  .help-center-actions a,
-  .help-center-footer a {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    font-weight: 500;
-  }
-  .help-center-actions a:hover,
-  .help-center-footer a:hover {
-    color: #2563eb;
-  }
-  .help-center-actions svg,
-  .help-center-footer a svg {
-    width: 1rem;
-    height: 1rem;
-  }
+
   .help-center-tabs {
     display: flex;
-    gap: 1.5rem;
-    border-bottom: 1px solid var(--border-color);
-    margin: 2rem 0;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    margin-block: clamp(1.5rem, 4vw, 2.6rem) 1.35rem;
+    border-bottom: 1px solid var(--public-line);
   }
+
   .help-center-tabs button {
     display: inline-flex;
+    min-height: 2.95rem;
     align-items: center;
     gap: 0.5rem;
-    padding: 1rem 0;
+    padding: 0.55rem 0.38rem;
     border-bottom: 2px solid transparent;
-    font-size: 0.85rem;
-    color: var(--text-secondary);
+    color: var(--public-muted);
+    font-size: 0.86rem;
+    font-weight: 650;
   }
+
   .help-center-tabs button[aria-current='page'] {
-    color: var(--text-primary);
-    border-bottom-color: #2563eb;
-    font-weight: 700;
+    border-bottom-color: var(--public-accent);
+    color: #0057d1;
   }
+
   .help-center-tabs svg {
     width: 1rem;
     height: 1rem;
+    flex: none;
   }
+
   .help-center-search {
     display: flex;
+    min-height: 3.3rem;
     align-items: center;
     gap: 0.8rem;
-    border: 1px solid var(--border-color);
-    border-radius: 1rem;
-    padding: 1rem 1.2rem;
-    background: var(--bg-card);
+    padding: 0.55rem 1rem;
+    border: 1px solid #d9e0ea;
+    border-radius: 0.75rem;
+    background: #fff;
   }
+
   .help-center-search > svg {
-    flex-shrink: 0;
-    width: 1.2rem;
-    height: 1.2rem;
-    color: var(--text-secondary);
+    width: 1.15rem;
+    height: 1.15rem;
+    flex: none;
+    color: var(--public-muted);
   }
+
   .help-center-search input {
-    min-width: 0;
     width: 100%;
+    min-width: 0;
     padding: 0;
-    background: transparent;
     border: 0;
+    background: transparent;
+    color: var(--public-ink);
+    font-size: 1rem;
+  }
+
+  .help-center-search input:focus {
     outline: 0;
-    color: var(--text-primary);
-    font-size: 0.9rem;
   }
-  .help-center-search:focus-within {
-    outline: 2px solid #2563eb;
-    outline-offset: 3px;
-  }
+
   .help-center-search button {
     display: grid;
-    place-items: center;
     width: 2rem;
     height: 2rem;
-    border-radius: 0.5rem;
-    flex-shrink: 0;
+    flex: none;
+    place-items: center;
+    border-radius: 0.45rem;
   }
+
   .help-center-search button:hover {
-    background: color-mix(in srgb, var(--text-primary) 7%, transparent);
+    background: #edf3fb;
   }
+
   .help-center-search button svg {
     width: 1rem;
     height: 1rem;
   }
+
   .help-center-filters {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
-    margin: 1rem 0 1.5rem;
+    margin: 0.9rem 0 1.5rem;
   }
+
   .help-center-filters button {
-    border: 1px solid var(--border-color);
-    border-radius: 2rem;
-    padding: 0.6rem 0.9rem;
-    font-size: 0.75rem;
-    color: var(--text-secondary);
-  }
-  .help-center-filters button:hover {
-    border-color: var(--text-secondary);
-  }
-  .help-center-filters button[aria-pressed='true'] {
-    background: var(--text-primary);
-    color: var(--bg-card);
-    border-color: var(--text-primary);
-  }
-  .help-center .help-center-count {
-    font-size: 0.75rem;
-    margin-bottom: 1.75rem;
-  }
-  .help-center-groups {
-    display: grid;
-    gap: 2rem;
-  }
-  .help-center-group {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-    gap: 2rem;
-    padding-bottom: 2rem;
-    border-bottom: 1px solid var(--border-color);
-  }
-  .help-center h2 {
-    font-size: 1rem;
-    font-weight: 700;
-    letter-spacing: -0.015em;
-  }
-  .help-center-group header p {
-    margin-top: 0.4rem;
+    min-height: 2.75rem;
+    padding: 0.4rem 0.8rem;
+    border: 1px solid var(--public-line);
+    border-radius: 0.52rem;
+    color: var(--public-muted);
     font-size: 0.8rem;
   }
+
+  .help-center-filters button:hover {
+    border-color: var(--public-accent);
+    color: #0057d1;
+  }
+
+  .help-center-count {
+    margin-bottom: 1.35rem;
+    color: var(--public-muted);
+    font-size: 0.82rem;
+  }
+
+  .help-center-groups,
+  .help-center-guide {
+    display: grid;
+    gap: clamp(1.6rem, 5vw, 2.75rem);
+  }
+
+  .help-center-group {
+    display: grid;
+    grid-template-columns: minmax(0, 0.65fr) minmax(0, 1.35fr);
+    align-items: start;
+    gap: clamp(0.65rem, 4vw, 3rem);
+  }
+
+  .help-center h2 {
+    font-size: clamp(1.15rem, 2.35vw, 1.45rem);
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.027em;
+  }
+
+  .help-center-group header p,
+  .help-center-answer,
+  .help-center-guide p,
+  .help-center-state p {
+    color: var(--public-muted);
+    line-height: 1.65;
+  }
+
+  .help-center-group header p,
+  .help-center-guide p {
+    margin-top: 0.35rem;
+  }
+
   .help-center-questions {
-    border: 1px solid var(--border-color);
-    border-radius: 1rem;
-    background: var(--bg-card);
-    overflow: hidden;
+    border-top: 1px solid var(--public-line);
   }
-  .help-center details + details {
-    border-top: 1px solid var(--border-color);
+
+  .help-center details {
+    border-bottom: 1px solid var(--public-line);
   }
+
   .help-center summary {
     display: flex;
+    min-height: 3.55rem;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    padding: 1.15rem 1.25rem;
-    cursor: pointer;
-    font-size: 0.85rem;
-    font-weight: 500;
+    padding: 0.7rem 0.4rem;
+    font-weight: 650;
     list-style: none;
-    line-height: 1.5;
+    cursor: pointer;
   }
+
   .help-center summary::-webkit-details-marker {
     display: none;
   }
+
   .help-center summary:hover,
   .help-center details[open] summary {
-    background: color-mix(in srgb, #2563eb 4%, transparent);
+    color: #0057d1;
   }
-  .help-center summary:focus-visible {
-    outline: 2px solid #2563eb;
-    outline-offset: -3px;
-    border-radius: 0.5rem;
-  }
+
   .help-center summary svg {
-    flex-shrink: 0;
     width: 1rem;
     height: 1rem;
-    color: var(--text-secondary);
+    flex: none;
   }
+
   .help-center details[open] summary svg {
     transform: rotate(180deg);
   }
+
   .help-center-answer {
-    padding: 0 1.25rem 1.25rem;
+    padding: 0 2rem 1.05rem 0.4rem;
   }
-  .help-center-answer p {
-    padding-top: 0.8rem;
-    font-size: 0.85rem;
-  }
+
   .help-center-state {
     display: grid;
-    gap: 1rem;
     justify-items: center;
+    gap: 0.8rem;
+    padding: 2rem 1rem;
+    border: 1px solid var(--public-line);
+    border-radius: 0.85rem;
     text-align: center;
-    padding: 3.5rem 1.5rem;
-    border: 1px dashed var(--border-color);
-    border-radius: 1rem;
   }
+
   .help-center-state > svg {
-    color: var(--text-secondary);
-    width: 2rem;
-    height: 2rem;
+    width: 1.55rem;
+    height: 1.55rem;
+    color: var(--public-muted);
   }
-  .help-center-guide {
-    display: grid;
-    gap: 1rem;
-  }
+
   .help-center-guide article {
-    display: flex;
-    gap: 1.25rem;
-    border: 1px solid var(--border-color);
-    border-radius: 1rem;
-    background: var(--bg-card);
-    padding: 1.5rem;
+    padding-bottom: 1.35rem;
+    border-bottom: 1px solid var(--public-line);
   }
-  .help-center-guide article > span {
-    color: #2563eb;
-    font-size: 0.8rem;
-    font-weight: 700;
-    padding-top: 0.1rem;
-  }
-  .help-center-guide p {
-    margin-top: 0.5rem;
-  }
-  .help-center-footer {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 1.25rem;
-    padding: 1.5rem;
-    margin-top: 2.5rem;
-    border-radius: 1rem;
-    background: color-mix(in srgb, var(--text-primary) 4%, var(--bg-card));
-  }
-  .help-center-footer > svg {
-    width: 1.5rem;
-    height: 1.5rem;
-    color: var(--text-secondary);
-  }
-  .help-center-footer > div {
-    flex: 1;
-    min-width: 12rem;
-  }
-  .help-center-footer p {
-    font-size: 0.8rem;
-    margin-top: 0.25rem;
-  }
-  .help-center-footer a {
-    font-size: 0.8rem;
-  }
-  html.dark .help-center-eyebrow,
-  html.dark .help-center-guide article > span {
-    color: #93c5fd;
-  }
-  @media (max-width: 767px) {
-    .help-center {
-      padding: 1.5rem 1rem 6rem;
-    }
+
+  @media (max-width: 700px) {
     .help-center-group {
       grid-template-columns: minmax(0, 1fr);
-      gap: 1rem;
-    }
-    .help-center-tabs {
-      gap: 1rem;
-    }
-    .help-center-tabs button {
-      font-size: 0.75rem;
-    }
-    .help-center-search {
-      padding: 0.9rem;
-    }
-    .help-center-search input {
-      font-size: 0.8rem;
-    }
-    .help-center summary {
-      padding: 1rem;
-    }
-    .help-center-answer {
-      padding: 0 1rem 1rem;
     }
   }
 }

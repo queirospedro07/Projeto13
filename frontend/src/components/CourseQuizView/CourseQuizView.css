@@ -5,9 +5,6 @@
     padding: 1.5rem;
     color: #262626;
   }
-  .dark .assessment-view {
-    color: #e5e5e5;
-  }
   .assessment-view h2 {
     display: flex;
     align-items: center;
@@ -24,18 +21,11 @@
     color: #2563eb;
     font-weight: 600;
   }
-  .dark .assessment-heading > span {
-    color: #93c5fd;
-  }
   .assessment-heading p,
   .assessment-view small {
     color: #737373;
     font-size: 0.8125rem;
     line-height: 1.7;
-  }
-  .dark .assessment-heading p,
-  .dark .assessment-view small {
-    color: #a3a3a3;
   }
   .assessment-view label[for='assessment-lesson'] {
     display: block;
@@ -52,10 +42,6 @@
     padding: 1.25rem;
     margin: 1.5rem 0;
     min-width: 0;
-  }
-  .dark .assessment-question {
-    border-color: #333;
-    background: #1a1a1a;
   }
   .assessment-question legend {
     padding-inline: 0.5rem;
@@ -89,9 +75,6 @@
     font-size: 0.8125rem;
     line-height: 1.6;
     cursor: pointer;
-  }
-  .dark .assessment-options label {
-    border-color: #3b3b3b;
   }
   .assessment-options label:has(input:checked) {
     border-color: #3b82f6;
@@ -168,9 +151,6 @@
   .assessment-error {
     color: #dc2626;
     font-size: 0.8125rem;
-  }
-  .dark .assessment-error {
-    color: #fca5a5;
   }
   .assessment-loading,
   .assessment-empty {

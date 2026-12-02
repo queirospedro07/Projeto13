@@ -1,5 +1,5 @@
 import './CourseQuizView.css';
-import { useEffect, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import {
   LuCircleCheck as CheckCircle2,
   LuCircleX as XCircle,
@@ -17,6 +17,7 @@ export function CursoQuestionarioVista({
   lessons: aulas = [],
   onCompleteQuiz: onConcluirQuestionario,
   onNextLesson: onSeguinteAula,
+  onProgressReady,
 }) {
   const [questionario, definirQuestionario] = useState(null);
   const [answers, definirAnswers] = useState({});
@@ -26,6 +27,11 @@ export function CursoQuestionarioVista({
   const [erro, definirErro] = useState('');
   const [selecionadoAulaId, definirSelecionadoAulaId] = useState(aulas[0]?.id || '');
   const [reload, definirReload] = useState(0);
+  const sinalizarAprovacao = useEffectEvent((aprovado) => onProgressReady?.(aprovado));
+
+  useEffect(() => {
+    sinalizarAprovacao(!carregamento && resultado?.passed === true);
+  }, [carregamento, resultado]);
 
   useEffect(() => {
     if (!aulaId) return;

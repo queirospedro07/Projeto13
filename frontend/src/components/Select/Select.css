@@ -1,5 +1,4 @@
 @layer components {
-  /* Custom select control, options and menu positioning. */
 
   .custom-select-trigger {
     display: flex;
@@ -51,26 +50,6 @@
     cursor: not-allowed;
   }
 
-  html.dark .custom-select-trigger {
-    border-color: #333333;
-    background: #1c1c1c;
-    color: #f4f4f5;
-    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.25);
-  }
-
-  html.dark .custom-select-trigger:hover:not(:disabled) {
-    border-color: #4b5563;
-    background-color: #242424;
-  }
-
-  html.dark .custom-select-trigger:focus-visible,
-  html.dark .custom-select-trigger[aria-expanded='true'] {
-    border-color: #60a5fa;
-    box-shadow:
-      0 0 0 3px rgb(96 165 250 / 0.2),
-      0 1px 2px 0 rgb(0 0 0 / 0.25);
-  }
-
   .custom-select-label {
     min-width: 0;
     overflow: hidden;
@@ -96,14 +75,6 @@
     color: #2563eb;
   }
 
-  html.dark .custom-select-chevron {
-    color: #9ca3af;
-  }
-
-  html.dark .custom-select-chevron.is-open {
-    color: #60a5fa;
-  }
-
   .custom-select-menu {
     position: fixed;
     z-index: 10000;
@@ -122,14 +93,6 @@
     animation: select-menu-in 130ms cubic-bezier(0.16, 1, 0.3, 1) both;
     transform-origin: top center;
     backdrop-filter: blur(8px);
-  }
-
-  html.dark .custom-select-menu {
-    border-color: #2e2e2e;
-    background: #18181b;
-    box-shadow:
-      0 15px 30px -5px rgb(0 0 0 / 0.6),
-      0 8px 12px -6px rgb(0 0 0 / 0.4);
   }
 
   .custom-select-option {
@@ -187,25 +150,6 @@
     height: 1rem;
     flex: none;
     color: #2563eb;
-  }
-
-  html.dark .custom-select-option {
-    color: #d4d4d8;
-  }
-
-  html.dark .custom-select-option:hover,
-  html.dark .custom-select-option.is-active {
-    background: #27272a;
-    color: #f4f4f5;
-  }
-
-  html.dark .custom-select-option.is-selected {
-    background: rgb(37 99 235 / 0.18);
-    color: #60a5fa;
-  }
-
-  html.dark .custom-select-option-check {
-    color: #60a5fa;
   }
 
   @media (prefers-reduced-motion: reduce) {

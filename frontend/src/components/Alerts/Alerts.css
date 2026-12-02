@@ -27,12 +27,6 @@
     box-shadow: 0 4px 18px rgb(0 0 0 / 0.08);
     pointer-events: auto;
   }
-  .dark .toast-panel-2 {
-    --aviso-sucesso: #4ade80;
-    --aviso-erro: #f87171;
-    --aviso-alerta: #fbbf24;
-    --aviso-info: #93c5fd;
-  }
   .toast-icon {
     display: flex;
     flex-shrink: 0;

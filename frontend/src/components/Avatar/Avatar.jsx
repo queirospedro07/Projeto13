@@ -4,7 +4,6 @@ import './Avatar.css';
 import { useState, useEffect } from 'react';
 import { classNames } from '../../utils/cssClasses';
 
-// Cores das iniciais por tipo de conta.
 const ROLE_STYLES = {
   ADMIN: {
     bg: 'avatar-role-styles-bg',
@@ -35,9 +34,7 @@ export const Avatar = ({
   size = 'md',
   status: estado,
   role: cargo,
-  // Cargo usado para escolher o aspeto do avatar quando não existe imagem.
   shape = 'circle',
-  // 'circle' | 'square'
   className: turmaNome,
 }) => {
   const [imgErro, definirImgErro] = useState(false);
@@ -75,7 +72,6 @@ export const Avatar = ({
   const corInicial = obterCorAvatar(src);
   const initials = Array.from((nome || 'Utilizador').trim())[0]?.toLocaleUpperCase('pt-PT') || 'U';
 
-  // Pick role-based style; fall back to default dark
   const normalizedCargo = cargo?.toUpperCase();
   const cargoStyle = ROLE_STYLES[normalizedCargo] || ROLE_STYLES.default;
 

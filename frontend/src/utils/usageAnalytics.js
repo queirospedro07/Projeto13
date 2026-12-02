@@ -1,8 +1,4 @@
 import { lerJsonCompativel } from './fieldCompatibility.js';
-/**
- * Consent-based local analytics logger.
- * Stores anonymous event counts and pageviews locally or forwards to server telemetry.
- */
 
 const STORAGE_KEY = 'nexo_analytics_events';
 const temAnaliseConsentimento = () => {
@@ -37,14 +33,12 @@ export const registarPaginaVista = (caminho = window.location.pathname) => {
     const existente = lerJsonCompativel(localStorage.getItem(STORAGE_KEY) || '[]');
 
     existente.push(payload);
-    // Keep last 50 events in memory/localStorage
     if (existente.length > 50) existente.shift();
     localStorage.setItem(STORAGE_KEY, JSON.stringify(existente));
     if (import.meta.env.DEV) {
       console.log('[Analytics PageView]', caminho);
     }
   } catch {
-    // Mantém a utilização possível quando o navegador restringe o armazenamento.
   }
 };
 
@@ -66,7 +60,6 @@ export const registarEvento = (eventoNome, properties = {}) => {
       console.log('[Analytics Event]', eventoNome, properties);
     }
   } catch {
-    // Silent fail
   }
 };
 

@@ -5,7 +5,7 @@ import { CursoParecer } from '../../components/CourseReview/CourseReview';
 import { CursoAcessoGestor } from '../../components/InstructorTools';
 import './InstructorDashboardPage.css';
 import '../../styles/management.css';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
   LuUsers as Users,
@@ -15,6 +15,8 @@ import {
   LuTrash2 as Trash2,
 } from 'react-icons/lu';
 import { api } from '../../services/api';
+import { Janela } from '../../components/Dialog';
+import { Botao } from '../../components/Button';
 import { formatarCursoPreco, formatarCategoria } from '../../utils/formatting';
 
 export const FormadorPainelPagina = () => {
@@ -23,7 +25,10 @@ export const FormadorPainelPagina = () => {
   const [carregamento, definirCarregamento] = useState(true);
   const [erro, definirErro] = useState(false);
   const [revision, definirRevision] = useState(0);
-  const [deletingCursoId, definirDeletingCursoId] = useState(null);
+  const [cursoAEliminar, definirCursoAEliminar] = useState(null);
+  const [aEliminar, definirAEliminar] = useState(false);
+  const [erroEliminacao, definirErroEliminacao] = useState('');
+  const eliminacaoEmCurso = useRef(false);
 
   useEffect(() => {
     let ativo = true;
@@ -54,19 +59,32 @@ export const FormadorPainelPagina = () => {
 
   const totalAlunos =
     estatisticas?.totalStudents || cursos.reduce((acc, c) => acc + (c._count?.enrollments || 0), 0);
-  const tratarEliminarCurso = async (curso) => {
-    const confirmed = window.confirm(
-      `Tem a certeza de que pretende eliminar "${curso.title}"? Esta ação não pode ser desfeita.`,
-    );
-    if (!confirmed) return;
-    definirDeletingCursoId(curso.id);
+  const fecharEliminacao = () => {
+    if (eliminacaoEmCurso.current) return;
+    definirCursoAEliminar(null);
+    definirErroEliminacao('');
+  };
+  const tratarEliminarCurso = async (evento) => {
+    evento.preventDefault();
+    if (!cursoAEliminar || eliminacaoEmCurso.current) return;
+    const formulario = evento.currentTarget;
+    const campos = new FormData(formulario);
+    const cursoId = cursoAEliminar.id;
+    eliminacaoEmCurso.current = true;
+    definirAEliminar(true);
+    definirErroEliminacao('');
     try {
-      await api.delete(`/formador/cursos/${curso.id}`).then(({ data: dados }) => dados);
-      definirCursos((atualCursos) => atualCursos.filter((item) => item.id !== curso.id));
+      await api.delete(`/formador/cursos/${encodeURIComponent(cursoId)}`, {
+        data: { username: campos.get('username'), password: campos.get('password') },
+      });
+      definirCursos((atualCursos) => atualCursos.filter((item) => item.id !== cursoId));
+      definirCursoAEliminar(null);
     } catch (erro2) {
-      window.alert(`Não foi possível eliminar o curso: ${erro2.message}`);
+      formulario.elements.password.value = '';
+      definirErroEliminacao(erro2.message || 'Não foi possível eliminar o curso.');
     } finally {
-      definirDeletingCursoId(null);
+      eliminacaoEmCurso.current = false;
+      definirAEliminar(false);
     }
   };
 
@@ -234,8 +252,7 @@ export const FormadorPainelPagina = () => {
                     </Link>
                     <button
                       type="button"
-                      onClick={() => tratarEliminarCurso(curso)}
-                      disabled={deletingCursoId === curso.id}
+                      onClick={() => definirCursoAEliminar(curso)}
                       aria-label={`Eliminar curso ${curso.title}`}
                       title="Eliminar curso"
                       className="creator-dashboard-button-7"
@@ -251,6 +268,27 @@ export const FormadorPainelPagina = () => {
       </div>
 
       <CursoAcessoGestor />
+      {cursoAEliminar && (
+        <Janela isOpen onClose={fecharEliminacao} title="Eliminar curso" maxWidth="sm">
+          <form className="course-delete-form" onSubmit={tratarEliminarCurso}>
+            <p>Vais eliminar <strong>{cursoAEliminar.title}</strong>. Esta ação é permanente.</p>
+            <p>Confirma com os dados da tua conta.</p>
+            <label>
+              Nome de utilizador
+              <input name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} required maxLength={64} readOnly={aEliminar} />
+            </label>
+            <label>
+              Palavra-passe
+              <input name="password" type="password" autoComplete="current-password" required maxLength={256} readOnly={aEliminar} />
+            </label>
+            {erroEliminacao && <p className="course-delete-error" role="alert">{erroEliminacao}</p>}
+            <div className="course-delete-actions">
+              <Botao type="button" variant="secondary" disabled={aEliminar} onClick={fecharEliminacao}>Cancelar</Botao>
+              <Botao type="submit" variant="danger" disabled={aEliminar}>{aEliminar ? 'A eliminar…' : 'Eliminar curso'}</Botao>
+            </div>
+          </form>
+        </Janela>
+      )}
     </div>
   );
 };

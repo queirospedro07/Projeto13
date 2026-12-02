@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import {
   LuExternalLink as ExternalLink,
   LuCircleCheck as CheckCircle2,
-  LuFolderGit2 as FolderGit2,
+  LuFolderOpen as FolderOpen,
   LuLoaderCircle as Loader2,
 } from 'react-icons/lu';
 import { api } from '../../services/api';
@@ -15,12 +15,18 @@ export function ProjetoSubmissao({
   title: titulo,
   description: descricao,
   onApproved: onAprovado,
+  onProgressReady,
 }) {
   const [submissao, definirSubmissao] = useState(null);
   const [url, definirUrl] = useState('');
   const [busy, definirBusy] = useState(true);
   const [erro, definirErro] = useState('');
   const [reload, definirReload] = useState(0);
+  const sinalizarAprovacao = useEffectEvent((aprovado) => onProgressReady?.(aprovado));
+
+  useEffect(() => {
+    sinalizarAprovacao(!busy && submissao?.status === 'APPROVED');
+  }, [busy, submissao]);
 
   useEffect(() => {
     let ativo = true;
@@ -53,7 +59,7 @@ export function ProjetoSubmissao({
 
     const seguro = seguroExternoUrl(url);
     if (!seguro || seguro.startsWith('/'))
-      return definirErro('Introduza um link completo http ou https.');
+      return definirErro('Introduz um link completo que comece por https:// ou http://.');
     definirBusy(true);
     try {
       definirSubmissao(
@@ -72,12 +78,12 @@ export function ProjetoSubmissao({
 
   return (
     <section className="project-submission">
-      <FolderGit2 />
+      <FolderOpen aria-hidden="true" />
       <span>PROJETO DA AULA</span>
       <h2>{titulo}</h2>
       <p>
         {descricao ||
-          'Partilhe o link para o seu projeto. O formador vai avaliar o trabalho e enviar-lhe um parecer.'}
+          'Partilha o teu trabalho para o formador o avaliar.'}
       </p>
       {erro && (
         <p
@@ -123,7 +129,7 @@ export function ProjetoSubmissao({
           </Botao>
         </div>
       )}
-      {submissao?.status === 'APPROVED' ? (
+      {submissao?.status === 'APPROVED' ? onAprovado && (
         <Botao
           onClick={onAprovado}
           leftIcon={<CheckCircle2 />}
@@ -132,13 +138,18 @@ export function ProjetoSubmissao({
         </Botao>
       ) : (
         <form onSubmit={submeter}>
-          <label htmlFor="project-url">Link do repositório ou da aplicação</label>
+          <label htmlFor="project-url">Link do projeto</label>
+          <p id="project-url-help">
+            Pode ser um documento Word, um PDF, uma pasta partilhada, um site ou um repositório.
+            Confirma que o formador tem permissão para abrir o link.
+          </p>
           <input
             id="project-url"
             type="url"
             required
             maxLength={2000}
-            placeholder="https://github.com/utilizador/projeto"
+            placeholder="https://"
+            aria-describedby="project-url-help"
             value={url}
             onChange={(evento) => definirUrl(evento.target.value)}
             disabled={busy}

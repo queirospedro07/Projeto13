@@ -433,7 +433,6 @@ function configurarSocketIO(io) {
       });
     });
 
-    // Chamadas Diretas (DMs)
     socket.on(
       'direct-call-start',
       ({ targetUserId: destinoUtilizadorId, caller: autorChamada, roomId: salaId }) => {

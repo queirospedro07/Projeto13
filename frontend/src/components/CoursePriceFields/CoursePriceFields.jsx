@@ -19,7 +19,7 @@ export function CursoPrecoCampos({
               <input
                 type="radio"
                 name="acesso-curso"
-                checked={isGratuito}
+                checked={isGratuito === true}
                 onChange={() => onGratuitoChange(true)}
               />
               <span>Gratuitamente</span>
@@ -28,7 +28,7 @@ export function CursoPrecoCampos({
               <input
                 type="radio"
                 name="acesso-curso"
-                checked={!isGratuito}
+                checked={isGratuito === false}
                 onChange={() => onGratuitoChange(false)}
               />
               <span>Com pagamento</span>
@@ -36,7 +36,7 @@ export function CursoPrecoCampos({
           </div>
         </div>
       </fieldset>
-      {!isGratuito && (
+      {isGratuito === false && (
         <div className="curso-precos">
           <div className="curso-preco-valor">
             <label htmlFor="curso-preco">Preço por inscrição</label>

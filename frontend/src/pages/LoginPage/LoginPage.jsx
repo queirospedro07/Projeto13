@@ -1,188 +1,80 @@
-import './LoginPage.css';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useNavigate, useLocation, Navigate } from 'react-router-dom';
-import { LuLock as Lock, LuMail as Mail, LuCircleAlert as AlertCircle } from 'react-icons/lu';
-import { Logotipo } from '../../components/Logo';
+import { EstruturaAcesso } from '../../components/PublicPages/PublicPages';
+import { CampoAcesso, mostrarErrosAcesso } from '../../components/PublicPages/CamposAcesso';
 import { SEO } from '../../components/SEO';
 import { useAutenticacao } from '../../contexts/AuthContext';
 
-export const PaginaIniciarSessao = () => {
-  const { iniciarSessao: iniciarSessao, user: utilizador } = useAutenticacao();
-  const [iniciarSessaoEntrada, definirIniciarSessaoEntrada] = useState('');
-  const [palavraPasse, definirPalavraPasse] = useState('');
-  const [rememberMe, definirRememberMe] = useState(false);
-  const [erro, definirErro] = useState('');
-  const [isCarregamento, definirIsCarregamento] = useState(false);
+const destinosPorCargo = { ADMIN: '/administracao', CREATOR: '/formador' };
+
+export function PaginaIniciarSessao() {
+  const { iniciarSessao, user } = useAutenticacao();
+  const [erros, definirErros] = useState({});
+  const [falha, definirFalha] = useState('');
+  const [aEnviar, definirEnvio] = useState(false);
+  const envioEmCurso = useRef(false);
   const navigate = useNavigate();
   const localizacao = useLocation();
-  const obterCargoRedirecionamento = (cargo) => {
-    if (cargo === 'ADMIN') return '/administracao';
-    if (cargo === 'CREATOR') return '/formador';
+  const obterDestino = (cargo) => localizacao.state?.from?.pathname || destinosPorCargo[cargo] || '/painel';
 
-    return '/painel';
-  };
+  if (user) return <Navigate to={obterDestino(user.role)} replace />;
 
-  if (utilizador) {
-    const destino =
-      localizacao.state?.from?.pathname || obterCargoRedirecionamento(utilizador.role);
-
-    return (
-      <Navigate
-        to={destino}
-        replace
-      />
-    );
+  function limparCampo(evento) {
+    const { name } = evento.target;
+    definirErros((anteriores) => anteriores[name] ? { ...anteriores, [name]: undefined } : anteriores);
+    definirFalha('');
   }
 
-  const tratarSubmeter = async (evento) => {
+  async function submeter(evento) {
     evento.preventDefault();
-    definirErro('');
-    definirIsCarregamento(true);
-    try {
-      const loggedUtilizador = await iniciarSessao(
-        {
-          iniciarSessao: iniciarSessaoEntrada,
-          password: palavraPasse,
-        },
-        rememberMe,
-      );
-      const destino =
-        localizacao.state?.from?.pathname || obterCargoRedirecionamento(loggedUtilizador?.role);
+    if (envioEmCurso.current) return;
+    const formulario = evento.currentTarget;
+    const campos = new FormData(formulario);
+    const identificador = campos.get('iniciarSessao').trim();
+    const password = campos.get('password');
+    const problemas = {};
+    if (!identificador) problemas.iniciarSessao = 'Introduz o teu e-mail ou nome de utilizador.';
+    else if (identificador.length > 254) problemas.iniciarSessao = 'O e-mail ou nome de utilizador é demasiado longo.';
+    if (!password) problemas.password = 'Introduz a tua palavra-passe.';
+    else if ([...password].length > 128) problemas.password = 'A palavra-passe é demasiado longa.';
+    definirFalha('');
+    if (mostrarErrosAcesso(formulario, problemas, definirErros)) return;
 
-      navigate(destino, {
-        replace: true,
-      });
-    } catch (erro2) {
-      definirErro(erro2.message || 'Nome de utilizador ou palavra-passe incorretos');
+    envioEmCurso.current = true;
+    definirEnvio(true);
+    try {
+      const utilizador = await iniciarSessao({ iniciarSessao: identificador, password }, campos.has('remember'));
+      navigate(obterDestino(utilizador?.role), { replace: true });
+    } catch (erro) {
+      if (!mostrarErrosAcesso(formulario, erro.campos || {}, definirErros)) {
+        definirFalha(erro.status === 401
+          ? 'O e-mail, o nome de utilizador ou a palavra-passe estão incorretos.'
+          : erro.status && erro.status < 500 ? erro.message : 'Não foi possível iniciar sessão. Tenta novamente.');
+      }
     } finally {
-      definirIsCarregamento(false);
+      envioEmCurso.current = false;
+      definirEnvio(false);
     }
-  };
+  }
 
   return (
     <>
-      <SEO
-        title="Iniciar Sessão — NEXO"
-        description="Aceda à sua conta NEXO para continuar os seus cursos, sessões em direto e comunidade de aprendizagem."
-        canonical="/entrar"
-      />
-      <div className="login-panel">
-        <div className="login-panel-2">
-          <div className="login-panel-3">
-            <div className="login-panel-4">
-              <Logotipo
-                size="lg"
-                to="/"
-              />
-            </div>
-            <h2 className="login-heading">Iniciar Sessão</h2>
-            <p className="login-description">
-              Aceda aos seus cursos, canais da comunidade e salas de transmissão ao vivo.
-            </p>
+      <SEO title="Iniciar sessão — NEXO" description="Acede à tua conta NEXO." canonical="/entrar" />
+      <EstruturaAcesso titulo="Iniciar sessão">
+        {falha && <p className="public-auth__error" role="alert">{falha}</p>}
+        <form className="public-auth__form" onSubmit={submeter} onChange={limparCampo} noValidate aria-busy={aEnviar}>
+          <CampoAcesso id="login-identifier" name="iniciarSessao" label="E-mail ou nome de utilizador" autoComplete="username" autoCapitalize="none" spellCheck={false} erro={erros.iniciarSessao} />
+          <CampoAcesso id="login-password" name="password" label="Palavra-passe" type="password" autoComplete="current-password" erro={erros.password} />
+          <div className="public-auth__check">
+            <input id="remember" name="remember" type="checkbox" />
+            <label htmlFor="remember">Manter a sessão iniciada</label>
           </div>
-
-          <div className="login-panel-5">
-            {erro && (
-              <div
-                className="login-panel-6"
-                role="alert"
-              >
-                <AlertCircle className="login-alert-circle" />
-                <span className="login-label">{erro}</span>
-              </div>
-            )}
-
-            <form
-              onSubmit={tratarSubmeter}
-              className="login-form"
-            >
-              <div>
-                <label
-                  htmlFor="login-identifier"
-                  className="login-field-label"
-                >
-                  E-mail ou Nome de Utilizador
-                </label>
-                <div className="login-panel-7">
-                  <Mail className="login-mail" />
-                  <input
-                    id="login-identifier"
-                    name="username"
-                    autoComplete="username"
-                    type="text"
-                    required
-                    placeholder="exemplo@dominio.com ou utilizador"
-                    value={iniciarSessaoEntrada}
-                    onChange={(evento) => definirIniciarSessaoEntrada(evento.target.value)}
-                    className="login-field"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <div className="login-panel-8">
-                  <label
-                    htmlFor="login-password"
-                    className="login-field-label-2"
-                  >
-                    Palavra-passe
-                  </label>
-                </div>
-                <div className="login-panel-7">
-                  <Lock className="login-mail" />
-                  <input
-                    id="login-password"
-                    name="password"
-                    autoComplete="current-password"
-                    type="password"
-                    required
-                    placeholder="••••••••"
-                    value={palavraPasse}
-                    onChange={(evento) => definirPalavraPasse(evento.target.value)}
-                    className="login-field"
-                  />
-                </div>
-              </div>
-
-              <div className="login-panel-9">
-                <input
-                  id="remember"
-                  type="checkbox"
-                  checked={rememberMe}
-                  onChange={(evento) => definirRememberMe(evento.target.checked)}
-                  className="login-field-2"
-                />
-                <label
-                  htmlFor="remember"
-                  className="login-field-label-3"
-                >
-                  Lembrar a sessão neste navegador
-                </label>
-              </div>
-
-              <button
-                type="submit"
-                disabled={isCarregamento}
-                className="login-button"
-              >
-                {isCarregamento ? 'A entrar...' : 'Entrar na Plataforma'}
-              </button>
-            </form>
-
-            <div className="login-panel-10">
-              Ainda não tem conta?{' '}
-              <Link
-                to="/registar"
-                className="login-link-2"
-              >
-                Criar conta gratuita
-              </Link>
-            </div>
-          </div>
-        </div>
-      </div>
+          <button type="submit" disabled={aEnviar} className="public-auth__submit">{aEnviar ? 'A entrar…' : 'Iniciar sessão'}</button>
+        </form>
+        <p className="public-auth__alternate">Ainda não tens conta? <Link to="/registar">Criar conta</Link></p>
+      </EstruturaAcesso>
     </>
   );
-};
+}
 
 export default PaginaIniciarSessao;

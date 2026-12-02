@@ -1,5 +1,3 @@
-/* Styles for DescobrirEspacosPagina. */
-
 @layer pages {
   .discover-spaces-panel {
     margin-left: auto;
@@ -21,11 +19,6 @@
     --nexo-border-opacity: 1;
     border-color: rgb(229 229 229 / var(--nexo-border-opacity, 1));
     padding-bottom: 1.5rem;
-  }
-
-  .discover-spaces-panel-2:is(.dark *) {
-    --nexo-border-opacity: 1;
-    border-color: rgb(38 38 38 / var(--nexo-border-opacity, 1));
   }
 
   @media (min-width: 640px) {
@@ -51,11 +44,6 @@
     color: rgb(28 28 28 / var(--nexo-text-opacity, 1));
   }
 
-  .discover-spaces-title:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(255 255 255 / var(--nexo-text-opacity, 1));
-  }
-
   @media (min-width: 640px) {
     .discover-spaces-title {
       font-size: 2.25rem;
@@ -69,11 +57,6 @@
     line-height: 1.5rem;
     --nexo-text-opacity: 1;
     color: rgb(82 82 82 / var(--nexo-text-opacity, 1));
-  }
-
-  .discover-spaces-description:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(163 163 163 / var(--nexo-text-opacity, 1));
   }
 
   .discover-spaces-plus {
@@ -156,20 +139,6 @@
     outline-offset: 2px;
   }
 
-  .discover-spaces-field:is(.dark *) {
-    --nexo-border-opacity: 1;
-    border-color: rgb(38 38 38 / var(--nexo-border-opacity, 1));
-    --nexo-bg-opacity: 1;
-    background-color: rgb(26 26 26 / var(--nexo-bg-opacity, 1));
-    --nexo-text-opacity: 1;
-    color: rgb(255 255 255 / var(--nexo-text-opacity, 1));
-  }
-
-  .discover-spaces-field:focus:is(.dark *) {
-    --nexo-border-opacity: 1;
-    border-color: rgb(255 255 255 / var(--nexo-border-opacity, 1));
-  }
-
   .discover-spaces-panel-7 {
     display: flex;
     flex-wrap: wrap;
@@ -189,13 +158,6 @@
     --nexo-bg-opacity: 1;
     background-color: rgb(243 243 243 / var(--nexo-bg-opacity, 1));
     padding: 0.25rem;
-  }
-
-  .discover-spaces-panel-8:is(.dark *) {
-    --nexo-border-opacity: 1;
-    border-color: rgb(38 38 38 / var(--nexo-border-opacity, 1));
-    --nexo-bg-opacity: 1;
-    background-color: rgb(23 23 23 / var(--nexo-bg-opacity, 1));
   }
 
   .discover-spaces-button-2 {
@@ -225,13 +187,6 @@
       var(--nexo-shadow);
   }
 
-  .discover-spaces-button-3:is(.dark *) {
-    --nexo-bg-opacity: 1;
-    background-color: rgb(255 255 255 / var(--nexo-bg-opacity, 1));
-    --nexo-text-opacity: 1;
-    color: rgb(23 23 23 / var(--nexo-text-opacity, 1));
-  }
-
   .discover-spaces-button-4 {
     --nexo-text-opacity: 1;
     color: rgb(82 82 82 / var(--nexo-text-opacity, 1));
@@ -240,16 +195,6 @@
   .discover-spaces-button-4:hover {
     --nexo-text-opacity: 1;
     color: rgb(28 28 28 / var(--nexo-text-opacity, 1));
-  }
-
-  .discover-spaces-button-4:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(163 163 163 / var(--nexo-text-opacity, 1));
-  }
-
-  .discover-spaces-button-4:hover:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(255 255 255 / var(--nexo-text-opacity, 1));
   }
 
   .discover-spaces-button-5 {
@@ -316,22 +261,6 @@
     color: rgb(28 28 28 / var(--nexo-text-opacity, 1));
   }
 
-  .discover-spaces-button-7:is(.dark *) {
-    --nexo-border-opacity: 1;
-    border-color: rgb(38 38 38 / var(--nexo-border-opacity, 1));
-    --nexo-bg-opacity: 1;
-    background-color: rgb(26 26 26 / var(--nexo-bg-opacity, 1));
-    --nexo-text-opacity: 1;
-    color: rgb(163 163 163 / var(--nexo-text-opacity, 1));
-  }
-
-  .discover-spaces-button-7:hover:is(.dark *) {
-    --nexo-bg-opacity: 1;
-    background-color: rgb(23 23 23 / var(--nexo-bg-opacity, 1));
-    --nexo-text-opacity: 1;
-    color: rgb(255 255 255 / var(--nexo-text-opacity, 1));
-  }
-
   .discover-spaces-panel-10 {
     padding-top: 6rem;
     padding-bottom: 6rem;
@@ -350,11 +279,6 @@
     --nexo-border-opacity: 1;
     border-color: rgb(28 28 28 / var(--nexo-border-opacity, 1));
     border-top-color: transparent;
-  }
-
-  .discover-spaces-panel-11:is(.dark *) {
-    --nexo-border-opacity: 1;
-    border-color: rgb(255 255 255 / var(--nexo-border-opacity, 1));
   }
 
   .discover-spaces-description-2 {
@@ -382,13 +306,6 @@
     text-align: center;
   }
 
-  .discover-spaces-panel-12:is(.dark *) {
-    --nexo-border-opacity: 1;
-    border-color: rgb(38 38 38 / var(--nexo-border-opacity, 1));
-    --nexo-bg-opacity: 1;
-    background-color: rgb(26 26 26 / var(--nexo-bg-opacity, 1));
-  }
-
   .discover-spaces-panel-13 {
     margin-left: auto;
     margin-right: auto;
@@ -405,13 +322,6 @@
     color: rgb(28 28 28 / var(--nexo-text-opacity, 1));
   }
 
-  .discover-spaces-panel-13:is(.dark *) {
-    --nexo-bg-opacity: 1;
-    background-color: rgb(23 23 23 / var(--nexo-bg-opacity, 1));
-    --nexo-text-opacity: 1;
-    color: rgb(255 255 255 / var(--nexo-text-opacity, 1));
-  }
-
   .discover-spaces-book-open {
     height: 2rem;
     width: 2rem;
@@ -423,11 +333,6 @@
     font-weight: 600;
     --nexo-text-opacity: 1;
     color: rgb(28 28 28 / var(--nexo-text-opacity, 1));
-  }
-
-  .discover-spaces-subheading:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(255 255 255 / var(--nexo-text-opacity, 1));
   }
 
   .discover-spaces-description-3 {
@@ -485,18 +390,6 @@
     box-shadow:
       var(--nexo-ring-offset-shadow, 0 0 #0000), var(--nexo-ring-shadow, 0 0 #0000),
       var(--nexo-shadow);
-  }
-
-  .discover-spaces-panel-15:is(.dark *) {
-    --nexo-border-opacity: 1;
-    border-color: rgb(38 38 38 / var(--nexo-border-opacity, 1));
-    --nexo-bg-opacity: 1;
-    background-color: rgb(26 26 26 / var(--nexo-bg-opacity, 1));
-  }
-
-  .discover-spaces-panel-15:hover:is(.dark *) {
-    --nexo-border-opacity: 1;
-    border-color: rgb(64 64 64 / var(--nexo-border-opacity, 1));
   }
 
   .discover-spaces-link {
@@ -891,16 +784,6 @@
     color: rgb(37 99 235 / var(--nexo-text-opacity, 1));
   }
 
-  .discover-spaces-subheading-2:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(255 255 255 / var(--nexo-text-opacity, 1));
-  }
-
-  .discover-spaces-subheading-2:hover:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(96 165 250 / var(--nexo-text-opacity, 1));
-  }
-
   .discover-spaces-description-4 {
     margin-top: 0.5rem;
     overflow: hidden;
@@ -914,11 +797,6 @@
     color: rgb(82 82 82 / var(--nexo-text-opacity, 1));
   }
 
-  .discover-spaces-description-4:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(161 161 170 / var(--nexo-text-opacity, 1));
-  }
-
   .discover-spaces-panel-23 {
     margin-top: 1.5rem;
     display: flex;
@@ -928,10 +806,6 @@
     --nexo-border-opacity: 1;
     border-color: rgb(243 243 243 / var(--nexo-border-opacity, 1));
     padding-top: 1rem;
-  }
-
-  .discover-spaces-panel-23:is(.dark *) {
-    border-color: rgb(38 38 38 / 0.8);
   }
 
   .discover-spaces-panel-24 {
@@ -971,11 +845,6 @@
     text-decoration-line: underline;
   }
 
-  .discover-spaces-label-7:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(228 228 231 / var(--nexo-text-opacity, 1));
-  }
-
   .discover-spaces-label-8 {
     flex-shrink: 0;
     font-size: 0.75rem;
@@ -983,11 +852,6 @@
     font-weight: 700;
     --nexo-text-opacity: 1;
     color: rgb(23 23 23 / var(--nexo-text-opacity, 1));
-  }
-
-  .discover-spaces-label-8:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(255 255 255 / var(--nexo-text-opacity, 1));
   }
 
   .discover-spaces-panel-25 {
@@ -1028,18 +892,6 @@
   .discover-spaces-button-8:hover {
     --nexo-bg-opacity: 1;
     background-color: rgb(243 243 243 / var(--nexo-bg-opacity, 1));
-  }
-
-  .discover-spaces-button-8:is(.dark *) {
-    --nexo-border-opacity: 1;
-    border-color: rgb(38 38 38 / var(--nexo-border-opacity, 1));
-    --nexo-text-opacity: 1;
-    color: rgb(228 228 231 / var(--nexo-text-opacity, 1));
-  }
-
-  .discover-spaces-button-8:hover:is(.dark *) {
-    --nexo-bg-opacity: 1;
-    background-color: rgb(23 23 23 / var(--nexo-bg-opacity, 1));
   }
 
   .discover-spaces-book-open-3 {
@@ -1130,25 +982,11 @@
     background-color: rgb(41 41 41 / var(--nexo-bg-opacity, 1));
   }
 
-  .discover-spaces-button-10:is(.dark *) {
-    --nexo-bg-opacity: 1;
-    background-color: rgb(255 255 255 / var(--nexo-bg-opacity, 1));
-    --nexo-text-opacity: 1;
-    color: rgb(23 23 23 / var(--nexo-text-opacity, 1));
-  }
-
-  .discover-spaces-button-10:hover:is(.dark *) {
-    --nexo-bg-opacity: 1;
-    background-color: rgb(243 243 243 / var(--nexo-bg-opacity, 1));
-  }
-
   .discover-spaces-arrow-right {
     height: 0.875rem;
     width: 0.875rem;
   }
 }
-
-/* Theme and shared surface adjustments. */
 
 @layer overrides {
   .discover-spaces-field {
@@ -1240,95 +1078,7 @@
     background-color: #1e293b;
   }
 
-  /* Dark mode surface refinements */
-  html.dark .discover-spaces-panel-8 {
-    background-color: #11141c;
-    border-color: #1e2432;
-  }
-
-  html.dark .discover-spaces-button-3 {
-    background-color: #1e2432;
-    color: #f8fafc;
-    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.3);
-  }
-
-  html.dark .discover-spaces-button-4 {
-    color: #94a3b8;
-  }
-
-  html.dark .discover-spaces-button-4:hover {
-    color: #f8fafc;
-  }
-
-  html.dark .discover-spaces-field,
-  html.dark .discover-spaces-button-7,
-  html.dark .discover-spaces-panel-12,
-  html.dark .discover-spaces-panel-15 {
-    background-color: #11141c;
-    border-color: #1e2432;
-  }
-
-  html.dark .discover-spaces-field:focus {
-    border-color: #3b82f6;
-    box-shadow: 0 0 0 3px rgb(59 130 246 / 0.15);
-  }
-
-  html.dark .discover-spaces-panel-13 {
-    background-color: #161a24;
-    border-color: #232a3a;
-  }
-
-  html.dark .discover-spaces-panel-2,
-  html.dark .discover-spaces-button-8,
-  html.dark .discover-spaces-panel-23 {
-    border-color: #1e2432;
-  }
-
-  html.dark .discover-spaces-subheading-2,
-  html.dark .discover-spaces-label-8,
-  html.dark .discover-spaces-title,
-  html.dark .discover-spaces-field,
-  html.dark .discover-spaces-subheading,
-  html.dark .discover-spaces-label-7,
-  html.dark .discover-spaces-button-8 {
-    color: #f8fafc;
-  }
-
-  html.dark .discover-spaces-description,
-  html.dark .discover-spaces-button-7,
-  html.dark .discover-spaces-description-4 {
-    color: #94a3b8;
-  }
-
-  html.dark .discover-spaces-description-2,
-  html.dark .discover-spaces-description-3,
-  html.dark .discover-spaces-search {
-    color: #64748b;
-  }
-
-  html.dark .discover-spaces-button-7:hover,
-  html.dark .discover-spaces-button-8:hover {
-    background-color: #161b26;
-    border-color: #2f384c;
-    color: #ffffff;
-  }
-
-  html.dark .discover-spaces-panel-15:hover {
-    border-color: #2f384c;
-    box-shadow: 0 12px 28px -6px rgb(0 0 0 / 0.5);
-  }
-
-  html.dark .discover-spaces-button-10 {
-    background-color: #ffffff;
-    color: #0f172a;
-  }
-
-  html.dark .discover-spaces-button-10:hover {
-    background-color: #f1f5f9;
-  }
 }
-
-/* Values supplied by application state. */
 
 @layer pages {
   .discover-spaces-dynamic-1 {

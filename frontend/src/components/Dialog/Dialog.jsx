@@ -87,7 +87,7 @@ export const Janela = ({
   };
   const janelaConteudo = (
     <div className="modal-panel dialog-layer">
-      {/* Crisp Solid Dark Backdrop - Fixed to viewport */}
+
       <div
         className="modal-panel-2"
         onClick={onFechar}

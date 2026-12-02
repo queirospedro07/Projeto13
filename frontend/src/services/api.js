@@ -9,7 +9,6 @@ function resolverApiBase(url) {
 const ambienteApiUrl = import.meta.env?.VITE_API_URL;
 const API_BASE = resolverApiBase(ambienteApiUrl);
 
-// Instância HTTP partilhada pela aplicação.
 export const api = axios.create({
   baseURL: API_BASE,
   timeout: 60000,
@@ -39,7 +38,6 @@ export function removerAutenticacaoToken() {
     for (const chave of TOKEN_KEYS) armazenamento.removeItem(chave);
 }
 
-// Acrescenta o token Bearer aos pedidos autenticados.
 api.interceptors.request.use(
   (config) => {
     const token = obterAutenticacaoToken();
@@ -52,7 +50,6 @@ api.interceptors.request.use(
   (erro) => Promise.reject(erro),
 );
 
-// Trata a expiração da sessão nas respostas HTTP 401.
 api.interceptors.response.use(
   (response) => response,
   (erro) => {
@@ -79,6 +76,15 @@ api.interceptors.response.use(
 
     requestErro.status = erro.response?.status;
     requestErro.code = erro.code;
+    const dados = erro.response?.data;
+    if (Array.isArray(dados?.errors)) {
+      requestErro.campos = Object.fromEntries(
+        dados.errors.filter((item) => typeof item?.path === 'string' && typeof item?.msg === 'string')
+          .map(({ path, msg }) => [path, msg]),
+      );
+    } else if (typeof dados?.field === 'string') {
+      requestErro.campos = { [dados.field]: mensagem };
+    }
 
     return Promise.reject(requestErro);
   },

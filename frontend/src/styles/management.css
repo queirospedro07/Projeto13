@@ -1,24 +1,15 @@
-/* Regras partilhadas pelas áreas de gestão. */
 @layer overrides {
   :root .area-gestao {
-    --gestao-texto: #242a32;
-    --gestao-secundario: #727985;
-    --gestao-linha: #e4e7eb;
-    --gestao-fundo: #ffffff;
-    --gestao-suave: #f7f8fa;
-    --gestao-hover: #f0f2f5;
+    --gestao-texto: var(--interface-texto);
+    --gestao-secundario: var(--interface-secundario);
+    --gestao-linha: var(--interface-linha);
+    --gestao-fundo: var(--interface-superficie);
+    --gestao-suave: var(--interface-fundo-suave);
+    --gestao-hover: var(--interface-selecao);
     --font-sans: var(--interface-fonte);
     color: var(--gestao-texto);
     font-family: var(--font-sans);
     animation: none;
-  }
-  :root.dark .area-gestao {
-    --gestao-texto: #e9ecf1;
-    --gestao-secundario: #969eab;
-    --gestao-linha: #2b313a;
-    --gestao-fundo: #171a1f;
-    --gestao-suave: #1c2026;
-    --gestao-hover: #262c34;
   }
   :root .area-gestao h1 {
     color: var(--gestao-texto);
@@ -50,20 +41,21 @@
     font-family: inherit;
   }
   :root .area-gestao :is(.button-base-styles, .custom-select-trigger) {
-    border-radius: 6px;
+    border-radius: 8px;
     box-shadow: none;
     font-weight: 500;
   }
   :root .area-gestao .button-variants-primary {
-    background: var(--gestao-texto);
+    background: var(--interface-azul);
     color: var(--gestao-fundo);
-    border-color: var(--gestao-texto);
+    border-color: var(--interface-azul);
   }
   :root .area-gestao .button-variants-primary:hover {
-    opacity: 0.88;
+    background: var(--interface-hover);
+    border-color: var(--interface-hover);
   }
   :root .area-gestao :is(button, a, input, textarea):focus-visible {
-    outline: 2px solid #7592b6;
+    outline: 2px solid var(--interface-azul);
     outline-offset: 3px;
   }
   :root .area-gestao .gestao-metricas {
@@ -552,15 +544,9 @@
     color: var(--gestao-secundario);
   }
 }
-
-/* Azul nas ações principais. */
 @layer overrides {
   :root .area-gestao {
     --gestao-azul: var(--interface-azul);
-    --gestao-azul-suave: var(--interface-selecao);
-  }
-  :root.dark .area-gestao {
-    --gestao-azul: var(--interface-destaque);
     --gestao-azul-suave: var(--interface-selecao);
   }
   :root .area-gestao .button-variants-primary {

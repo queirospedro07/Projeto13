@@ -72,9 +72,6 @@
   .project-submission .project-error {
     color: #dc2626;
   }
-  .dark .project-submission .project-error {
-    color: #fca5a5;
-  }
   @media (max-width: 639px) {
     .project-submission {
       padding: 1rem;

@@ -8,7 +8,7 @@ const {
   bloquearTransacao,
 } = require('../database/connection.js');
 const { temAprovadoAvaliacao } = require('./reviews.js');
-const { podeGerirCurso } = require('./courseAccess.js');
+const { erroAcessoAula } = require('./courseAccess.js');
 const falha = (estado, mensagem) =>
   Object.assign(new Error(mensagem), {
     status: estado,
@@ -94,6 +94,8 @@ async function concluirAula(utilizador, cursoIdentificador, aulaId) {
       [aulaId, curso.id],
     );
     if (!aula) throw falha(404, 'Aula não encontrada neste curso.');
+    const erroAcesso = await erroAcessoAula(utilizador, curso, aula.id);
+    if (erroAcesso) throw falha(403, erroAcesso);
     if (aula.type === 'quiz' && !(await temAprovadoAvaliacao(utilizador.id, aulaId)))
       throw falha(403, 'Obtenha aprovação no questionário antes de concluir esta aula.');
     if (
@@ -110,8 +112,6 @@ async function concluirAula(utilizador, cursoIdentificador, aulaId) {
     );
     const agora = new Date().toISOString();
     if (!inscricao) {
-      if (!(await podeGerirCurso(utilizador, curso)))
-        throw falha(403, 'Inscreva-se no curso antes de concluir aulas.');
       await executar(
         'INSERT INTO inscricoes (id, id_utilizador, id_curso, inscrito_em, percentagem_progresso) VALUES ($1, $2, $3, $4, 0)',
         [randomUUID(), utilizador.id, curso.id, agora],
@@ -129,12 +129,12 @@ async function concluirAula(utilizador, cursoIdentificador, aulaId) {
     if (!progresso?.completed) {
       if (progresso)
         await executar(
-          'UPDATE progresso_aulas SET concluido = 1, concluido_em = $1 WHERE id = $2',
+          'UPDATE progresso_aulas SET concluido = true, concluido_em = $1 WHERE id = $2',
           [agora, progresso.id],
         );
       else
         await executar(
-          'INSERT INTO progresso_aulas (id, id_inscricao, id_aula, concluido, concluido_em) VALUES ($1, $2, $3, 1, $4)',
+          'INSERT INTO progresso_aulas (id, id_inscricao, id_aula, concluido, concluido_em) VALUES ($1, $2, $3, true, $4)',
           [randomUUID(), inscricao.id, aulaId, agora],
         );
     }

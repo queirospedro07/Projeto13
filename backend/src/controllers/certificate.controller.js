@@ -1,11 +1,12 @@
 const Certificado = require('../models/certificate.js');
 const { emitirCertificado } = require('../services/progress.js');
-const obterCertificadoVerificarPorCertificadoId = async (pedido, resposta) => {
+const { gerarCertificadoPdf } = require('../services/certificatePdf.js');
+
+const consultarCertificado = (enviarPdf) => async (pedido, resposta) => {
   try {
-    const { certificateId: certificadoId } = pedido.params;
-    const certificado = await Certificado.procurarCertificadoPorIdAndCredencialId([
-      certificadoId,
-      certificadoId,
+    const certificado = await Certificado.procurarCertificadoDoTitular([
+      pedido.params.certificateId,
+      pedido.user.id,
     ]);
     if (!certificado) {
       return resposta.status(404).json({
@@ -13,26 +14,13 @@ const obterCertificadoVerificarPorCertificadoId = async (pedido, resposta) => {
       });
     }
 
-    return resposta.json({
-      id: certificado.id,
-      nomeDestinatario: certificado.nomeDestinatario,
-      tituloCurso: certificado.tituloCurso,
-      idCredencial: certificado.idCredencial,
-      emitidoEm: certificado.emitidoEm,
-      score: certificado.score,
-      user: {
-        id: certificado.user_id,
-        name: certificado.user_name,
-        username: certificado.user_username,
-        urlAvatar: certificado.user_avatarUrl,
-      },
-      course: {
-        id: certificado.course_id,
-        title: certificado.course_title,
-        slug: certificado.course_slug,
-        duracaoHoras: certificado.course_durationHours,
-      },
-    });
+    resposta.set('Cache-Control', 'private, no-store');
+    if (enviarPdf) {
+      const ficheiro = await gerarCertificadoPdf(certificado);
+      return resposta.attachment('certificado-nexo.pdf').send(ficheiro);
+    }
+
+    return resposta.json(certificado);
   } catch {
     return resposta.status(500).json({
       error: 'Falha ao verificar credencial de certificado',
@@ -74,6 +62,7 @@ const enviarCertificadoGerarPorCursoId = async (pedido, resposta) => {
   }
 };
 
-exports.obterCertificadoVerificarPorCertificadoId = obterCertificadoVerificarPorCertificadoId;
+exports.obterCertificadoVerificarPorCertificadoId = consultarCertificado(false);
+exports.descarregarCertificado = consultarCertificado(true);
 exports.obterCertificadoMeus = obterCertificadoMeus;
 exports.enviarCertificadoGerarPorCursoId = enviarCertificadoGerarPorCursoId;

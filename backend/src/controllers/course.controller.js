@@ -4,7 +4,7 @@ const { randomUUID } = require('node:crypto');
 const Curso = require('../models/course.js');
 const { assincronoMap } = require('../utils/asyncCollections.js');
 const { concluirAula } = require('../services/progress.js');
-const { podeEstudarCurso } = require('../services/courseAccess.js');
+const { podeEstudarCurso, bloqueiosDoCurso } = require('../services/courseAccess.js');
 const { carregarAvaliacao, publicoAvaliacao } = require('../services/reviews.js');
 const { transacao, bloquearTransacao } = require('../database/connection.js');
 const resolverCursoAcessoEstado = ({
@@ -270,8 +270,7 @@ const obterCursoPorId = async (pedido, resposta) => {
         pedido.user.id === curso.creator_id ||
         isCollab);
     if (
-      curso.estadoAprovacao &&
-      curso.estadoAprovacao !== 'APPROVED' &&
+      (curso.estaPublicado === 0 || (curso.estadoAprovacao && curso.estadoAprovacao !== 'APPROVED')) &&
       !podeReverPendenteCurso &&
       !(await podeEstudarCurso(pedido.user, curso))
     ) {
@@ -375,7 +374,6 @@ const obterCursoPorId = async (pedido, resposta) => {
     let destinoEspacoId =
       curso.idEspaco || (resolvedEspacoRegisto ? resolvedEspacoRegisto.id : null);
 
-    // Cada curso mantém uma comunidade própria, sem partilhar canais com outros cursos.
     let isSharedEspaco = false;
     if (destinoEspacoId) {
       const outroCursoComMesmoEspaco = await Curso.procurarOutroCursoComMesmoEspacoPorEspacoId([
@@ -431,16 +429,16 @@ const obterCursoPorId = async (pedido, resposta) => {
       }
     }
 
-    const isColaborador = Boolean(
-      pedido.user &&
-      (await Curso.procurarCursoColaboradoresPorCursoIdAndUtilizadorId([curso.id, pedido.user.id])),
-    );
     const acessoEstado = resolverCursoAcessoEstado({
       user: pedido.user,
       course: curso,
       enrollmentRow: utilizadorInscricao,
-      isCollaborator: isColaborador,
+      isCollaborator: isCollab,
     });
+    const concluidas = new Set(utilizadorInscricao?.lessonProgresses.filter((aula) => aula.isCompleted).map((aula) => aula.idAula));
+    const bloqueios = acessoEstado.isEnrolled && !acessoEstado.isCreator
+      ? bloqueiosDoCurso(modulosComAulas, concluidas, curso.modoProgressao)
+      : new Map();
     const colegas = await Curso.listarColegasPorCursoIdAndEspacoId([
       curso.id,
       destinoEspacoId || '',
@@ -520,9 +518,11 @@ const obterCursoPorId = async (pedido, resposta) => {
       eGratuito: curso.eGratuito === 1,
       duracaoHoras: curso.duracaoHoras,
       language: curso.language,
+      modoProgressao: curso.modoProgressao,
       learningOutcomes: parsedOutcomes,
       requirements: parsedRequisitos,
       documents: acessoEstado.canAccess ? parsedDocumentos : [],
+      documentsCount: Array.isArray(parsedDocumentos) ? parsedDocumentos.length : 0,
       creator: {
         id: curso.creator_id,
         name: curso.creator_name,
@@ -542,13 +542,15 @@ const obterCursoPorId = async (pedido, resposta) => {
       modules: await assincronoMap(modulosComAulas, async (modulo) => ({
         ...modulo,
         lessons: await assincronoMap(modulo.lessons, async (aula) => {
-          if (!(await podeEstudarCurso(pedido.user, curso)))
+          const bloqueadaPor = bloqueios.get(aula.id);
+          if (!acessoEstado.canAccess || bloqueadaPor)
             return {
               id: aula.id,
               title: aula.title,
               type: aula.type,
               duracaoMinutos: aula.duracaoMinutos,
               indiceOrdem: aula.indiceOrdem,
+              bloqueadaPor,
             };
           if (aula.type === 'quiz') {
             const questionario = publicoAvaliacao(await carregarAvaliacao(aula.id));

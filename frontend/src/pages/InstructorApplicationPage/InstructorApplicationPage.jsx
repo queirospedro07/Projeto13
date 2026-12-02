@@ -112,7 +112,6 @@ export const CandidatarFormadorPagina = () => {
         .then(({ data: dados }) => dados);
       if (resposta?.application) {
         definirCandidatura(resposta.application);
-        // Recupera os dados da candidatura anterior para permitir a correção.
         if (resposta.application.status === 'REJECTED') {
           definirFormDados((anterior) => ({
             ...anterior,
@@ -273,7 +272,6 @@ export const CandidatarFormadorPagina = () => {
     return <EsqueletoPagina label="A carregar candidatura de formador" />;
   }
 
-  // Se já é Formador ou Administrador
   if (utilizador?.role === 'CREATOR' || utilizador?.role === 'ADMIN') {
     return (
       <div className="apply-creator-panel-3">
@@ -312,7 +310,6 @@ export const CandidatarFormadorPagina = () => {
     );
   }
 
-  // Se tem candidatura PENDENTE (Timeline Corporativa de Moderação)
   if (candidatura && candidatura.status === 'PENDING') {
     return (
       <div className="apply-creator-panel-5">
@@ -333,9 +330,9 @@ export const CandidatarFormadorPagina = () => {
             libertar o acesso ao estúdio de publicação.
           </p>
 
-          {/* Corporate 3-Step Process Timeline */}
+
           <div className="apply-creator-panel-9">
-            {/* Step 1 */}
+
             <div className="apply-creator-panel-10">
               <div className="apply-creator-panel-11">
                 <Check className="apply-creator-check" />
@@ -351,7 +348,7 @@ export const CandidatarFormadorPagina = () => {
               </span>
             </div>
 
-            {/* Step 2 */}
+
             <div className="apply-creator-panel-10">
               <div className="apply-creator-panel-12" />
               <h4 className="apply-creator-caption-2">2. Moderação Pedagógica em Curso</h4>
@@ -363,7 +360,7 @@ export const CandidatarFormadorPagina = () => {
               </p>
             </div>
 
-            {/* Step 3 */}
+
             <div className="apply-creator-panel-10">
               <div className="apply-creator-panel-13" />
               <h4 className="apply-creator-caption-3">3. Ativação do Estúdio de Criador</h4>
@@ -373,7 +370,7 @@ export const CandidatarFormadorPagina = () => {
             </div>
           </div>
 
-          {/* Submission Recap Summary Box */}
+
           <div className="apply-creator-panel-14">
             <div className="apply-creator-panel-15">
               <span className="apply-creator-label-4">Candidato:</span>
@@ -410,10 +407,9 @@ export const CandidatarFormadorPagina = () => {
     );
   }
 
-  // Formulário Oficial Multi-Step
   return (
     <div className="apply-creator-panel-17">
-      {/* Header */}
+
       <div className="apply-creator-panel-18">
         <h1 className="apply-creator-title">Inquérito de Candidatura a Criador</h1>
         <p className="apply-creator-description-7">
@@ -422,7 +418,7 @@ export const CandidatarFormadorPagina = () => {
         </p>
       </div>
 
-      {/* Parecer da candidatura e acesso à correção. */}
+
       {candidatura?.status === 'REJECTED' && (
         <div className="apply-creator-panel-20">
           <div className="apply-creator-panel-21">
@@ -442,7 +438,7 @@ export const CandidatarFormadorPagina = () => {
         </div>
       )}
 
-      {/* Stepper Navigation Bar */}
+
       <div className="apply-creator-panel-22">
         <div className="apply-creator-panel-23">
           {[
@@ -499,10 +495,10 @@ export const CandidatarFormadorPagina = () => {
         </div>
       </div>
 
-      {/* Wizard Form Cartao */}
+
       <Cartao className="apply-creator-card-2">
         <form onSubmit={tratarSubmeter}>
-          {/* STEP 1: IDENTIFICAÇÃO & PERFIL */}
+
           {atualStep === 1 && (
             <div className="apply-creator-panel-29">
               <div className="apply-creator-panel-30">
@@ -581,7 +577,7 @@ export const CandidatarFormadorPagina = () => {
             </div>
           )}
 
-          {/* STEP 2: ESPECIALIDADE & ANOS DE EXPERIÊNCIA */}
+
           {atualStep === 2 && (
             <div className="apply-creator-panel-29">
               <div className="apply-creator-panel-30">
@@ -593,7 +589,7 @@ export const CandidatarFormadorPagina = () => {
                 </p>
               </div>
 
-              {/* Visual Category Selection Grid */}
+
               <div>
                 <label className="apply-creator-field-label-2">Área de Ensino *</label>
                 <div className="apply-creator-panel-34">
@@ -628,7 +624,7 @@ export const CandidatarFormadorPagina = () => {
                 </div>
               </div>
 
-              {/* Experience Level Pill Selector */}
+
               <div>
                 <label className="apply-creator-field-label-2">
                   Tempo de Experiência Prática no Mercado *
@@ -682,7 +678,7 @@ export const CandidatarFormadorPagina = () => {
             </div>
           )}
 
-          {/* STEP 3: PROPOSTA PEDAGÓGICA & CURSOS */}
+
           {atualStep === 3 && (
             <div className="apply-creator-panel-29">
               <div className="apply-creator-panel-30">
@@ -769,7 +765,7 @@ export const CandidatarFormadorPagina = () => {
             </div>
           )}
 
-          {/* STEP 4: VÍDEO PILOTO, REVISÃO & SUBMISSÃO */}
+
           {atualStep === 4 && (
             <div className="apply-creator-panel-29">
               <div className="apply-creator-panel-30">
@@ -800,7 +796,7 @@ export const CandidatarFormadorPagina = () => {
                   </span>
                 </div>
 
-                {/* Consolidated Review Box */}
+
                 <div className="apply-creator-panel-42">
                   <div className="apply-creator-panel-43">Resumo do Inquérito a Enviar</div>
                   <div className="apply-creator-panel-44">
@@ -841,7 +837,7 @@ export const CandidatarFormadorPagina = () => {
                   )}
                 </div>
 
-                {/* Code of Ethics Agreement */}
+
                 <label className="apply-creator-field-label-3">
                   <input
                     type="checkbox"

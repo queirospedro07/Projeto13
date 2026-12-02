@@ -4,35 +4,35 @@ const { validationResult: validationResultado } = require('express-validator');
 const Utilizador = require('../models/user.js');
 const { assinarJwtToken } = require('../middleware/authentication.js');
 const gerarToken = (utilizador) => assinarJwtToken(utilizador);
+const conflitosRegisto = {
+  email: 'Este e-mail já está registado.',
+  username: 'Este nome de utilizador já está em uso.',
+};
+
+function registoDuplicado(resposta, campo) {
+  const mensagem = conflitosRegisto[campo];
+  return resposta.status(409).json({ field: campo, message: mensagem, error: mensagem });
+}
+
 const registar = async (pedido, resposta) => {
   const erros = validationResultado(pedido);
   if (!erros.isEmpty()) {
+    const campos = erros.array({ onlyFirstError: true }).map(({ path, msg }) => ({ path, msg }));
     return resposta.status(400).json({
-      errors: erros.array(),
-      message: erros.array()[0]?.msg || 'Dados de registo inválidos.',
-      error: erros.array()[0]?.msg || 'Dados de registo inválidos.',
+      errors: campos,
+      message: campos[0]?.msg || 'Dados de registo inválidos.',
+      error: campos[0]?.msg || 'Dados de registo inválidos.',
     });
   }
 
   try {
     const { name: nome, username: nomeUtilizador, email, password: palavraPasse } = pedido.body;
     const existenteEmail = await Utilizador.procurarPorEmail(email);
-    if (existenteEmail) {
-      return resposta.status(409).json({
-        message: 'Email já registado no sistema.',
-        error: 'Email já registado no sistema.',
-      });
-    }
+    if (existenteEmail) return registoDuplicado(resposta, 'email');
 
     const existenteUtilizador = await Utilizador.procurarPorNomeUtilizador(nomeUtilizador);
-    if (existenteUtilizador) {
-      return resposta.status(409).json({
-        message: 'Nome de utilizador já se encontra em uso.',
-        error: 'Nome de utilizador já se encontra em uso.',
-      });
-    }
+    if (existenteUtilizador) return registoDuplicado(resposta, 'username');
 
-    // Registo de conta é sempre como aluno
     const novoUtilizador = await Utilizador.criar({
       name: nome,
       username: nomeUtilizador,
@@ -49,7 +49,13 @@ const registar = async (pedido, resposta) => {
       user: novoUtilizador,
     });
   } catch (erro) {
-    console.error('Registration error:', erro);
+    if (erro.code === '23505') {
+      if (['utilizadores_email_key', 'utilizadores_email_normalizado_uq'].includes(erro.constraint))
+        return registoDuplicado(resposta, 'email');
+      if (['utilizadores_nome_utilizador_key', 'utilizadores_username_normalizado_uq'].includes(erro.constraint))
+        return registoDuplicado(resposta, 'username');
+    }
+    console.error('Erro de registo:', erro.code || erro.name);
 
     return resposta.status(500).json({
       message: 'Falha ao registar utilizador no servidor.',
@@ -61,10 +67,11 @@ const registar = async (pedido, resposta) => {
 const iniciarSessao = async (pedido, resposta) => {
   const erros = validationResultado(pedido);
   if (!erros.isEmpty()) {
+    const campos = erros.array({ onlyFirstError: true }).map(({ path, msg }) => ({ path, msg }));
     return resposta.status(400).json({
-      errors: erros.array(),
-      message: erros.array()[0]?.msg || 'Preencha os dados de início de sessão.',
-      error: erros.array()[0]?.msg || 'Preencha os dados de início de sessão.',
+      errors: campos,
+      message: campos[0]?.msg || 'Preencha os dados de início de sessão.',
+      error: campos[0]?.msg || 'Preencha os dados de início de sessão.',
     });
   }
 

@@ -1,276 +1,125 @@
-import './RegisterPage.css';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useNavigate, Navigate } from 'react-router-dom';
-import {
-  LuUser as Utilizador,
-  LuMail as Mail,
-  LuLock as Lock,
-  LuCircleAlert as AlertCircle,
-} from 'react-icons/lu';
-import { Logotipo } from '../../components/Logo';
+import { EstruturaAcesso } from '../../components/PublicPages/PublicPages';
+import { CampoAcesso, mostrarErrosAcesso } from '../../components/PublicPages/CamposAcesso';
 import { SEO } from '../../components/SEO';
 import { useAutenticacao } from '../../contexts/AuthContext';
 
-export const PaginaRegisto = () => {
-  const { registar: registar, user: utilizador } = useAutenticacao();
-  const [nome, definirNome] = useState('');
-  const [nomeUtilizador, definirNomeUtilizador] = useState('');
-  const [email, definirEmail] = useState('');
-  const [palavraPasse, definirPalavraPasse] = useState('');
-  const [confirmarPalavraPasse, definirConfirmarPalavraPasse] = useState('');
-  const [aceitarTermos, definirAceitarTermos] = useState(false);
-  const [erro, definirErro] = useState('');
-  const [isCarregamento, definirIsCarregamento] = useState(false);
+const emDesenvolvimentoLocal = import.meta.env.DEV &&
+  ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
+
+const regras = [
+  ['Pelo menos 13 caracteres', (valor) => [...valor].length >= 13],
+  ['Uma letra maiúscula', (valor) => /\p{Lu}/u.test(valor)],
+  ['Uma letra minúscula', (valor) => /\p{Ll}/u.test(valor)],
+  ['Um número', (valor) => /\p{Nd}/u.test(valor)],
+  ['Um símbolo, como !, # ou ?', (valor) => /[\p{P}\p{S}]/u.test(valor)],
+];
+
+function validarRegisto(formulario, { name, username, email, password, confirmPassword, termosAceites }) {
+  const erros = {};
+  if ([...name].length < 2 || [...name].length > 80) erros.name = 'Introduz um nome com 2 a 80 caracteres.';
+  if (!/^[a-zA-Z0-9_]{3,30}$/.test(username)) erros.username = 'Usa 3 a 30 letras sem acentos, algarismos ou _.';
+  if (formulario.elements.email.validity.typeMismatch || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(email)) {
+    erros.email = 'Introduz um e-mail válido.';
+  }
+  if (new TextEncoder().encode(password).length > 72) erros.password = 'A palavra-passe é demasiado longa. Encurta-a ou usa menos símbolos.';
+  else if (/\p{Cc}/u.test(password)) erros.password = 'Remove os caracteres de controlo.';
+  else if (regras.some(([, valida]) => !valida(password))) erros.password = 'Cumpre todos os requisitos da lista.';
+  if (!confirmPassword) erros.confirmPassword = 'Repete a palavra-passe.';
+  else if (confirmPassword !== password) erros.confirmPassword = 'As palavras-passe não coincidem.';
+  if (!termosAceites) erros.termosAceites = 'Aceita os termos e a política de privacidade para continuar.';
+  return erros;
+}
+
+export function PaginaRegisto() {
+  const { registar, user } = useAutenticacao();
+  const [erros, definirErros] = useState({});
+  const [falha, definirFalha] = useState('');
+  const [aEnviar, definirEnvio] = useState(false);
+  const [palavraPasseAtual, definirPalavraPasseAtual] = useState('');
+  const envioEmCurso = useRef(false);
   const navigate = useNavigate();
-  if (utilizador) {
-    return (
-      <Navigate
-        to="/painel"
-        replace
-      />
-    );
+
+  if (user) return <Navigate to="/painel" replace />;
+
+  function limparCampo(evento) {
+    const { name, value } = evento.target;
+    if (name === 'password') definirPalavraPasseAtual(value);
+    definirErros((anteriores) => anteriores[name] || (name === 'password' && anteriores.confirmPassword)
+      ? { ...anteriores, [name]: undefined, ...(name === 'password' && { confirmPassword: undefined }) }
+      : anteriores);
+    definirFalha('');
   }
 
-  const tratarSubmeter = async (evento) => {
+  async function submeter(evento) {
     evento.preventDefault();
-    definirErro('');
-    if (palavraPasse !== confirmarPalavraPasse) {
-      definirErro('As palavras-passe não coincidem');
+    if (envioEmCurso.current) return;
+    const formulario = evento.currentTarget;
+    const campos = new FormData(formulario);
+    const dados = {
+      name: campos.get('name').trim(),
+      username: campos.get('username').trim(),
+      email: campos.get('email').trim(),
+      password: campos.get('password'),
+      termosAceites: campos.has('termosAceites'),
+    };
+    definirFalha('');
+    if (mostrarErrosAcesso(formulario, validarRegisto(formulario, { ...dados, confirmPassword: campos.get('confirmPassword') }), definirErros)) return;
 
-      return;
-    }
-
-    if (palavraPasse.length < 12) {
-      definirErro('A palavra-passe deve ter pelo menos 12 caracteres');
-
-      return;
-    }
-
-    if (!aceitarTermos) {
-      definirErro('Por favor, aceite os Termos de Utilização e Política de Privacidade');
-
-      return;
-    }
-
-    definirIsCarregamento(true);
+    envioEmCurso.current = true;
+    definirEnvio(true);
     try {
-      await registar({
-        name: nome,
-        username: nomeUtilizador,
-        email,
-        password: palavraPasse,
-        termosAceites: aceitarTermos,
-      });
+      await registar(dados);
       navigate('/painel');
-    } catch (erro2) {
-      definirErro(
-        erro2.message || 'Falha ao criar conta. O utilizador ou email podem já estar em uso.',
-      );
+    } catch (erro) {
+      if (!mostrarErrosAcesso(formulario, erro.campos || {}, definirErros)) {
+        if (erro.status && erro.status < 500) definirFalha(erro.message);
+        else if (emDesenvolvimentoLocal) definirFalha('A API do NEXO não respondeu. Abre o start.bat e usa o endereço indicado na janela.');
+        else definirFalha('Não foi possível criar a conta. Tenta novamente.');
+      }
     } finally {
-      definirIsCarregamento(false);
+      envioEmCurso.current = false;
+      definirEnvio(false);
     }
-  };
+  }
 
   return (
     <>
-      <SEO
-        title="Criar Conta Gratuita — NEXO"
-        description="Junte-se à NEXO. Aprenda com cursos práticos, participe em sessões em direto e obtenha certificados verificados."
-        canonical="/registar"
-      />
-      <div className="register-panel">
-        <div className="register-panel-2">
-          <div className="register-panel-3">
-            <div className="register-panel-4">
-              <Logotipo
-                size="lg"
-                to="/"
-              />
-            </div>
-            <h2 className="register-heading">Criar Conta</h2>
-            <p className="register-description">
-              Junte-se a turmas colaborativas, aceda a aulas e participe em transmissões ao vivo.
-            </p>
+      <SEO title="Criar conta — NEXO" description="Cria uma conta gratuita no NEXO." canonical="/registar" />
+      <EstruturaAcesso titulo="Criar conta">
+        {falha && <p className="public-auth__error" role="alert">{falha}</p>}
+        <form className="public-auth__form" onSubmit={submeter} onChange={limparCampo} noValidate aria-busy={aEnviar}>
+          <CampoAcesso id="register-name" name="name" label="Nome completo" autoComplete="name" erro={erros.name} />
+          <CampoAcesso id="register-username" name="username" label="Nome de utilizador" autoComplete="username" autoCapitalize="none" spellCheck={false} erro={erros.username} />
+          <CampoAcesso id="register-email" name="email" label="E-mail" type="email" autoComplete="email" erro={erros.email} />
+          <div className="public-auth__columns">
+            <CampoAcesso id="register-password" name="password" label="Palavra-passe" type="password" autoComplete="new-password" erro={erros.password} aria-describedby="register-password-rules" />
+            <CampoAcesso id="register-confirmPassword" name="confirmPassword" label="Confirmar palavra-passe" type="password" autoComplete="new-password" textoVisibilidade="confirmação da palavra-passe" erro={erros.confirmPassword} />
           </div>
-
-          <div className="register-panel-5">
-            {erro && (
-              <div className="register-panel-6">
-                <AlertCircle className="register-alert-circle" />
-                <span className="register-label">{erro}</span>
-              </div>
-            )}
-
-            <form
-              onSubmit={tratarSubmeter}
-              className="register-form"
-            >
-              <div>
-                <label
-                  htmlFor="register-name"
-                  className="register-field-label"
-                >
-                  Nome Completo
-                </label>
-                <div className="register-panel-7">
-                  <Utilizador className="register-user" />
-                  <input
-                    id="register-name"
-                    name="name"
-                    autoComplete="name"
-                    type="text"
-                    required
-                    placeholder="Ex.: João Silva"
-                    value={nome}
-                    onChange={(evento) => definirNome(evento.target.value)}
-                    className="register-field"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="register-username"
-                  className="register-field-label"
-                >
-                  Nome de Utilizador
-                </label>
-                <input
-                  id="register-username"
-                  name="username"
-                  autoComplete="username"
-                  type="text"
-                  required
-                  placeholder="ex.: joaosilva"
-                  value={nomeUtilizador}
-                  onChange={(evento) => definirNomeUtilizador(evento.target.value)}
-                  className="register-field-2"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="register-email"
-                  className="register-field-label"
-                >
-                  E-mail
-                </label>
-                <div className="register-panel-7">
-                  <Mail className="register-user" />
-                  <input
-                    id="register-email"
-                    name="email"
-                    autoComplete="email"
-                    type="email"
-                    required
-                    placeholder="exemplo@dominio.com"
-                    value={email}
-                    onChange={(evento) => definirEmail(evento.target.value)}
-                    className="register-field"
-                  />
-                </div>
-              </div>
-
-              <div className="register-panel-8">
-                <div>
-                  <label
-                    htmlFor="register-password"
-                    className="register-field-label"
-                  >
-                    Palavra-passe
-                  </label>
-                  <div className="register-panel-7">
-                    <Lock className="register-user" />
-                    <input
-                      id="register-password"
-                      name="password"
-                      autoComplete="new-password"
-                      type="password"
-                      required
-                      placeholder="••••••••"
-                      value={palavraPasse}
-                      onChange={(evento) => definirPalavraPasse(evento.target.value)}
-                      className="register-field"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="register-confirmPassword"
-                    className="register-field-label"
-                  >
-                    Confirmar Palavra-passe
-                  </label>
-                  <input
-                    id="register-confirmPassword"
-                    name="confirmPassword"
-                    autoComplete="new-password"
-                    type="password"
-                    required
-                    placeholder="••••••••"
-                    value={confirmarPalavraPasse}
-                    onChange={(evento) => definirConfirmarPalavraPasse(evento.target.value)}
-                    className="register-field-2"
-                  />
-                </div>
-              </div>
-
-              <div className="register-panel-9">
-                <input
-                  id="accept-terms"
-                  type="checkbox"
-                  checked={aceitarTermos}
-                  onChange={(evento) => definirAceitarTermos(evento.target.checked)}
-                  className="register-field-3"
-                />
-                <label
-                  htmlFor="accept-terms"
-                  className="register-field-label-2"
-                >
-                  Li e aceito os{' '}
-                  <Link
-                    to="/termos"
-                    target="_blank"
-                    className="register-link"
-                  >
-                    Termos de Utilização
-                  </Link>{' '}
-                  e a{' '}
-                  <Link
-                    to="/privacidade"
-                    target="_blank"
-                    className="register-link"
-                  >
-                    Política de Privacidade
-                  </Link>{' '}
-                  da plataforma NEXO.
-                </label>
-              </div>
-
-              <button
-                type="submit"
-                disabled={isCarregamento}
-                className="register-button"
-              >
-                {isCarregamento ? 'A criar conta...' : 'Criar Conta'}
-              </button>
-            </form>
-
-            <div className="register-panel-10">
-              Já possui uma conta?{' '}
-              <Link
-                to="/entrar"
-                className="register-link-2"
-              >
-                Iniciar sessão
-              </Link>
+          <ul id="register-password-rules" className="public-auth__rules" aria-label="Requisitos da palavra-passe">
+            {regras.map(([texto, valida]) => {
+              const cumprida = valida(palavraPasseAtual);
+              return <li key={texto} data-valid={cumprida}><span aria-hidden="true">{cumprida ? '✓' : '○'}</span><span className="public-auth__rule-status">{cumprida ? 'Cumprido. ' : 'Por cumprir. '}</span>{texto}</li>;
+            })}
+          </ul>
+          <div>
+            <div className="public-auth__check">
+              <input id="accept-terms" name="termosAceites" type="checkbox" required
+                aria-invalid={Boolean(erros.termosAceites)} aria-describedby={erros.termosAceites ? 'accept-terms-message' : undefined} />
+              <label htmlFor="accept-terms">
+                Li e aceito os <Link to="/termos" target="_blank">termos de utilização</Link> e a{' '}
+                <Link to="/privacidade" target="_blank">política de privacidade</Link>.
+              </label>
             </div>
+            {erros.termosAceites && <p className="public-auth__field-error" id="accept-terms-message">{erros.termosAceites}</p>}
           </div>
-        </div>
-      </div>
+          <button type="submit" disabled={aEnviar} className="public-auth__submit">{aEnviar ? 'A criar conta…' : 'Criar conta'}</button>
+        </form>
+        <p className="public-auth__alternate">Já tens conta? <Link to="/entrar">Iniciar sessão</Link></p>
+      </EstruturaAcesso>
     </>
   );
-};
+}
 
 export default PaginaRegisto;

@@ -12,6 +12,7 @@ import {
   LuSparkles as Sparkles,
   LuX as X,
   LuBookOpen as BookOpen,
+  LuLock as Lock,
 } from 'react-icons/lu';
 
 export const BarraLateralComunidadeCurso = ({
@@ -74,6 +75,12 @@ export const BarraLateralComunidadeCurso = ({
               >
                 <Plus className="course-server-sidebar-book-open" />
               </button>
+            )}
+            {!temCommunity && isFormadorOrAdministracao && cursoId && (
+              <Link to={`/formador/cursos/${cursoId}/editar?step=0`} className="course-server-sidebar-link"
+                title="Configurar o formato do curso" aria-label="Configurar o formato do curso">
+                <Settings className="course-server-sidebar-book-open" />
+              </Link>
             )}
             {onFecharMobile && (
               <button
@@ -238,7 +245,7 @@ export const BarraLateralComunidadeCurso = ({
               <span>Aulas & Módulos</span>
               {isFormadorOrAdministracao && cursoId && (
                 <Link
-                  to={`/formador/cursos/${cursoId}/edit?step=3`}
+                  to={`/formador/cursos/${cursoId}/editar?step=3`}
                   className="course-server-sidebar-link-2"
                   title="Gerir e adicionar aulas"
                 >
@@ -251,8 +258,8 @@ export const BarraLateralComunidadeCurso = ({
               <div className="course-server-sidebar-panel-14">
                 <p className="course-server-sidebar-description-2">Nenhuma aula criada.</p>
                 {isFormadorOrAdministracao && cursoId && (
-                  <Link to={`/formador/cursos/${cursoId}/edit?step=3`}>
-                    <button className="course-server-sidebar-button-10">+ Criar Aulas</button>
+                  <Link to={`/formador/cursos/${cursoId}/editar?step=3`} className="course-server-sidebar-button-10">
+                    Adicionar aulas
                   </Link>
                 )}
               </div>
@@ -274,11 +281,15 @@ export const BarraLateralComunidadeCurso = ({
                       return (
                         <button
                           key={les.id}
+                          disabled={Boolean(les.bloqueadaPor)}
+                          title={les.bloqueadaPor ? `Conclui «${les.bloqueadaPor}» para desbloquear esta aula.` : undefined}
                           onClick={() => onSelecionarAula(les)}
                           className={`course-server-sidebar-button-11 ${isSelecionado ? 'course-server-sidebar-button-5' : 'course-server-sidebar-button-6'}`}
                         >
                           <div className="course-server-sidebar-panel-17">
-                            {isConcluido ? (
+                            {les.bloqueadaPor ? (
+                              <Lock className="course-server-sidebar-video-2" aria-hidden="true" />
+                            ) : isConcluido ? (
                               <CheckCircle2
                                 className={`course-server-sidebar-video-2 ${isSelecionado ? 'course-server-sidebar-check-circle2' : 'course-server-sidebar-check-circle2-2'}`}
                               />
@@ -292,7 +303,7 @@ export const BarraLateralComunidadeCurso = ({
                           <span
                             className={`course-server-sidebar-label-7 ${isSelecionado ? 'course-server-sidebar-play' : 'course-server-sidebar-hash'}`}
                           >
-                            {les.type === 'quiz' ? 'Questionario' : `${les.duracaoMinutos || 15}m`}
+                            {les.bloqueadaPor ? 'Bloqueada' : les.type === 'quiz' ? 'Questionário' : les.duracaoMinutos > 0 ? `${les.duracaoMinutos} min` : ''}
                           </span>
                         </button>
                       );
@@ -303,7 +314,7 @@ export const BarraLateralComunidadeCurso = ({
             )}
           </div>
 
-          <div>
+          {modulos.some((modulo) => modulo.lessons?.some((aula) => aula.type === 'quiz' && !aula.bloqueadaPor)) && <div>
             <div className="course-server-sidebar-panel-18">Avaliações & Desafios</div>
             <button
               onClick={onSelecionarQuestionario}
@@ -313,10 +324,10 @@ export const BarraLateralComunidadeCurso = ({
                 <HelpCircle
                   className={`course-server-sidebar-book-open ${ativoVista === 'quiz' ? 'course-server-sidebar-video-3' : 'course-server-sidebar-video-4'}`}
                 />
-                <span>Avaliação do Módulo</span>
+                <span>Questionários disponíveis</span>
               </div>
             </button>
-          </div>
+          </div>}
 
           <div>
             <div className="course-server-sidebar-panel-18">Documentos & Recursos</div>

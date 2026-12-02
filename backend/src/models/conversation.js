@@ -50,8 +50,8 @@ const Conversa = {
   },
   inserirMensagens(parametros = []) {
     return executar(
-      `INSERT INTO mensagens (id, id_canal, id_utilizador, conteudo, id_pai, anexos, esta_afixado, criado_em, atualizado_em)
-       VALUES ($1, $2, $3, $4, $5, $6, 0, $7, $8)`,
+      `INSERT INTO mensagens (id, id_canal, id_utilizador, conteudo, id_pai, esta_afixado, criado_em, atualizado_em)
+       VALUES ($1, $2, $3, $4, $5, false, $6, $7)`,
       parametros,
     );
   },

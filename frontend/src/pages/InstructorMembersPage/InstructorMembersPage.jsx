@@ -22,14 +22,13 @@ import { useAvisos } from '../../components/Alerts';
 import { api } from '../../services/api';
 
 export const FormadorMembrosPagina = () => {
-  const [ativoSeparador, definirAtivoSeparador] = useState('members'); // 'members' | 'collaborators'
+  const [ativoSeparador, definirAtivoSeparador] = useState('members');
   const [membros, definirMembros] = useState([]);
   const [cursos, definirCursos] = useState([]);
   const [pesquisar, definirPesquisar] = useState('');
   const [selecionadoCursoFiltrar, definirSelecionadoCursoFiltrar] = useState('ALL');
   const [carregamento, definirCarregamento] = useState(true);
 
-  // Collaborators management state
   const [selecionadoCollabCursoId, definirSelecionadoCollabCursoId] = useState('');
   const [colaboradores, definirColaboradores] = useState([]);
   const [carregamentoCollabs, definirCarregamentoCollabs] = useState(false);
@@ -38,7 +37,6 @@ export const FormadorMembrosPagina = () => {
   const [addingCollab, definirAddingCollab] = useState(false);
   const [removingCollabId, definirRemovingCollabId] = useState(null);
 
-  // Student details modal
   const [carregarErro, definirCarregarErro] = useState(false);
   const [deletingMembroId, definirDeletingMembroId] = useState(null);
   const { toast: aviso } = useAvisos();
@@ -152,7 +150,6 @@ export const FormadorMembrosPagina = () => {
       });
       definirCollabIdentificador('');
       definirIsAdicionarCollabJanelaAbrir(false);
-      // Refresh members list as collaborator was also enrolled
       api
         .get('/formador/membros')
         .then(({ data: dados }) => dados)
@@ -191,7 +188,6 @@ export const FormadorMembrosPagina = () => {
         message: 'O colaborador foi desassociado do curso.',
         type: 'success',
       });
-      // Refresh members
       api
         .get('/formador/membros')
         .then(({ data: dados }) => dados)
@@ -250,7 +246,7 @@ export const FormadorMembrosPagina = () => {
 
   return (
     <div className="creator-members-panel area-gestao area-alunos">
-      {/* Header */}
+
       <div className="creator-members-panel-2">
         <div className="creator-members-panel-3">
           <div>
@@ -273,7 +269,7 @@ export const FormadorMembrosPagina = () => {
           )}
         </div>
 
-        {/* Tab switcher */}
+
         <div className="creator-members-panel-5">
           <button
             aria-pressed={ativoSeparador === 'members'}
@@ -293,7 +289,7 @@ export const FormadorMembrosPagina = () => {
           </button>
         </div>
 
-        {/* Filtros dos membros. */}
+
         {ativoSeparador === 'members' && (
           <div className="creator-members-panel-6">
             <div className="creator-members-panel-7">
@@ -328,7 +324,7 @@ export const FormadorMembrosPagina = () => {
           </div>
         )}
 
-        {/* Seleção do curso no separador de colaboradores. */}
+
         {ativoSeparador === 'collaborators' && (
           <div className="creator-members-panel-9">
             <div className="creator-members-panel-10">
@@ -353,7 +349,7 @@ export const FormadorMembrosPagina = () => {
         )}
       </div>
 
-      {/* TAB 1: MEMBERS */}
+
       {ativoSeparador === 'members' && (
         <>
           {carregamento ? (
@@ -451,7 +447,7 @@ export const FormadorMembrosPagina = () => {
         </>
       )}
 
-      {/* TAB 2: COLLABORATORS */}
+
       {ativoSeparador === 'collaborators' && (
         <div className="creator-members-panel-16">
           {carregamentoCollabs ? (
@@ -515,7 +511,7 @@ export const FormadorMembrosPagina = () => {
         </div>
       )}
 
-      {/* Janela Adicionar Colaborador */}
+
       {isAdicionarCollabJanelaAbrir &&
         createPortal(
           <div className="creator-members-panel-25">

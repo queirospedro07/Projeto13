@@ -1,7 +1,7 @@
 const { consultarUm, consultarTodos, executar } = require('../database/connection.js');
 const Administracao = {
   contarAtivoUtilizadores() {
-    return consultarUm('SELECT COUNT(*) AS c FROM utilizadores WHERE esta_suspenso = 0');
+    return consultarUm('SELECT COUNT(*) AS c FROM utilizadores WHERE esta_suspenso = false');
   },
   contarUtilizadores(parametros = []) {
     return consultarUm('SELECT COUNT(*) as c FROM consulta_utilizadores', parametros);
@@ -76,7 +76,7 @@ const Administracao = {
   },
   inserirNotificacoes(parametros = []) {
     return executar(
-      "INSERT INTO notificacoes (id, id_utilizador, tipo, titulo, conteudo, ligacao, esta_lida, criado_em) VALUES ($1, $2, 'achievement', 'Candidatura a Criador Aprovada!', 'Parabéns! A sua candidatura foi aprovada. Já tem acesso ao Estúdio do Criador.', '/formador', 0, $3)",
+      "INSERT INTO notificacoes (id, id_utilizador, tipo, titulo, conteudo, ligacao, esta_lida, criado_em) VALUES ($1, $2, 'achievement', 'Candidatura a Criador Aprovada!', 'Parabéns! A sua candidatura foi aprovada. Já tem acesso ao Estúdio do Criador.', '/formador', false, $3)",
       parametros,
     );
   },
@@ -88,7 +88,7 @@ const Administracao = {
   },
   inserirNotificacoesParaLookup(parametros = []) {
     return executar(
-      "INSERT INTO notificacoes (id, id_utilizador, tipo, titulo, conteudo, ligacao, esta_lida, criado_em) VALUES ($1, $2, 'system', 'Atualização da Candidatura a Criador', $3, '/formador/apply', 0, $4)",
+      "INSERT INTO notificacoes (id, id_utilizador, tipo, titulo, conteudo, ligacao, esta_lida, criado_em) VALUES ($1, $2, 'system', 'Atualização da Candidatura a Criador', $3, '/formador/apply', false, $4)",
       parametros,
     );
   },
@@ -115,25 +115,25 @@ const Administracao = {
   },
   atualizarCursosPorRevistoAtAndAtualizadoAtAndId(parametros = []) {
     return executar(
-      "UPDATE cursos SET estado_aprovacao = 'APPROVED', e_publicado = 1, notas_admin = 'Aprovado pelo Administrador', revisto_em = $1, atualizado_em = $2 WHERE id = $3",
+      "UPDATE cursos SET estado_aprovacao = 'APPROVED', e_publicado = true, notas_admin = 'Aprovado pelo Administrador', revisto_em = $1, atualizado_em = $2 WHERE id = $3",
       parametros,
     );
   },
   criarCursoAprovacaoNotificacao(parametros = []) {
     return executar(
-      "INSERT INTO notificacoes (id, id_utilizador, tipo, titulo, conteudo, ligacao, esta_lida, criado_em) VALUES ($1, $2, 'achievement', 'Curso Aprovado e Publicado!', $3, $4, 0, $5)",
+      "INSERT INTO notificacoes (id, id_utilizador, tipo, titulo, conteudo, ligacao, esta_lida, criado_em) VALUES ($1, $2, 'achievement', 'Curso Aprovado e Publicado!', $3, $4, false, $5)",
       parametros,
     );
   },
   atualizarCursosPorAdministracaoNotasAndRevistoAtAndAtualizadoAtAndId(parametros = []) {
     return executar(
-      "UPDATE cursos SET estado_aprovacao = 'REJECTED', e_publicado = 0, notas_admin = $1, revisto_em = $2, atualizado_em = $3 WHERE id = $4",
+      "UPDATE cursos SET estado_aprovacao = 'REJECTED', e_publicado = false, notas_admin = $1, revisto_em = $2, atualizado_em = $3 WHERE id = $4",
       parametros,
     );
   },
   criarCursoRejeicaoNotificacao(parametros = []) {
     return executar(
-      "INSERT INTO notificacoes (id, id_utilizador, tipo, titulo, conteudo, ligacao, esta_lida, criado_em) VALUES ($1, $2, 'system', 'Curso Requer Revisão', $3, '/formador', 0, $4)",
+      "INSERT INTO notificacoes (id, id_utilizador, tipo, titulo, conteudo, ligacao, esta_lida, criado_em) VALUES ($1, $2, 'system', 'Curso Requer Revisão', $3, '/formador', false, $4)",
       parametros,
     );
   },

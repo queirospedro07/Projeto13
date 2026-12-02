@@ -1,5 +1,3 @@
-/* Styles for CursoDocumentosVista. */
-
 @layer components {
   .course-documents-view-panel {
     margin-left: auto;
@@ -30,21 +28,11 @@
     color: rgb(23 23 23 / var(--nexo-text-opacity, 1));
   }
 
-  .course-documents-view-subheading:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(255 255 255 / var(--nexo-text-opacity, 1));
-  }
-
   .course-documents-view-description {
     font-size: 0.875rem;
     line-height: 1.25rem;
     --nexo-text-opacity: 1;
     color: rgb(82 82 82 / var(--nexo-text-opacity, 1));
-  }
-
-  .course-documents-view-description:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(161 161 170 / var(--nexo-text-opacity, 1));
   }
 
   .course-documents-view-panel-2 {
@@ -56,13 +44,6 @@
     background-color: rgb(255 255 255 / var(--nexo-bg-opacity, 1));
     padding: 3rem;
     text-align: center;
-  }
-
-  .course-documents-view-panel-2:is(.dark *) {
-    --nexo-border-opacity: 1;
-    border-color: rgb(38 38 38 / var(--nexo-border-opacity, 1));
-    --nexo-bg-opacity: 1;
-    background-color: rgb(18 18 18 / var(--nexo-bg-opacity, 1));
   }
 
   .course-documents-view-file-text {
@@ -81,22 +62,12 @@
     color: rgb(28 28 28 / var(--nexo-text-opacity, 1));
   }
 
-  .course-documents-view-caption:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(255 255 255 / var(--nexo-text-opacity, 1));
-  }
-
   .course-documents-view-description-2 {
     margin-top: 0.25rem;
     font-size: 0.75rem;
     line-height: 1rem;
     --nexo-text-opacity: 1;
     color: rgb(115 115 115 / var(--nexo-text-opacity, 1));
-  }
-
-  .course-documents-view-description-2:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(161 161 170 / var(--nexo-text-opacity, 1));
   }
 
   .course-documents-view-panel-3 {
@@ -130,13 +101,6 @@
       var(--nexo-shadow);
   }
 
-  .course-documents-view-panel-4:is(.dark *) {
-    --nexo-border-opacity: 1;
-    border-color: rgb(38 38 38 / var(--nexo-border-opacity, 1));
-    --nexo-bg-opacity: 1;
-    background-color: rgb(18 18 18 / var(--nexo-bg-opacity, 1));
-  }
-
   .course-documents-view-panel-5 {
     display: flex;
     min-width: 0px;
@@ -161,11 +125,6 @@
     font-weight: 500;
     --nexo-text-opacity: 1;
     color: rgb(28 28 28 / var(--nexo-text-opacity, 1));
-  }
-
-  .course-documents-view-label:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(255 255 255 / var(--nexo-text-opacity, 1));
   }
 
   .course-documents-view-link {
@@ -195,52 +154,8 @@
     background-color: rgb(219 234 254 / var(--nexo-bg-opacity, 1));
   }
 
-  .course-documents-view-link:is(.dark *) {
-    background-color: rgb(23 37 84 / 0.4);
-    --nexo-text-opacity: 1;
-    color: rgb(96 165 250 / var(--nexo-text-opacity, 1));
-  }
-
-  .course-documents-view-link:hover:is(.dark *) {
-    background-color: rgb(30 58 138 / 0.5);
-  }
-
   .course-documents-view-download {
     height: 0.875rem;
     width: 0.875rem;
-  }
-}
-
-/* Theme and shared surface adjustments. */
-
-@layer overrides {
-  html.dark .course-documents-view-panel-2,
-  html.dark .course-documents-view-panel-4 {
-    background-color: #1a1a1a;
-  }
-
-  html.dark .course-documents-view-panel-2,
-  html.dark .course-documents-view-panel-4 {
-    border-color: #333333;
-  }
-
-  html.dark .course-documents-view-subheading,
-  html.dark .course-documents-view-caption,
-  html.dark .course-documents-view-label {
-    color: #ffffff;
-  }
-
-  html.dark .course-documents-view-description {
-    color: #a1a1aa;
-  }
-
-  html.dark .course-documents-view-description-2,
-  html.dark .course-documents-view-file-text {
-    color: #71717a;
-  }
-
-  html.dark .course-documents-view-link {
-    background-color: rgba(30, 58, 138, 0.35);
-    border-color: rgba(59, 130, 246, 0.3);
   }
 }

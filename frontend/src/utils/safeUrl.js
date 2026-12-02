@@ -1,6 +1,4 @@
 export function seguroExternoUrl(valor) {
-  // Reject control characters before parsing URLs.
-  // eslint-disable-next-line no-control-regex
   if (typeof valor !== 'string' || /[\u0000-\u001f]/.test(valor)) return '';
   const raw = valor.trim();
   if (/^\/(?!\/)/.test(raw) && !raw.includes('\\')) return raw;

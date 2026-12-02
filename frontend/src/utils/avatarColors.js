@@ -1,12 +1,12 @@
 export const CORES_AVATAR = [
-  { nome: 'azul', cor: '#2563eb', url: '/avatars/iniciais/azul.svg' },
-  { nome: 'verde', cor: '#15803d', url: '/avatars/iniciais/verde.svg' },
-  { nome: 'violeta', cor: '#7c3aed', url: '/avatars/iniciais/violeta.svg' },
-  { nome: 'rosa', cor: '#be185d', url: '/avatars/iniciais/rosa.svg' },
-  { nome: 'laranja', cor: '#c2410c', url: '/avatars/iniciais/laranja.svg' },
-  { nome: 'turquesa', cor: '#0f766e', url: '/avatars/iniciais/turquesa.svg' },
-  { nome: 'indigo', cor: '#4338ca', url: '/avatars/iniciais/indigo.svg' },
-  { nome: 'cinzento', cor: '#475569', url: '/avatars/iniciais/cinzento.svg' },
+  { nome: 'azul', cor: '#0063ee', url: '/avatars/iniciais/azul.svg' },
+  { nome: 'verde', cor: '#287044', url: '/avatars/iniciais/verde.svg' },
+  { nome: 'vermelho', cor: '#b52832', url: '/avatars/iniciais/rosa.svg' },
+  { nome: 'laranja', cor: '#a6461b', url: '/avatars/iniciais/laranja.svg' },
+  { nome: 'roxo', cor: '#65428a', url: '/avatars/iniciais/violeta.svg' },
+  { nome: 'azul-escuro', cor: '#263d60', url: '/avatars/iniciais/indigo.svg' },
+  { nome: 'cinzento', cor: '#555b63', url: '/avatars/iniciais/cinzento.svg' },
+  { nome: 'preto', cor: '#222222', url: '/avatars/iniciais/turquesa.svg' },
 ];
 
 export const obterCorAvatar = (url) => CORES_AVATAR.find((item) => item.url === url);

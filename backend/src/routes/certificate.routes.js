@@ -1,10 +1,8 @@
 const { Router } = require('express');
-const {
-  autenticar: autenticar,
-  autenticacaoOpcional: opcionalAutenticacao,
-} = require('../middleware/authentication.js');
+const { autenticar } = require('../middleware/authentication.js');
 const {
   obterCertificadoVerificarPorCertificadoId,
+  descarregarCertificado,
   obterCertificadoMeus,
   enviarCertificadoGerarPorCursoId,
 } = require('../controllers/certificate.controller.js');
@@ -13,12 +11,16 @@ const router = Router();
 
 router.get(
   ['/verificar/:certificateId', '/verify/:certificateId'],
-  opcionalAutenticacao,
+  autenticar,
   assincronoTratador(obterCertificadoVerificarPorCertificadoId),
+);
+router.get(
+  '/pdf/:certificateId',
+  autenticar,
+  assincronoTratador(descarregarCertificado),
 );
 router.get(['/meus', '/my'], autenticar, assincronoTratador(obterCertificadoMeus));
 
-// Gerar certificado manualmente para um curso já concluído
 router.post(
   ['/gerar/:idCurso', '/generate/:idCurso'],
   autenticar,

@@ -1,5 +1,6 @@
 const { validarCursoBody } = require('../validation/content.js');
 const { Router } = require('express');
+const rateLimite = require('express-rate-limit');
 const {
   autenticar: autenticar,
   exigirCargo: exigirCargo,
@@ -25,6 +26,15 @@ const {
 } = require('../controllers/instructor.controller.js');
 const { assincronoTratador } = require('../middleware/asyncHandler.js');
 const router = Router();
+const limitarEliminacao = rateLimite({
+  windowMs: 15 * 60 * 1000,
+  limit: 6,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (pedido) => pedido.user.id,
+  skipSuccessfulRequests: true,
+  message: { error: 'Demasiadas tentativas. Aguarda alguns minutos antes de tentar novamente.' },
+});
 
 router.post(
   ['/cursos/:idCurso/comunidade', '/courses/:idCurso/community'],
@@ -33,14 +43,12 @@ router.post(
   assincronoTratador(enviarFormadorCursoCommunity),
 );
 
-// Obter estado da candidatura a criador do utilizador autenticado
 router.get(
   ['/estado-candidatura', '/application-status'],
   autenticar,
   assincronoTratador(obterFormadorCandidaturaEstado),
 );
 
-// Submeter inquérito de candidatura a criador / formador
 router.post(['/candidatar', '/apply'], autenticar, assincronoTratador(enviarFormadorCandidatar));
 router.get(
   ['/estatisticas', '/stats'],
@@ -71,6 +79,7 @@ router.delete(
   ['/cursos/:idCurso', '/courses/:idCurso'],
   autenticar,
   exigirFormacao,
+  limitarEliminacao,
   assincronoTratador(eliminarFormadorCursosPorCursoId),
 );
 router.post(

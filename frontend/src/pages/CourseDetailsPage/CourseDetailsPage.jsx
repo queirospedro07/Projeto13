@@ -28,6 +28,7 @@ import { useAvisos } from '../../components/Alerts';
 
 import { api } from '../../services/api';
 import { formatarCursoPreco, formatarCategoria } from '../../utils/formatting';
+import { progressaoDoCurso } from '../../utils/courseProgression';
 
 export const CursoDetalhesPagina = () => {
   const { id } = useParams();
@@ -186,6 +187,16 @@ export const CursoDetalhesPagina = () => {
     curso?.userProgress ?? curso?.userEnrollment?.percentagemProgresso ?? 0,
   );
   const totalAulas = (curso.modules || []).reduce((acc, m) => acc + (m.lessons?.length || 0), 0);
+  const temCommunity = Boolean(curso.hasCommunity ?? curso.space?.id);
+  const totalMateriais = curso.documentsCount ?? (curso.documents || curso.resources || []).length;
+  const progressao = progressaoDoCurso(curso.modoProgressao);
+  const separadores = [
+    { id: 'overview', label: 'Visão geral', icon: BookOpen },
+    { id: 'curriculum', label: 'Programa', icon: Layers },
+    ...(temCommunity ? [{ id: 'community', label: 'Comunidade', icon: Users }] : []),
+    { id: 'reviews', label: `Avaliações (${curso.reviews?.length || 0})`, icon: Star },
+  ];
+  const separadorAtual = separadores.some(({ id: chave }) => chave === ativoSeparador) ? ativoSeparador : 'overview';
 
   const dificuldadeMap = {
     Beginner: 'Iniciante',
@@ -199,14 +210,14 @@ export const CursoDetalhesPagina = () => {
         title={`${curso.title} — Curso na NEXO`}
         description={
           curso.description ||
-          `Aprenda ${curso.title} na plataforma NEXO com aulas práticas, mentoria WebRTC e certificado verificado.`
+          `Consulta o programa e as condições de acesso ao curso ${curso.title} no NEXO.`
         }
         canonical={`/cursos/${curso.id}`}
-        ogImage={curso.urlMiniatura || '/hero-showcase.jpg'}
+        ogImage={curso.urlMiniatura || '/nexo_wordmark.png'}
       />
 
       <div className="course-details-panel-4">
-        {/* Breadcrumb & Voltar */}
+
         <div className="course-details-panel-5">
           <div className="course-details-panel-6">
             <Link
@@ -221,18 +232,20 @@ export const CursoDetalhesPagina = () => {
           </div>
         </div>
 
-        {/* Hero / Cartao Principal de Apresentação */}
+
         <div className="course-details-panel-7">
           <div className="course-details-panel-8">
-            {/* Informações Centrais */}
+
             <div className="course-details-panel-9">
               <div className="course-details-panel-10">
                 <span className="course-details-label-2">{formatarCategoria(curso.category)}</span>
                 <span className="course-details-label-3">
                   Nível {dificuldadeMap[curso.difficulty] || curso.difficulty || 'Geral'}
                 </span>
-                <span className="course-details-label-4">
-                  • {curso.language || 'Português (pt-PT)'}
+                <span className="course-details-label-4">{curso.language || 'Português (pt-PT)'}</span>
+                <span className="course-details-format" data-community={temCommunity}>
+                  {temCommunity ? <Users aria-hidden="true" /> : <BookOpen aria-hidden="true" />}
+                  {temCommunity ? 'Com comunidade' : 'Sem comunidade'}
                 </span>
               </div>
 
@@ -240,7 +253,7 @@ export const CursoDetalhesPagina = () => {
 
               <p className="course-details-description-3">{curso.description}</p>
 
-              {/* Quick Metrics Bar */}
+
               <div className="course-details-panel-11">
                 {curso.reviews && curso.reviews.length > 0 ? (
                   <span className="course-details-label-5">
@@ -263,11 +276,12 @@ export const CursoDetalhesPagina = () => {
                   <Users className="course-details-users" />
                   {curso.studentsCount || 0} alunos inscritos
                 </span>
-                <span className="course-details-label-7">•</span>
-                <span className="course-details-label-8">
-                  <Clock className="course-details-users" />
-                  {curso.duracaoHoras || 12} horas de carga letiva
-                </span>
+                {Number(curso.duracaoHoras) > 0 && <>
+                  <span className="course-details-label-7">•</span>
+                  <span className="course-details-label-8">
+                    <Clock className="course-details-users" /> {curso.duracaoHoras} h
+                  </span>
+                </>}
                 <span className="course-details-label-7">•</span>
                 <span className="course-details-label-8">
                   <Layers className="course-details-users" />
@@ -275,7 +289,7 @@ export const CursoDetalhesPagina = () => {
                 </span>
               </div>
 
-              {/* Formador */}
+
               <Link
                 to={`/perfil/${curso.creator?.username || curso.creator?.id || ''}`}
                 className="course-details-link-2 group/instructor"
@@ -311,10 +325,10 @@ export const CursoDetalhesPagina = () => {
               </Link>
             </div>
 
-            {/* Cartão de Aquisição / Acesso Rápido Lateral */}
+
             <div className="course-details-panel-12">
               <div className="course-details-panel-13">
-                {/* Media Thumbnail (Apenas Foto) */}
+
                 <div className="course-details-panel-14">
                   <img
                     src={curso.urlCapa || curso.urlMiniatura || '/images/curso-sem-capa.svg'}
@@ -327,7 +341,7 @@ export const CursoDetalhesPagina = () => {
                   />
                 </div>
 
-                {/* Corpo de Ações */}
+
                 <div className="course-details-panel-15">
                   <div className="course-details-panel-16">
                     {isFormadorOrAdministracao ? (
@@ -348,7 +362,7 @@ export const CursoDetalhesPagina = () => {
                       <div className="course-details-panel-17">
                         <span className="course-details-label-12">
                           <CheckCircle2 className="course-details-check-circle2" />
-                          Já estou neste curso
+                          Inscrição ativa
                         </span>
                         <span className="course-details-label-11">
                           Progresso: {utilizadorProgresso}% concluído
@@ -367,7 +381,7 @@ export const CursoDetalhesPagina = () => {
                     )}
                   </div>
 
-                  {/* Botões de Ação */}
+
                   {isFormadorOrAdministracao ? (
                     <div className="course-details-panel-19">
                       <Link
@@ -394,7 +408,7 @@ export const CursoDetalhesPagina = () => {
                         className="course-details-link-3 course-details-button-4"
                       >
                         <CheckCircle2 className="course-details-check-circle2-2" />
-                        <span>Já estou no curso • Continuar Aulas ({utilizadorProgresso}%)</span>
+                        <span>Continuar a aprender</span>
                         <ArrowRight className="course-details-arrow-right" />
                       </Link>
 
@@ -416,8 +430,8 @@ export const CursoDetalhesPagina = () => {
                       >
                         <span>
                           {curso.eGratuito
-                            ? 'Entrar no curso gratuitamente'
-                            : `Entrar no curso • ${formatarCursoPreco(curso)}`}
+                            ? 'Inscrever-me gratuitamente'
+                            : 'Ver inscrição'}
                         </span>
                         <ArrowRight className="course-details-arrow-right-2" />
                       </button>
@@ -434,20 +448,16 @@ export const CursoDetalhesPagina = () => {
                     </div>
                   )}
 
-                  {/* Vantagens incluídas */}
+
                   <div className="course-details-panel-20">
                     <div className="course-details-panel-21">
                       <CheckCircle2 className="course-details-check-circle2-3" />
-                      <span>Acesso vitalício ao currículo e atualizações futuras</span>
+                      <span>{temCommunity ? 'Aulas e espaço privado da turma' : 'Aulas organizadas em módulos'}</span>
                     </div>
-                    <div className="course-details-panel-21">
+                    {totalMateriais > 0 && <div className="course-details-panel-21">
                       <CheckCircle2 className="course-details-check-circle2-3" />
-                      <span>Questionários práticos e desafios de código integrados</span>
-                    </div>
-                    <div className="course-details-panel-21">
-                      <CheckCircle2 className="course-details-check-circle2-3" />
-                      <span>Certificado oficial autenticado após 100% de conclusão</span>
-                    </div>
+                      <span>{totalMateriais} {totalMateriais === 1 ? 'material de apoio' : 'materiais de apoio'} para descarregar</span>
+                    </div>}
                   </div>
                 </div>
               </div>
@@ -455,31 +465,17 @@ export const CursoDetalhesPagina = () => {
           </div>
         </div>
 
-        {/* Navegação de Separadores / Tabs */}
-        <div className="course-details-panel-22 no-scrollbar">
-          {[
-            {
-              id: 'overview',
-              label: 'Visão Geral & Programa',
-              icon: BookOpen,
-            },
-            {
-              id: 'curriculum',
-              label: `Currículo (${curso.modules?.length || 0} módulos)`,
-              icon: Layers,
-            },
-            {
-              id: 'reviews',
-              label: `Avaliações (${curso.reviews?.length || 0})`,
-              icon: Star,
-            },
-          ].map((separador) => {
+
+        <nav className="course-details-panel-22 no-scrollbar" aria-label="Informações do curso">
+          {separadores.map((separador) => {
             const Icon = separador.icon;
-            const isAtivo = ativoSeparador === separador.id;
+            const isAtivo = separadorAtual === separador.id;
 
             return (
               <button
                 key={separador.id}
+                type="button"
+                aria-pressed={isAtivo}
                 onClick={() => tratarSelecionarSeparador(separador.id)}
                 className={`course-details-button-7 ${isAtivo ? 'course-details-button-8' : 'course-details-button-9'}`}
               >
@@ -488,21 +484,21 @@ export const CursoDetalhesPagina = () => {
               </button>
             );
           })}
-        </div>
+        </nav>
 
-        {/* Conteúdo dos Separadores */}
+
         <div>
-          {/* 1. VISÃO GERAL */}
-          {ativoSeparador === 'overview' && (
+
+          {separadorAtual === 'overview' && (
             <div className="course-details-panel-23">
               <div className="course-details-panel-24">
-                {/* Sobre o Curso */}
+
                 <div className="course-details-panel-25">
-                  <h3 className="course-details-subheading">O que é este Curso?</h3>
+                  <h3 className="course-details-subheading">Sobre o curso</h3>
                   <p className="course-details-description-6">{curso.description}</p>
                 </div>
 
-                {/* O que vai aprender */}
+
                 <div className="course-details-panel-26">
                   <h4 className="course-details-caption">
                     <Sparkles className="course-details-sparkles-3" />
@@ -524,7 +520,7 @@ export const CursoDetalhesPagina = () => {
                   </div>
                 </div>
 
-                {/* Requisitos */}
+
                 <div className="course-details-panel-25">
                   <h4 className="course-details-caption-2">Requisitos e Pré-requisitos</h4>
                   <ul className="course-details-list">
@@ -541,9 +537,9 @@ export const CursoDetalhesPagina = () => {
                 </div>
               </div>
 
-              {/* Coluna Lateral da Visão Geral */}
+
               <div className="course-details-panel-29">
-                {/* Certificado de Conclusão */}
+
                 <div className="course-details-panel-30">
                   <div className="course-details-panel-31">
                     <Award className="course-details-award" />
@@ -557,34 +553,51 @@ export const CursoDetalhesPagina = () => {
                   </div>
                 </div>
 
-                {/* Espaço do Servidor */}
-                {curso.space && (
+
+                {temCommunity && (
                   <div className="course-details-panel-32">
                     <div className="course-details-panel-33">
                       <Avatar
-                        src={curso.space.logoUrl || curso.space.urlIcone}
-                        name={curso.space.name}
+                        src={curso.space?.logoUrl || curso.space?.urlIcone}
+                        name={curso.space?.name || 'Comunidade do curso'}
                         size="md"
                       />
                       <div>
-                        <h4 className="course-details-caption-4">{curso.space.name}</h4>
-                        <p className="course-details-description-8">Turma Dedicada</p>
+                        <h4 className="course-details-caption-4">{curso.space?.name || 'Comunidade do curso'}</h4>
+                        <p className="course-details-description-8">Espaço privado da turma</p>
                       </div>
                     </div>
-                    <p className="course-details-description-9">
-                      {curso.space.description ||
-                        curso.space.tagline ||
-                        'Canais de voz, partilha de ecrã e salas de estudo dedicadas a este curso.'}
-                    </p>
+                    <button className="course-details-community-link" type="button" onClick={() => tratarSelecionarSeparador('community')}>
+                      Conhecer a comunidade <ArrowRight aria-hidden="true" />
+                    </button>
                   </div>
                 )}
               </div>
             </div>
           )}
 
-          {/* 2. CURRÍCULO DETALHADO */}
-          {ativoSeparador === 'curriculum' && (
+
+          {separadorAtual === 'community' && (
+            <section className="course-details-community" aria-labelledby="course-community-title">
+              <Users aria-hidden="true" />
+              <div>
+                <h2 id="course-community-title">{curso.space?.name || 'Comunidade do curso'}</h2>
+                <p>{curso.space?.description || 'Um espaço privado para conversar com a turma, partilhar trabalhos e tirar dúvidas.'}</p>
+              </div>
+              {isEnrolled || isFormadorOrAdministracao ? (
+                <Botao as={Link} to={`/aprender/${curso.id}?vista=comunidade`}>Abrir comunidade</Botao>
+              ) : (
+                <Botao variant="secondary" onClick={() => definirMostrarInscreverJanela(true)}>Ver inscrição</Botao>
+              )}
+            </section>
+          )}
+
+          {separadorAtual === 'curriculum' && (
             <div className="course-details-panel-34">
+              <div className="course-details-progression">
+                <h2>{progressao.titulo}</h2>
+                <p>{progressao.aluno}</p>
+              </div>
               <div className="course-details-panel-35">
                 <span className="course-details-label-16">
                   {curso.modules?.length || 0} módulos no total • {totalAulas} aulas programadas
@@ -630,6 +643,9 @@ export const CursoDetalhesPagina = () => {
                             <h4 className="course-details-caption-6">{mod.title}</h4>
                             {mod.description && (
                               <p className="course-details-description-11">{mod.description}</p>
+                            )}
+                            {progressao.id !== 'sequential' && mod.modoDesbloqueio === 'sequential' && (
+                              <p className="course-details-description-11">Aulas por ordem</p>
                             )}
                           </div>
                         </div>
@@ -689,8 +705,8 @@ export const CursoDetalhesPagina = () => {
             </div>
           )}
 
-          {/* 3. AVALIAÇÕES */}
-          {ativoSeparador === 'reviews' && (
+
+          {separadorAtual === 'reviews' && (
             <div className="course-details-panel-46">
               {utilizador ? (
                 <div className="course-details-panel-47">
@@ -801,7 +817,7 @@ export const CursoDetalhesPagina = () => {
           )}
         </div>
 
-        {/* Janela de Confirmação de Matrícula / Compra */}
+
         <CursoInscreverJanela
           isOpen={mostrarInscreverJanela}
           course={curso}

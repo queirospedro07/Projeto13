@@ -1,6 +1,6 @@
 require('./config/environment.js');
+const { validarAmbienteProducao, verificarContasProducao } = require('./config/production.js');
 if (process.env.NODE_ENV === 'production') {
-  const { validarAmbienteProducao } = require('./config/production.js');
   const erros = validarAmbienteProducao(process.env);
   if (erros.length) throw new Error(`Configuração de produção inválida:\n${erros.join('\n')}`);
 }
@@ -16,7 +16,6 @@ const PORT = process.env.PORT || 5000;
 const HOST = process.env.HOST || (process.env.NODE_ENV === 'production' ? '0.0.0.0' : '127.0.0.1');
 const servidor = http.createServer(aplicacao);
 
-// Configuração do Socket.IO
 const io = new Server(servidor, {
   cors: socketCorsConfig,
   maxHttpBufferSize: 128 * 1024,
@@ -27,13 +26,15 @@ io.use(autenticarSocket);
 configurarSocketIO(io);
 aplicacao.set('io', io);
 
-// Ligar à base de dados e arrancar o servidor
 ligarBaseDados()
-  .then(() => {
+  .then(async () => {
+    if (process.env.NODE_ENV === 'production') await verificarContasProducao();
     servidor.listen(PORT, HOST, () => {
+      const porta = servidor.address().port;
       console.log(
-        `Servidor NEXO a correr na porta ${PORT} (${process.env.NODE_ENV || 'development'})`,
+        `Servidor NEXO a correr na porta ${porta} (${process.env.NODE_ENV || 'development'})`,
       );
+      if (process.connected) process.send({ porta });
     });
   })
   .catch((erro) => {

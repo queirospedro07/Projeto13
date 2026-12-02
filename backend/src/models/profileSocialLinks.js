@@ -1,5 +1,4 @@
-const { lerJsonCompativel } = require('../utils/fieldCompatibility.js');
-const { consultarUm, executar } = require('../database/connection.js');
+const { consultarTodos, executar } = require('../database/connection.js');
 const SUPPORTED = new Set([
   'website',
   'github',
@@ -47,25 +46,43 @@ function validarSocialLigacoes(entrada) {
 }
 
 async function obterPerfilSocialLigacoes(utilizadorId) {
-  const registo = await consultarUm(
-    'SELECT ligacoes FROM ligacoes_sociais_perfil WHERE id_utilizador = $1',
+  const registos = await consultarTodos(
+    'SELECT rede, url FROM perfil_ligacoes WHERE id_utilizador = $1',
     [utilizadorId],
   );
-  try {
-    return registo ? validarSocialLigacoes(lerJsonCompativel(registo.ligacoes)) : {};
-  } catch {
-    return {};
+  const ligacoes = {};
+  for (const { rede, url } of registos) {
+    try {
+      Object.assign(ligacoes, validarSocialLigacoes({ [rede]: url }));
+    } catch {}
   }
+  return ligacoes;
 }
 
 async function guardarPerfilSocialLigacoes(utilizadorId, ligacoes) {
+  await executar('DELETE FROM perfil_ligacoes WHERE id_utilizador = $1', [utilizadorId]);
   await executar(
-    `INSERT INTO ligacoes_sociais_perfil (id_utilizador, ligacoes) VALUES ($1, $2)
-    ON CONFLICT (id_utilizador) DO UPDATE SET ligacoes = excluded.ligacoes`,
+    `INSERT INTO perfil_ligacoes (id_utilizador, rede, url)
+     SELECT $1, key, value FROM jsonb_each_text($2::jsonb)`,
     [utilizadorId, JSON.stringify(ligacoes)],
   );
+}
+
+async function atualizarPerfilSocialLegado(utilizadorId, entradas) {
+  for (const [rede, url] of entradas) {
+    if (!url) {
+      await executar('DELETE FROM perfil_ligacoes WHERE id_utilizador = $1 AND rede = $2', [utilizadorId, rede]);
+    } else {
+      await executar(
+        `INSERT INTO perfil_ligacoes (id_utilizador, rede, url) VALUES ($1, $2, $3)
+         ON CONFLICT (id_utilizador, rede) DO UPDATE SET url = excluded.url`,
+        [utilizadorId, rede, url],
+      );
+    }
+  }
 }
 
 exports.validarSocialLigacoes = validarSocialLigacoes;
 exports.obterPerfilSocialLigacoes = obterPerfilSocialLigacoes;
 exports.guardarPerfilSocialLigacoes = guardarPerfilSocialLigacoes;
+exports.atualizarPerfilSocialLegado = atualizarPerfilSocialLegado;

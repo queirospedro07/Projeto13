@@ -1,184 +1,120 @@
-import './CookieConsent.css';
-import { useState, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { LuCookie as Cookie, LuX as X } from 'react-icons/lu';
-import { Botao } from '../Button';
+import './CookieConsent.css';
 
-export const ConsentimentoCookies = () => {
-  const [isVisible, definirIsVisible] = useState(false);
-  const [mostrarDetalhes, definirMostrarDetalhes] = useState(false);
-  const [preferencias, definirPreferencias] = useState({
-    essential: true,
-    // always true
-    analytics: true,
-    functional: true,
-  });
+const chaveConsentimento = 'nexo_cookie_consent';
+const eventoPreferencias = 'nexo:preferencias-cookies';
+
+export function BotaoPreferenciasCookies({ children, className }) {
+  return (
+    <button
+      type="button"
+      className={className}
+      onClick={(evento) => window.dispatchEvent(new CustomEvent(eventoPreferencias, { detail: evento.currentTarget }))}
+    >
+      {children}
+    </button>
+  );
+}
+
+export function ConsentimentoCookies() {
+  const [visivel, definirVisivel] = useState(false);
+  const [personalizar, definirPersonalizar] = useState(false);
+  const [metricas, definirMetricas] = useState(false);
+  const botaoFechar = useRef(null);
+  const botaoOrigem = useRef(null);
 
   useEffect(() => {
-    const consentimento = localStorage.getItem('nexo_cookie_consent');
-    if (!consentimento) {
-      // Atrasa ligeiramente a apresentação do aviso.
-      const timer = setTimeout(() => definirIsVisible(true), 1200);
+    let temporizador;
 
-      return () => clearTimeout(timer);
+    function abrirPreferencias(evento) {
+      window.clearTimeout(temporizador);
+      try {
+        const guardado = localStorage.getItem(chaveConsentimento);
+        definirMetricas(guardado === 'accepted' || JSON.parse(guardado)?.analytics === true);
+      } catch {
+        definirMetricas(false);
+      }
+      botaoOrigem.current = evento.detail;
+      definirPersonalizar(true);
+      definirVisivel(true);
+      botaoFechar.current?.focus();
     }
+
+    temporizador = window.setTimeout(() => {
+      try {
+        if (!localStorage.getItem(chaveConsentimento)) definirVisivel(true);
+      } catch {
+        definirVisivel(true);
+      }
+    }, 1200);
+    window.addEventListener(eventoPreferencias, abrirPreferencias);
+    return () => {
+      window.clearTimeout(temporizador);
+      window.removeEventListener(eventoPreferencias, abrirPreferencias);
+    };
   }, []);
 
-  const tratarAceitarTodos = () => {
-    localStorage.setItem(
-      'nexo_cookie_consent',
-      JSON.stringify({
-        essential: true,
-        analytics: true,
-        functional: true,
-        date: new Date().toISOString(),
-      }),
-    );
-    definirIsVisible(false);
-  };
+  useEffect(() => {
+    if (visivel && botaoOrigem.current) botaoFechar.current?.focus();
+  }, [visivel]);
 
-  const tratarRejeitarNaoEssential = () => {
-    localStorage.setItem(
-      'nexo_cookie_consent',
-      JSON.stringify({
-        essential: true,
-        analytics: false,
-        functional: false,
-        date: new Date().toISOString(),
-      }),
-    );
-    definirIsVisible(false);
-  };
+  function fechar() {
+    definirVisivel(false);
+    definirPersonalizar(false);
+    botaoOrigem.current?.focus();
+    botaoOrigem.current = null;
+  }
 
-  const tratarGuardarPersonalizado = () => {
-    localStorage.setItem(
-      'nexo_cookie_consent',
-      JSON.stringify({
-        ...preferencias,
+  function guardar(analytics, functional) {
+    try {
+      localStorage.setItem(chaveConsentimento, JSON.stringify({
         essential: true,
+        analytics,
+        functional,
         date: new Date().toISOString(),
-      }),
-    );
-    definirIsVisible(false);
-  };
+      }));
+    } catch {
+    }
+    fechar();
+  }
 
-  if (!isVisible) return null;
+  if (!visivel) return null;
 
   return (
-    <div
-      role="region"
-      aria-label="Consentimento de Cookies"
-      className="cookie-consent-panel"
-    >
-      <div className="cookie-consent-panel-2">
-        <div className="cookie-consent-panel-3">
-          <Cookie className="cookie-consent-cookie" />
+    <section className="cookie-notice" aria-labelledby="cookie-notice-title" data-skip-scroll-reveal
+      onKeyDown={(evento) => { if (evento.key === 'Escape') fechar(); }}>
+      <header className="cookie-notice__header">
+        <Cookie aria-hidden="true" />
+        <h2 id="cookie-notice-title">{personalizar ? 'Preferências de cookies' : 'Privacidade e cookies'}</h2>
+        <button ref={botaoFechar} type="button" onClick={fechar} className="cookie-notice__close" aria-label="Fechar aviso de cookies">
+          <X aria-hidden="true" />
+        </button>
+      </header>
+      <p>Usamos cookies essenciais para manter a sessão. Podes escolher se queres permitir métricas anónimas. <Link to="/privacidade">Política de privacidade</Link>.</p>
+      {personalizar && (
+        <div className="cookie-notice__settings">
+          <div><strong>Essenciais</strong><span>Sempre ativos</span></div>
+          <label><strong>Métricas anónimas</strong><input type="checkbox" checked={metricas} onChange={(evento) => definirMetricas(evento.target.checked)} /></label>
         </div>
-
-        <div className="cookie-consent-panel-4">
-          <div className="cookie-consent-panel-5">
-            <h4 className="cookie-consent-caption">Privacidade & Cookies</h4>
-            <button
-              onClick={() => definirIsVisible(false)}
-              className="cookie-consent-button"
-              aria-label="Fechar aviso de cookies"
-            >
-              <X className="cookie-consent-x" />
-            </button>
-          </div>
-
-          <p className="cookie-consent-description">
-            Utilizamos cookies essenciais para garantir o funcionamento seguro da plataforma,
-            memorizar a sua sessão e aperfeiçoar a sua experiência de formação, em conformidade com
-            o RGPD. Saiba mais na nossa{' '}
-            <Link
-              to="/privacidade"
-              className="cookie-consent-link"
-            >
-              Política de Privacidade
-            </Link>
-            .
-          </p>
-
-          {mostrarDetalhes && (
-            <div className="cookie-consent-panel-6">
-              <label className="cookie-consent-field-label">
-                <span>Cookies Essenciais (Autenticação e Sessão)</span>
-                <input
-                  type="checkbox"
-                  checked
-                  disabled
-                  className="cookie-consent-field"
-                />
-              </label>
-              <label className="cookie-consent-field-label-2">
-                <span>Cookies de Métricas Anónimas</span>
-                <input
-                  type="checkbox"
-                  checked={preferencias.analytics}
-                  onChange={(evento) =>
-                    definirPreferencias((p) => ({
-                      ...p,
-                      analytics: evento.target.checked,
-                    }))
-                  }
-                  className="cookie-consent-field"
-                />
-              </label>
-            </div>
-          )}
-
-          <div className="cookie-consent-panel-7">
-            {!mostrarDetalhes ? (
-              <>
-                <Botao
-                  variant="primary"
-                  size="sm"
-                  onClick={tratarAceitarTodos}
-                  className="cookie-consent-button-2"
-                >
-                  Aceitar Todos
-                </Botao>
-                <Botao
-                  variant="secondary"
-                  size="sm"
-                  onClick={tratarRejeitarNaoEssential}
-                  className="cookie-consent-button-3"
-                >
-                  Apenas Essenciais
-                </Botao>
-                <button
-                  onClick={() => definirMostrarDetalhes(true)}
-                  className="cookie-consent-button-4"
-                >
-                  Personalizar
-                </button>
-              </>
-            ) : (
-              <>
-                <Botao
-                  variant="primary"
-                  size="sm"
-                  onClick={tratarGuardarPersonalizado}
-                  className="cookie-consent-button-5"
-                >
-                  Guardar Preferências
-                </Botao>
-                <Botao
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => definirMostrarDetalhes(false)}
-                  className="cookie-consent-button-6"
-                >
-                  Voltar
-                </Botao>
-              </>
-            )}
-          </div>
-        </div>
+      )}
+      <div className="cookie-notice__actions">
+        {personalizar ? (
+          <>
+            <button type="button" onClick={() => guardar(metricas, false)}>Guardar preferências</button>
+            <button type="button" onClick={() => definirPersonalizar(false)}>Voltar</button>
+          </>
+        ) : (
+          <>
+            <button type="button" onClick={() => guardar(true, true)}>Aceitar todos</button>
+            <button type="button" onClick={() => guardar(false, false)}>Apenas essenciais</button>
+            <button type="button" onClick={() => definirPersonalizar(true)} className="cookie-notice__custom">Personalizar</button>
+          </>
+        )}
       </div>
-    </div>
+    </section>
   );
-};
+}
 
 export default ConsentimentoCookies;

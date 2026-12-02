@@ -11,7 +11,7 @@ const Social = {
   },
   procurarUPorId(parametros = []) {
     return consultarUm(
-      'SELECT id, name, username, "urlAvatar", role, CASE WHEN NOT EXISTS (SELECT 1 FROM perfis privacy WHERE privacy.id_utilizador = consulta_utilizadores.id AND (privacy.e_publico = 0 OR privacy.mostrar_biografia = 0)) THEN bio ELSE NULL END AS bio FROM consulta_utilizadores WHERE id = $1',
+      'SELECT id, name, username, "urlAvatar", role, CASE WHEN NOT EXISTS (SELECT 1 FROM perfis privacy WHERE privacy.id_utilizador = consulta_utilizadores.id AND (privacy.e_publico = false OR privacy.mostrar_biografia = false)) THEN bio ELSE NULL END AS bio FROM consulta_utilizadores WHERE id = $1',
       parametros,
     );
   },
@@ -56,7 +56,7 @@ const Social = {
   },
   inserirNotificacoes(parametros = []) {
     return executar(
-      "INSERT INTO notificacoes (id, id_utilizador, tipo, titulo, conteudo, ligacao, esta_lida, criado_em) VALUES ($1, $2, 'social', $3, $4, '/consulta_mensagens', 0, $5)",
+      "INSERT INTO notificacoes (id, id_utilizador, tipo, titulo, conteudo, ligacao, esta_lida, criado_em) VALUES ($1, $2, 'social', $3, $4, '/consulta_mensagens', false, $5)",
       parametros,
     );
   },
@@ -89,7 +89,7 @@ const Social = {
   },
   inserirNotificacoesParaLookup(parametros = []) {
     return executar(
-      "INSERT INTO notificacoes (id, id_utilizador, tipo, titulo, conteudo, ligacao, esta_lida, criado_em) VALUES ($1, $2, 'social', $3, $4, $5, 0, $6)",
+      "INSERT INTO notificacoes (id, id_utilizador, tipo, titulo, conteudo, ligacao, esta_lida, criado_em) VALUES ($1, $2, 'social', $3, $4, $5, false, $6)",
       parametros,
     );
   },
@@ -101,7 +101,7 @@ const Social = {
   },
   listarSeguidoresPorSeguidosId(parametros = []) {
     return consultarTodos(
-      `SELECT u.id, u.name, u.username, u."urlAvatar", u.role, CASE WHEN NOT EXISTS (SELECT 1 FROM perfis privacy WHERE privacy.id_utilizador = u.id AND (privacy.e_publico = 0 OR privacy.mostrar_biografia = 0)) THEN u.bio ELSE NULL END AS bio, f."criadoEm" as "followedAt"
+      `SELECT u.id, u.name, u.username, u."urlAvatar", u.role, CASE WHEN NOT EXISTS (SELECT 1 FROM perfis privacy WHERE privacy.id_utilizador = u.id AND (privacy.e_publico = false OR privacy.mostrar_biografia = false)) THEN u.bio ELSE NULL END AS bio, f."criadoEm" as "followedAt"
        FROM consulta_seguidores f
        JOIN consulta_utilizadores u ON f."idSeguidor" = u.id
        WHERE f."idSeguido" = $1
@@ -111,7 +111,7 @@ const Social = {
   },
   listarSeguidosPorSeguidorId(parametros = []) {
     return consultarTodos(
-      `SELECT u.id, u.name, u.username, u."urlAvatar", u.role, CASE WHEN NOT EXISTS (SELECT 1 FROM perfis privacy WHERE privacy.id_utilizador = u.id AND (privacy.e_publico = 0 OR privacy.mostrar_biografia = 0)) THEN u.bio ELSE NULL END AS bio, f."criadoEm" as "followedAt"
+      `SELECT u.id, u.name, u.username, u."urlAvatar", u.role, CASE WHEN NOT EXISTS (SELECT 1 FROM perfis privacy WHERE privacy.id_utilizador = u.id AND (privacy.e_publico = false OR privacy.mostrar_biografia = false)) THEN u.bio ELSE NULL END AS bio, f."criadoEm" as "followedAt"
        FROM consulta_seguidores f
        JOIN consulta_utilizadores u ON f."idSeguido" = u.id
        WHERE f."idSeguidor" = $1
@@ -139,19 +139,19 @@ const Social = {
   },
   listarUtilizadores(parametros = []) {
     return consultarTodos(
-      'SELECT id, name, username, "urlAvatar", role, CASE WHEN NOT EXISTS (SELECT 1 FROM perfis privacy WHERE privacy.id_utilizador = consulta_utilizadores.id AND (privacy.e_publico = 0 OR privacy.mostrar_biografia = 0)) THEN bio ELSE NULL END AS bio FROM consulta_utilizadores WHERE id != $1 AND "estaSuspenso" = 0 LIMIT 15',
+      'SELECT id, name, username, "urlAvatar", role, CASE WHEN NOT EXISTS (SELECT 1 FROM perfis privacy WHERE privacy.id_utilizador = consulta_utilizadores.id AND (privacy.e_publico = false OR privacy.mostrar_biografia = false)) THEN bio ELSE NULL END AS bio FROM consulta_utilizadores WHERE id != $1 AND "estaSuspenso" = 0 LIMIT 15',
       parametros,
     );
   },
   listarUtilizadoresParaObterSocialUtilizadoresPesquisar(parametros = []) {
     return consultarTodos(
-      'SELECT id, name, username, "urlAvatar", role, CASE WHEN NOT EXISTS (SELECT 1 FROM perfis privacy WHERE privacy.id_utilizador = consulta_utilizadores.id AND (privacy.e_publico = 0 OR privacy.mostrar_biografia = 0)) THEN bio ELSE NULL END AS bio FROM consulta_utilizadores WHERE "estaSuspenso" = 0 LIMIT 15',
+      'SELECT id, name, username, "urlAvatar", role, CASE WHEN NOT EXISTS (SELECT 1 FROM perfis privacy WHERE privacy.id_utilizador = consulta_utilizadores.id AND (privacy.e_publico = false OR privacy.mostrar_biografia = false)) THEN bio ELSE NULL END AS bio FROM consulta_utilizadores WHERE "estaSuspenso" = 0 LIMIT 15',
       parametros,
     );
   },
   listarUtilizadoresPorNomeAndNomeUtilizador(parametros = []) {
     return consultarTodos(
-      `SELECT id, name, username, "urlAvatar", role, CASE WHEN NOT EXISTS (SELECT 1 FROM perfis privacy WHERE privacy.id_utilizador = consulta_utilizadores.id AND (privacy.e_publico = 0 OR privacy.mostrar_biografia = 0)) THEN bio ELSE NULL END AS bio
+      `SELECT id, name, username, "urlAvatar", role, CASE WHEN NOT EXISTS (SELECT 1 FROM perfis privacy WHERE privacy.id_utilizador = consulta_utilizadores.id AND (privacy.e_publico = false OR privacy.mostrar_biografia = false)) THEN bio ELSE NULL END AS bio
          FROM consulta_utilizadores
          WHERE id != $1 AND "estaSuspenso" = 0 AND (name LIKE $2 OR username LIKE $3)
          LIMIT 20`,
@@ -160,7 +160,7 @@ const Social = {
   },
   listarUtilizadoresPorNomeAndNomeUtilizadorParaObterSocialUtilizadoresPesquisar(parametros = []) {
     return consultarTodos(
-      `SELECT id, name, username, "urlAvatar", role, CASE WHEN NOT EXISTS (SELECT 1 FROM perfis privacy WHERE privacy.id_utilizador = consulta_utilizadores.id AND (privacy.e_publico = 0 OR privacy.mostrar_biografia = 0)) THEN bio ELSE NULL END AS bio
+      `SELECT id, name, username, "urlAvatar", role, CASE WHEN NOT EXISTS (SELECT 1 FROM perfis privacy WHERE privacy.id_utilizador = consulta_utilizadores.id AND (privacy.e_publico = false OR privacy.mostrar_biografia = false)) THEN bio ELSE NULL END AS bio
          FROM consulta_utilizadores
          WHERE "estaSuspenso" = 0 AND (name LIKE $1 OR username LIKE $2)
          LIMIT 20`,
@@ -191,7 +191,7 @@ const Social = {
   },
   atualizarDiretaMensagensPorRemetenteIdAndDestinatarioId(parametros = []) {
     return executar(
-      'UPDATE mensagens_diretas SET esta_lida = 1 WHERE id_remetente = $1 AND id_destinatario = $2 AND esta_lida = 0',
+      'UPDATE mensagens_diretas SET esta_lida = true WHERE id_remetente = $1 AND id_destinatario = $2 AND esta_lida = false',
       parametros,
     );
   },
@@ -209,7 +209,7 @@ const Social = {
   },
   inserirDiretaMensagens(parametros = []) {
     return executar(
-      'INSERT INTO mensagens_diretas (id, id_remetente, id_destinatario, conteudo, esta_lida, criado_em) VALUES ($1, $2, $3, $4, 0, $5)',
+      'INSERT INTO mensagens_diretas (id, id_remetente, id_destinatario, conteudo, esta_lida, criado_em) VALUES ($1, $2, $3, $4, false, $5)',
       parametros,
     );
   },

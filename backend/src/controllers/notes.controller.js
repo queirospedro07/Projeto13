@@ -1,23 +1,15 @@
 const Notas = require('../models/notes.js');
 const { randomUUID } = require('node:crypto');
 const { transacao, bloquearTransacao } = require('../database/connection.js');
-const { podeEstudarCurso, aulaComCurso } = require('../services/courseAccess.js');
+const { erroAcessoAula, aulaComCurso } = require('../services/courseAccess.js');
 const obterNotasPorAulaId = async (pedido, resposta) => {
   try {
     const { idAula: aulaId } = pedido.params;
     const utilizadorId = pedido.user.id;
-    const selecionadoAula = await aulaComCurso(pedido.params.idAula);
-    if (
-      pedido.params.idAula &&
-      (!selecionadoAula ||
-        !(await podeEstudarCurso(
-          pedido.user,
-          await Notas.procurarCursosPorId([selecionadoAula.idCurso]),
-        )))
-    )
-      return resposta.status(403).json({
-        error: 'Sem acesso a esta aula.',
-      });
+    const aula = await aulaComCurso(aulaId);
+    if (!aula) return resposta.status(404).json({ error: 'Aula não encontrada.' });
+    const erroAcesso = await erroAcessoAula(pedido.user, await Notas.procurarCursosPorId([aula.idCurso]), aula.id);
+    if (erroAcesso) return resposta.status(403).json({ error: erroAcesso });
     const nota = await Notas.procurarNotaPorUtilizadorIdAndAulaId([utilizadorId, aulaId]);
 
     return resposta.json(
@@ -43,18 +35,13 @@ const enviarNotasPorAulaId = async (pedido, resposta) => {
       });
     const agora = new Date().toISOString();
     const aula = await aulaComCurso(aulaId);
-    if (
-      aula &&
-      !(await podeEstudarCurso(pedido.user, await Notas.procurarCursosPorId([aula.idCurso])))
-    )
-      return resposta.status(403).json({
-        error: 'Sem acesso a esta aula.',
-      });
     if (!aula) {
       return resposta.status(404).json({
         error: 'Aula não encontrada',
       });
     }
+    const erroAcesso = await erroAcessoAula(pedido.user, await Notas.procurarCursosPorId([aula.idCurso]), aula.id);
+    if (erroAcesso) return resposta.status(403).json({ error: erroAcesso });
 
     const nota = await transacao(async () => {
       await bloquearTransacao(`note:${utilizadorId}:${aulaId}`);

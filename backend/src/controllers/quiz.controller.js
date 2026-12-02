@@ -3,7 +3,7 @@ const Questionario = require('../models/quiz.js');
 const { assincronoFiltrar, assincronoMap } = require('../utils/asyncCollections.js');
 const { concluirAula } = require('../services/progress.js');
 const { transacao } = require('../database/connection.js');
-const { podeGerirCurso, podeEstudarCurso } = require('../services/courseAccess.js');
+const { podeGerirCurso, erroAcessoAula } = require('../services/courseAccess.js');
 const {
   carregarAvaliacao,
   publicoAvaliacao,
@@ -97,15 +97,9 @@ const obterQuestionarioAulaPorAulaId = async (pedido, resposta) => {
     return resposta.status(404).json({
       error: 'Questionário não encontrado.',
     });
-  if (
-    !(await podeEstudarCurso(
-      pedido.user,
-      await Questionario.procurarCursosPorId([questionario.idCurso]),
-    ))
-  )
-    return resposta.status(403).json({
-      error: 'Inscreva-se no curso para aceder ao questionário.',
-    });
+  const erroAcesso = await erroAcessoAula(pedido.user,
+    await Questionario.procurarCursosPorId([questionario.idCurso]), questionario.idAula);
+  if (erroAcesso) return resposta.status(403).json({ error: erroAcesso });
   const recente = await Questionario.procurarRecentePorIdUtilizadorAndIdAula([
     pedido.user.id,
     questionario.idAula,
@@ -124,15 +118,9 @@ const enviarQuestionarioPorQuestionarioIdSubmeter = async (pedido, resposta) => 
     return resposta.status(404).json({
       error: 'Questionário não encontrado.',
     });
-  if (
-    !(await podeEstudarCurso(
-      pedido.user,
-      await Questionario.procurarCursosPorId([questionario.idCurso]),
-    ))
-  )
-    return resposta.status(403).json({
-      error: 'Sem acesso a este questionário.',
-    });
+  const erroAcesso = await erroAcessoAula(pedido.user,
+    await Questionario.procurarCursosPorId([questionario.idCurso]), questionario.idAula);
+  if (erroAcesso) return resposta.status(403).json({ error: erroAcesso });
   try {
     const resultado = classificarAvaliacao(questionario, pedido.body.answers);
     const tentativaId = await registarAvaliacao(

@@ -5,6 +5,7 @@ const pg = require('pg');
 
 pg.types.setTypeParser(20, (valor) => Number(valor));
 pg.types.setTypeParser(1700, (valor) => Number(valor));
+pg.types.setTypeParser(1184, (valor) => new Date(valor).toISOString());
 
 let conjuntoLigacoes;
 const transacaoContexto = new AsyncLocalStorage();

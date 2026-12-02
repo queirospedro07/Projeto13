@@ -1,5 +1,3 @@
-/* Styles for MensagensPagina. */
-
 @layer pages {
   .messages-page-panel {
     margin-left: auto;
@@ -21,13 +19,6 @@
     box-shadow:
       var(--nexo-ring-offset-shadow, 0 0 #0000), var(--nexo-ring-shadow, 0 0 #0000),
       var(--nexo-shadow);
-  }
-
-  .messages-page-panel:is(.dark *) {
-    --nexo-border-opacity: 1;
-    border-color: rgb(38 38 38 / var(--nexo-border-opacity, 1));
-    --nexo-bg-opacity: 1;
-    background-color: rgb(11 12 14 / var(--nexo-bg-opacity, 1));
   }
 
   @media (min-width: 768px) {
@@ -58,13 +49,6 @@
       min-height: 0;
       height: 100%;
     }
-  }
-
-  .messages-page-sidebar:is(.dark *) {
-    --nexo-border-opacity: 1;
-    border-color: rgb(38 38 38 / var(--nexo-border-opacity, 1));
-    --nexo-bg-opacity: 1;
-    background-color: rgb(14 15 18 / var(--nexo-bg-opacity, 1));
   }
 
   @media (min-width: 768px) {
@@ -99,13 +83,6 @@
     padding: 0.875rem;
   }
 
-  .messages-page-panel-2:is(.dark *) {
-    --nexo-border-opacity: 1;
-    border-color: rgb(38 38 38 / var(--nexo-border-opacity, 1));
-    --nexo-bg-opacity: 1;
-    background-color: rgb(11 12 14 / var(--nexo-bg-opacity, 1));
-  }
-
   .messages-page-panel-3 {
     display: flex;
     flex: 1 1 0%;
@@ -115,11 +92,6 @@
     --nexo-bg-opacity: 1;
     background-color: rgb(243 243 243 / var(--nexo-bg-opacity, 1));
     padding: 0.25rem;
-  }
-
-  .messages-page-panel-3:is(.dark *) {
-    --nexo-bg-opacity: 1;
-    background-color: rgb(38 38 38 / var(--nexo-bg-opacity, 1));
   }
 
   .messages-page-button {
@@ -154,13 +126,6 @@
       var(--nexo-shadow);
   }
 
-  .messages-page-button-2:is(.dark *) {
-    --nexo-bg-opacity: 1;
-    background-color: rgb(64 64 64 / var(--nexo-bg-opacity, 1));
-    --nexo-text-opacity: 1;
-    color: rgb(255 255 255 / var(--nexo-text-opacity, 1));
-  }
-
   .messages-page-button-3 {
     --nexo-text-opacity: 1;
     color: rgb(115 115 115 / var(--nexo-text-opacity, 1));
@@ -169,16 +134,6 @@
   .messages-page-button-3:hover {
     --nexo-text-opacity: 1;
     color: rgb(28 28 28 / var(--nexo-text-opacity, 1));
-  }
-
-  .messages-page-button-3:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(163 163 163 / var(--nexo-text-opacity, 1));
-  }
-
-  .messages-page-button-3:hover:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(255 255 255 / var(--nexo-text-opacity, 1));
   }
 
   .messages-page-message-square {
@@ -239,18 +194,6 @@
     color: rgb(28 28 28 / var(--nexo-text-opacity, 1));
   }
 
-  .messages-page-button-5:is(.dark *) {
-    --nexo-bg-opacity: 1;
-    background-color: rgb(38 38 38 / var(--nexo-bg-opacity, 1));
-    --nexo-text-opacity: 1;
-    color: rgb(212 212 212 / var(--nexo-text-opacity, 1));
-  }
-
-  .messages-page-button-5:hover:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(255 255 255 / var(--nexo-text-opacity, 1));
-  }
-
   .messages-page-plus {
     height: 1rem;
     width: 1rem;
@@ -264,12 +207,6 @@
     border-color: rgb(229 229 229 / 0.9);
     background-color: rgb(255 255 255 / 0.5);
     padding: 0.75rem;
-  }
-
-  .messages-page-panel-4:is(.dark *) {
-    --nexo-border-opacity: 1;
-    border-color: rgb(38 38 38 / var(--nexo-border-opacity, 1));
-    background-color: rgb(11 12 14 / 0.5);
   }
 
   .messages-page-panel-5 {
@@ -326,17 +263,6 @@
     outline-offset: 2px;
   }
 
-  .messages-page-field:is(.dark *) {
-    background-color: rgb(38 38 38 / 0.8);
-    --nexo-text-opacity: 1;
-    color: rgb(255 255 255 / var(--nexo-text-opacity, 1));
-  }
-
-  .messages-page-field:focus:is(.dark *) {
-    --nexo-bg-opacity: 1;
-    background-color: rgb(38 38 38 / var(--nexo-bg-opacity, 1));
-  }
-
   .messages-page-button-6 {
     position: absolute;
     right: 0.625rem;
@@ -352,11 +278,6 @@
   .messages-page-button-6:hover {
     --nexo-text-opacity: 1;
     color: rgb(82 82 82 / var(--nexo-text-opacity, 1));
-  }
-
-  .messages-page-button-6:hover:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(255 255 255 / var(--nexo-text-opacity, 1));
   }
 
   .messages-page-x {
@@ -408,18 +329,6 @@
     color: rgb(28 28 28 / var(--nexo-text-opacity, 1));
   }
 
-  .messages-page-button-9:is(.dark *) {
-    --nexo-bg-opacity: 1;
-    background-color: rgb(38 38 38 / var(--nexo-bg-opacity, 1));
-    --nexo-text-opacity: 1;
-    color: rgb(163 163 163 / var(--nexo-text-opacity, 1));
-  }
-
-  .messages-page-button-9:hover:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(255 255 255 / var(--nexo-text-opacity, 1));
-  }
-
   .messages-page-panel-6 {
     flex: 1 1 0%;
   }
@@ -448,11 +357,6 @@
     color: rgb(150 150 150 / var(--nexo-text-opacity, 1));
   }
 
-  .messages-page-description:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(115 115 115 / var(--nexo-text-opacity, 1));
-  }
-
   .messages-page-description-2 {
     padding: 1rem;
     text-align: center;
@@ -461,11 +365,6 @@
     font-weight: 450;
     --nexo-text-opacity: 1;
     color: rgb(150 150 150 / var(--nexo-text-opacity, 1));
-  }
-
-  .messages-page-description-2:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(115 115 115 / var(--nexo-text-opacity, 1));
   }
 
   .messages-page-panel-7 {
@@ -486,10 +385,6 @@
   .messages-page-panel-7:hover {
     --nexo-bg-opacity: 1;
     background-color: rgb(243 243 243 / var(--nexo-bg-opacity, 1));
-  }
-
-  .messages-page-panel-7:hover:is(.dark *) {
-    background-color: rgb(38 38 38 / 0.6);
   }
 
   .messages-page-panel-8 {
@@ -520,11 +415,6 @@
     color: rgb(28 28 28 / var(--nexo-text-opacity, 1));
   }
 
-  .messages-page-description-3:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(255 255 255 / var(--nexo-text-opacity, 1));
-  }
-
   .messages-page-description-4 {
     overflow: hidden;
     text-overflow: ellipsis;
@@ -532,11 +422,6 @@
     font-size: 10px;
     --nexo-text-opacity: 1;
     color: rgb(150 150 150 / var(--nexo-text-opacity, 1));
-  }
-
-  .messages-page-description-4:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(115 115 115 / var(--nexo-text-opacity, 1));
   }
 
   .messages-page-button-10 {
@@ -583,11 +468,6 @@
     color: rgb(150 150 150 / var(--nexo-text-opacity, 1));
   }
 
-  .messages-page-panel-10:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(115 115 115 / var(--nexo-text-opacity, 1));
-  }
-
   .messages-page-panel-11 {
     display: flex;
     flex-direction: column;
@@ -606,11 +486,6 @@
     text-decoration-line: underline;
   }
 
-  .messages-page-button-11:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(96 165 250 / var(--nexo-text-opacity, 1));
-  }
-
   .messages-page-button-12 {
     display: flex;
     cursor: pointer;
@@ -624,11 +499,6 @@
 
   .messages-page-button-12:hover {
     text-decoration-line: underline;
-  }
-
-  .messages-page-button-12:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(52 211 153 / var(--nexo-text-opacity, 1));
   }
 
   .messages-page-panel-12 {
@@ -660,13 +530,6 @@
       var(--nexo-shadow);
   }
 
-  .messages-page-panel-13:is(.dark *) {
-    --nexo-bg-opacity: 1;
-    background-color: rgb(38 38 38 / var(--nexo-bg-opacity, 1));
-    --nexo-text-opacity: 1;
-    color: rgb(255 255 255 / var(--nexo-text-opacity, 1));
-  }
-
   .messages-page-panel-14 {
     --nexo-text-opacity: 1;
     color: rgb(64 64 64 / var(--nexo-text-opacity, 1));
@@ -674,15 +537,6 @@
 
   .messages-page-panel-14:hover {
     background-color: rgb(243 243 243 / 0.9);
-  }
-
-  .messages-page-panel-14:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(212 212 212 / var(--nexo-text-opacity, 1));
-  }
-
-  .messages-page-panel-14:hover:is(.dark *) {
-    background-color: rgb(38 38 38 / 0.5);
   }
 
   .messages-page-panel-15 {
@@ -709,11 +563,6 @@
     border-color: rgb(255 255 255 / var(--nexo-border-opacity, 1));
   }
 
-  .messages-page-label-3:is(.dark *) {
-    --nexo-border-opacity: 1;
-    border-color: rgb(0 0 0 / var(--nexo-border-opacity, 1));
-  }
-
   .messages-page-label-4 {
     --nexo-bg-opacity: 1;
     background-color: rgb(16 185 129 / var(--nexo-bg-opacity, 1));
@@ -722,11 +571,6 @@
   .messages-page-label-5 {
     --nexo-bg-opacity: 1;
     background-color: rgb(150 150 150 / var(--nexo-bg-opacity, 1));
-  }
-
-  .messages-page-label-5:is(.dark *) {
-    --nexo-bg-opacity: 1;
-    background-color: rgb(82 82 91 / var(--nexo-bg-opacity, 1));
   }
 
   .messages-page-label-6 {
@@ -756,11 +600,6 @@
       var(--nexo-ring-offset-shadow), var(--nexo-ring-shadow), var(--nexo-shadow, 0 0 #0000);
     --nexo-ring-opacity: 1;
     --nexo-ring-color: rgb(255 255 255 / var(--nexo-ring-opacity, 1));
-  }
-
-  .messages-page-label-6:is(.dark *) {
-    --nexo-ring-opacity: 1;
-    --nexo-ring-color: rgb(0 0 0 / var(--nexo-ring-opacity, 1));
   }
 
   .messages-page-pin-2 {
@@ -799,19 +638,9 @@
     color: rgb(212 212 212 / var(--nexo-text-opacity, 1));
   }
 
-  .messages-page-label-9:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(163 163 163 / var(--nexo-text-opacity, 1));
-  }
-
   .messages-page-label-10 {
     --nexo-text-opacity: 1;
     color: rgb(150 150 150 / var(--nexo-text-opacity, 1));
-  }
-
-  .messages-page-label-10:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(115 115 115 / var(--nexo-text-opacity, 1));
   }
 
   .messages-page-description-5 {
@@ -827,19 +656,9 @@
     color: rgb(229 229 229 / var(--nexo-text-opacity, 1));
   }
 
-  .messages-page-description-6:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(212 212 212 / var(--nexo-text-opacity, 1));
-  }
-
   .messages-page-description-7 {
     --nexo-text-opacity: 1;
     color: rgb(115 115 115 / var(--nexo-text-opacity, 1));
-  }
-
-  .messages-page-description-7:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(163 163 163 / var(--nexo-text-opacity, 1));
   }
 
   .messages-page-button-13 {
@@ -857,11 +676,6 @@
     opacity: 1;
   }
 
-  .messages-page-button-14:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(96 165 250 / var(--nexo-text-opacity, 1));
-  }
-
   .messages-page-button-15 {
     --nexo-text-opacity: 1;
     color: rgb(150 150 150 / var(--nexo-text-opacity, 1));
@@ -875,11 +689,6 @@
 
   .ui-group:hover .messages-page-button-15 {
     opacity: 1;
-  }
-
-  .messages-page-button-15:hover:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(255 255 255 / var(--nexo-text-opacity, 1));
   }
 
   .messages-page-pin-3 {
@@ -916,11 +725,6 @@
     background-color: rgb(255 255 255 / var(--nexo-bg-opacity, 1));
   }
 
-  .messages-page-main:is(.dark *) {
-    --nexo-bg-opacity: 1;
-    background-color: rgb(11 12 14 / var(--nexo-bg-opacity, 1));
-  }
-
   .messages-page-panel-17 {
     display: flex;
     min-width: 0px;
@@ -942,13 +746,6 @@
     padding-right: 0.875rem;
     padding-top: 0.625rem;
     padding-bottom: 0.625rem;
-  }
-
-  .messages-page-panel-18:is(.dark *) {
-    --nexo-border-opacity: 1;
-    border-color: rgb(38 38 38 / var(--nexo-border-opacity, 1));
-    --nexo-bg-opacity: 1;
-    background-color: rgb(14 15 18 / var(--nexo-bg-opacity, 1));
   }
 
   @media (min-width: 768px) {
@@ -979,15 +776,6 @@
     background-color: rgb(239 246 255 / var(--nexo-bg-opacity, 1));
   }
 
-  .messages-page-button-16:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(96 165 250 / var(--nexo-text-opacity, 1));
-  }
-
-  .messages-page-button-16:hover:is(.dark *) {
-    background-color: rgb(23 37 84 / 0.4);
-  }
-
   .messages-page-header {
     display: flex;
     height: 3.5rem;
@@ -1000,13 +788,6 @@
     background-color: rgb(255 255 255 / var(--nexo-bg-opacity, 1));
     padding-left: 0.75rem;
     padding-right: 0.75rem;
-  }
-
-  .messages-page-header:is(.dark *) {
-    --nexo-border-opacity: 1;
-    border-color: rgb(38 38 38 / var(--nexo-border-opacity, 1));
-    --nexo-bg-opacity: 1;
-    background-color: rgb(11 12 14 / var(--nexo-bg-opacity, 1));
   }
 
   @media (min-width: 640px) {
@@ -1049,18 +830,6 @@
     color: rgb(28 28 28 / var(--nexo-text-opacity, 1));
   }
 
-  .messages-page-button-17:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(212 212 212 / var(--nexo-text-opacity, 1));
-  }
-
-  .messages-page-button-17:hover:is(.dark *) {
-    --nexo-bg-opacity: 1;
-    background-color: rgb(38 38 38 / var(--nexo-bg-opacity, 1));
-    --nexo-text-opacity: 1;
-    color: rgb(255 255 255 / var(--nexo-text-opacity, 1));
-  }
-
   @media (min-width: 768px) {
     .messages-page-button-17 {
       display: none;
@@ -1093,21 +862,11 @@
     color: rgb(28 28 28 / var(--nexo-text-opacity, 1));
   }
 
-  .messages-page-subheading:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(255 255 255 / var(--nexo-text-opacity, 1));
-  }
-
   .messages-page-label-12 {
     font-size: 11px;
     font-weight: 450;
     --nexo-text-opacity: 1;
     color: rgb(150 150 150 / var(--nexo-text-opacity, 1));
-  }
-
-  .messages-page-label-12:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(115 115 115 / var(--nexo-text-opacity, 1));
   }
 
   .messages-page-description-8 {
@@ -1126,19 +885,9 @@
     color: rgb(5 150 105 / var(--nexo-text-opacity, 1));
   }
 
-  .messages-page-description-10:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(52 211 153 / var(--nexo-text-opacity, 1));
-  }
-
   .messages-page-description-11 {
     --nexo-text-opacity: 1;
     color: rgb(150 150 150 / var(--nexo-text-opacity, 1));
-  }
-
-  .messages-page-description-11:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(113 113 122 / var(--nexo-text-opacity, 1));
   }
 
   .messages-page-label-13 {
@@ -1185,14 +934,6 @@
     color: rgb(37 99 235 / var(--nexo-text-opacity, 1));
   }
 
-  .messages-page-button-19:is(.dark *) {
-    --nexo-border-opacity: 1;
-    border-color: rgb(30 58 138 / var(--nexo-border-opacity, 1));
-    background-color: rgb(23 37 84 / 0.4);
-    --nexo-text-opacity: 1;
-    color: rgb(96 165 250 / var(--nexo-text-opacity, 1));
-  }
-
   .messages-page-button-20 {
     --nexo-bg-opacity: 1;
     background-color: rgb(243 243 243 / var(--nexo-bg-opacity, 1));
@@ -1203,18 +944,6 @@
   .messages-page-button-20:hover {
     --nexo-text-opacity: 1;
     color: rgb(28 28 28 / var(--nexo-text-opacity, 1));
-  }
-
-  .messages-page-button-20:is(.dark *) {
-    --nexo-bg-opacity: 1;
-    background-color: rgb(38 38 38 / var(--nexo-bg-opacity, 1));
-    --nexo-text-opacity: 1;
-    color: rgb(229 229 229 / var(--nexo-text-opacity, 1));
-  }
-
-  .messages-page-button-20:hover:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(255 255 255 / var(--nexo-text-opacity, 1));
   }
 
   .messages-page-label-15 {
@@ -1252,28 +981,11 @@
     color: rgb(28 28 28 / var(--nexo-text-opacity, 1));
   }
 
-  .messages-page-button-21:is(.dark *) {
-    --nexo-bg-opacity: 1;
-    background-color: rgb(38 38 38 / var(--nexo-bg-opacity, 1));
-    --nexo-text-opacity: 1;
-    color: rgb(229 229 229 / var(--nexo-text-opacity, 1));
-  }
-
-  .messages-page-button-21:hover:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(255 255 255 / var(--nexo-text-opacity, 1));
-  }
-
   .messages-page-video {
     height: 0.875rem;
     width: 0.875rem;
     --nexo-text-opacity: 1;
     color: rgb(37 99 235 / var(--nexo-text-opacity, 1));
-  }
-
-  .messages-page-video:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(96 165 250 / var(--nexo-text-opacity, 1));
   }
 
   .messages-page-button-22 {
@@ -1300,10 +1012,6 @@
     overflow-y: auto;
     background-color: rgb(250 250 250 / 0.4);
     padding: 1rem;
-  }
-
-  .messages-page-panel-23:is(.dark *) {
-    background-color: rgb(14 15 18 / 0.4);
   }
 
   .messages-page-panel-24 {
@@ -1337,22 +1045,12 @@
     color: rgb(28 28 28 / var(--nexo-text-opacity, 1));
   }
 
-  .messages-page-caption:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(255 255 255 / var(--nexo-text-opacity, 1));
-  }
-
   .messages-page-description-12 {
     margin-bottom: 0.75rem;
     font-size: 0.75rem;
     line-height: 1rem;
     --nexo-text-opacity: 1;
     color: rgb(150 150 150 / var(--nexo-text-opacity, 1));
-  }
-
-  .messages-page-description-12:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(115 115 115 / var(--nexo-text-opacity, 1));
   }
 
   .messages-page-description-13 {
@@ -1362,11 +1060,6 @@
     line-height: 1.625;
     --nexo-text-opacity: 1;
     color: rgb(115 115 115 / var(--nexo-text-opacity, 1));
-  }
-
-  .messages-page-description-13:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(163 163 163 / var(--nexo-text-opacity, 1));
   }
 
   .messages-page-panel-25 {
@@ -1436,15 +1129,6 @@
       var(--nexo-shadow);
   }
 
-  .messages-page-panel-31:is(.dark *) {
-    --nexo-border-opacity: 1;
-    border-color: rgb(64 64 64 / var(--nexo-border-opacity, 1));
-    --nexo-bg-opacity: 1;
-    background-color: rgb(38 38 38 / var(--nexo-bg-opacity, 1));
-    --nexo-text-opacity: 1;
-    color: rgb(255 255 255 / var(--nexo-text-opacity, 1));
-  }
-
   .messages-page-panel-32 {
     display: flex;
     align-items: center;
@@ -1455,11 +1139,6 @@
     font-size: 10px;
     --nexo-text-opacity: 1;
     color: rgb(150 150 150 / var(--nexo-text-opacity, 1));
-  }
-
-  .messages-page-panel-32:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(115 115 115 / var(--nexo-text-opacity, 1));
   }
 
   .messages-page-panel-33 {
@@ -1498,11 +1177,6 @@
     color: rgb(150 150 150 / var(--nexo-text-opacity, 1));
   }
 
-  .messages-page-label-18:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(115 115 115 / var(--nexo-text-opacity, 1));
-  }
-
   .messages-page-form {
     display: flex;
     align-items: center;
@@ -1512,13 +1186,6 @@
     --nexo-bg-opacity: 1;
     background-color: rgb(255 255 255 / var(--nexo-bg-opacity, 1));
     padding: 0.625rem;
-  }
-
-  .messages-page-form:is(.dark *) {
-    --nexo-border-opacity: 1;
-    border-color: rgb(38 38 38 / var(--nexo-border-opacity, 1));
-    --nexo-bg-opacity: 1;
-    background-color: rgb(11 12 14 / var(--nexo-bg-opacity, 1));
   }
 
   @media (min-width: 640px) {
@@ -1560,17 +1227,6 @@
     background-color: rgb(255 255 255 / var(--nexo-bg-opacity, 1));
     outline: 2px solid transparent;
     outline-offset: 2px;
-  }
-
-  .messages-page-field-2:is(.dark *) {
-    background-color: rgb(38 38 38 / 0.8);
-    --nexo-text-opacity: 1;
-    color: rgb(255 255 255 / var(--nexo-text-opacity, 1));
-  }
-
-  .messages-page-field-2:focus:is(.dark *) {
-    --nexo-bg-opacity: 1;
-    background-color: rgb(38 38 38 / var(--nexo-bg-opacity, 1));
   }
 
   .messages-page-button-23 {
@@ -1627,13 +1283,6 @@
     color: rgb(150 150 150 / var(--nexo-text-opacity, 1));
   }
 
-  .messages-page-panel-36:is(.dark *) {
-    --nexo-bg-opacity: 1;
-    background-color: rgb(38 38 38 / var(--nexo-bg-opacity, 1));
-    --nexo-text-opacity: 1;
-    color: rgb(163 163 163 / var(--nexo-text-opacity, 1));
-  }
-
   .messages-page-message-square-2 {
     height: 1.75rem;
     width: 1.75rem;
@@ -1648,11 +1297,6 @@
     color: rgb(28 28 28 / var(--nexo-text-opacity, 1));
   }
 
-  .messages-page-subheading-2:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(255 255 255 / var(--nexo-text-opacity, 1));
-  }
-
   .messages-page-description-14 {
     margin-bottom: 1rem;
     max-width: 20rem;
@@ -1661,11 +1305,6 @@
     line-height: 1.625;
     --nexo-text-opacity: 1;
     color: rgb(115 115 115 / var(--nexo-text-opacity, 1));
-  }
-
-  .messages-page-description-14:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(163 163 163 / var(--nexo-text-opacity, 1));
   }
 
   .messages-page-button-24 {
@@ -1688,10 +1327,6 @@
     transition-property: opacity;
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
     transition-duration: 150ms;
-  }
-
-  .messages-page-panel-38:is(.dark *) {
-    background-color: rgb(18 18 18 / 0.9);
   }
 
   .messages-page-panel-39 {
@@ -1732,13 +1367,6 @@
       var(--nexo-shadow);
   }
 
-  .messages-page-panel-40:is(.dark *) {
-    --nexo-border-opacity: 1;
-    border-color: rgb(38 38 38 / var(--nexo-border-opacity, 1));
-    --nexo-bg-opacity: 1;
-    background-color: rgb(12 13 16 / var(--nexo-bg-opacity, 1));
-  }
-
   .messages-page-panel-41 {
     display: flex;
     align-items: center;
@@ -1753,11 +1381,6 @@
     color: rgb(28 28 28 / var(--nexo-text-opacity, 1));
   }
 
-  .messages-page-subheading-3:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(255 255 255 / var(--nexo-text-opacity, 1));
-  }
-
   .messages-page-button-25 {
     border-radius: 0.5rem;
     padding: 0.25rem;
@@ -1768,11 +1391,6 @@
   .messages-page-button-25:hover {
     --nexo-text-opacity: 1;
     color: rgb(28 28 28 / var(--nexo-text-opacity, 1));
-  }
-
-  .messages-page-button-25:hover:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(255 255 255 / var(--nexo-text-opacity, 1));
   }
 
   .messages-page-panel-42 {
@@ -1824,15 +1442,6 @@
     outline-offset: 2px;
   }
 
-  .messages-page-field-3:is(.dark *) {
-    --nexo-border-opacity: 1;
-    border-color: rgb(64 64 64 / var(--nexo-border-opacity, 1));
-    --nexo-bg-opacity: 1;
-    background-color: rgb(23 23 23 / var(--nexo-bg-opacity, 1));
-    --nexo-text-opacity: 1;
-    color: rgb(255 255 255 / var(--nexo-text-opacity, 1));
-  }
-
   .messages-page-panel-43 {
     max-height: 16rem;
   }
@@ -1857,11 +1466,6 @@
     color: rgb(150 150 150 / var(--nexo-text-opacity, 1));
   }
 
-  .messages-page-description-15:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(115 115 115 / var(--nexo-text-opacity, 1));
-  }
-
   .messages-page-button-26 {
     display: flex;
     width: 100%;
@@ -1880,10 +1484,6 @@
   .messages-page-button-26:hover {
     --nexo-bg-opacity: 1;
     background-color: rgb(243 243 243 / var(--nexo-bg-opacity, 1));
-  }
-
-  .messages-page-button-26:hover:is(.dark *) {
-    background-color: rgb(38 38 38 / 0.6);
   }
 
   .messages-page-panel-44 {
@@ -1906,116 +1506,9 @@
   .ui-group:hover .messages-page-label-19 {
     opacity: 1;
   }
-
-  .messages-page-label-19:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(96 165 250 / var(--nexo-text-opacity, 1));
-  }
 }
 
-/* Theme and shared surface adjustments. */
-
 @layer overrides {
-  html.dark .messages-page-panel,
-  html.dark .messages-page-panel-2,
-  html.dark .messages-page-button-2,
-  html.dark .messages-page-main,
-  html.dark .messages-page-header,
-  html.dark .messages-page-panel-31,
-  html.dark .messages-page-form,
-  html.dark .messages-page-panel-40 {
-    background-color: #1a1a1a;
-  }
-
-  html.dark .messages-page-panel-18,
-  html.dark .messages-page-field-3 {
-    background-color: #121212;
-  }
-
-  html.dark .messages-page-panel-3,
-  html.dark .messages-page-button-5,
-  html.dark .messages-page-field,
-  html.dark .messages-page-button-9,
-  html.dark .messages-page-button-20,
-  html.dark .messages-page-button-21,
-  html.dark .messages-page-field-2,
-  html.dark .messages-page-panel-36 {
-    background-color: #232323;
-  }
-
-  html.dark .messages-page-panel-40,
-  html.dark .messages-page-field-3 {
-    border-color: #333333;
-  }
-
-  html.dark .messages-page-button-2,
-  html.dark .messages-page-field,
-  html.dark .messages-page-description-3,
-  html.dark .messages-page-subheading,
-  html.dark .messages-page-caption,
-  html.dark .messages-page-panel-31,
-  html.dark .messages-page-field-2,
-  html.dark .messages-page-subheading-2,
-  html.dark .messages-page-subheading-3,
-  html.dark .messages-page-field-3 {
-    color: #ffffff;
-  }
-
-  html.dark .messages-page-panel-14,
-  html.dark .messages-page-button-20,
-  html.dark .messages-page-button-21,
-  html.dark .messages-page-button-5,
-  html.dark .messages-page-button-17 {
-    color: #a1a1aa;
-  }
-
-  html.dark .messages-page-button-3,
-  html.dark .messages-page-button-9,
-  html.dark .messages-page-description-7,
-  html.dark .messages-page-description-13,
-  html.dark .messages-page-description-14,
-  html.dark .messages-page-search,
-  html.dark .messages-page-button-6,
-  html.dark .messages-page-description,
-  html.dark .messages-page-description-2,
-  html.dark .messages-page-description-4,
-  html.dark .messages-page-button-10,
-  html.dark .messages-page-panel-10,
-  html.dark .messages-page-label-10,
-  html.dark .messages-page-button-15,
-  html.dark .messages-page-label-12,
-  html.dark .messages-page-description-11,
-  html.dark .messages-page-description-12,
-  html.dark .messages-page-panel-32,
-  html.dark .messages-page-label-18,
-  html.dark .messages-page-panel-36,
-  html.dark .messages-page-button-25,
-  html.dark .messages-page-search-2,
-  html.dark .messages-page-description-15 {
-    color: #71717a;
-  }
-
-  html.dark .messages-page-panel-7:hover,
-  html.dark .messages-page-button-17:hover,
-  html.dark .messages-page-button-26:hover {
-    background-color: #262626;
-  }
-
-  html.dark .messages-page-button-3:hover,
-  html.dark .messages-page-button-5:hover,
-  html.dark .messages-page-button-9:hover,
-  html.dark .messages-page-button-15:hover,
-  html.dark .messages-page-button-17:hover,
-  html.dark .messages-page-button-20:hover,
-  html.dark .messages-page-button-21:hover,
-  html.dark .messages-page-button-25:hover {
-    color: #ffffff;
-  }
-
-  html.dark .messages-page-button-19 {
-    background-color: rgba(30, 58, 138, 0.35);
-    border-color: rgba(59, 130, 246, 0.3);
-  }
 
   div.messages-page-panel-37.inset-0[class~='bg-black/80'],
   div.messages-page-panel-38.inset-0[class~='bg-black/80'] {
@@ -2023,11 +1516,6 @@
     backdrop-filter: blur(5px);
     -webkit-backdrop-filter: blur(5px);
     animation: modal-backdrop-in 180ms ease-out both;
-  }
-
-  html.dark div.messages-page-panel-37.inset-0[class~='dark:bg-black/90'],
-  html.dark div.messages-page-panel-38.inset-0[class~='dark:bg-black/90'] {
-    background-color: rgb(0 0 0 / 0.68);
   }
 }
 

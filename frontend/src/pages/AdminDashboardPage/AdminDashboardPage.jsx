@@ -29,7 +29,6 @@ export const AdministracaoPainelPagina = () => {
   const [candidaturas, definirCandidaturas] = useState([]);
   const [cursos, definirCursos] = useState([]);
 
-  // Navegação
   const [pesquisarParametros] = useSearchParams();
   const [ativoSeparador, definirAtivoSeparador] = useState(() =>
     ['overview', 'courses', 'applications', 'users'].includes(pesquisarParametros.get('tab'))
@@ -40,20 +39,16 @@ export const AdministracaoPainelPagina = () => {
   const [carregarErro, definirCarregarErro] = useState(false);
   const [refreshing, definirRefreshing] = useState(false);
 
-  // Filtros - Candidaturas
   const [aplicacaoFiltrar, definirAplicacaoFiltrar] = useState('PENDING');
   const [aplicacaoPesquisar, definirAplicacaoPesquisar] = useState('');
 
-  // Filtros - Cursos
   const [cursoFiltrar, definirCursoFiltrar] = useState('PENDING');
   const [cursoPesquisar, definirCursoPesquisar] = useState('');
 
-  // Filtros - Utilizadores
   const [utilizadorPesquisar, definirUtilizadorPesquisar] = useState('');
   const [utilizadorCargoFiltrar, definirUtilizadorCargoFiltrar] = useState('ALL');
   const [utilizadorEstadoFiltrar, definirUtilizadorEstadoFiltrar] = useState('ALL');
 
-  // Modais
   const [selecionadoCursoDetail, definirSelecionadoCursoDetail] = useState(null);
   const [cursoDetailCarregamento, definirCursoDetailCarregamento] = useState(false);
   const [cursoReverErro, definirCursoReverErro] = useState(false);
@@ -62,7 +57,7 @@ export const AdministracaoPainelPagina = () => {
   const [selecionadoCurso, definirSelecionadoCurso] = useState(null);
   const [rejeitarParecer, definirRejeitarParecer] = useState('');
   const [mostrarRejeitarJanela, definirMostrarRejeitarJanela] = useState(false);
-  const [rejeitarType, definirRejeitarType] = useState(null); // 'app' | 'course'
+  const [rejeitarType, definirRejeitarType] = useState(null);
   const [acaoCarregamento, definirAcaoCarregamento] = useState(false);
   const { toast: aviso } = useAvisos();
   const carregarAdministracaoDados = useCallback(
@@ -114,7 +109,6 @@ export const AdministracaoPainelPagina = () => {
     carregarAdministracaoDados();
   }, [carregarAdministracaoDados]);
 
-  // Suspender / Reativar
   const tratarAlternarSuspender = async (utilizadorId) => {
     try {
       const resposta = await api
@@ -147,7 +141,6 @@ export const AdministracaoPainelPagina = () => {
     }
   };
 
-  // Aprovar candidatura
   const tratarAprovarCandidatura = async (aplicacaoId) => {
     definirAcaoCarregamento(true);
     try {
@@ -172,7 +165,6 @@ export const AdministracaoPainelPagina = () => {
     }
   };
 
-  // Confirmar rejeição da candidatura
   const tratarConfirmarRejeitarCandidatura = async () => {
     if (!selecionadoAplicacao) return;
     definirAcaoCarregamento(true);
@@ -202,7 +194,6 @@ export const AdministracaoPainelPagina = () => {
     }
   };
 
-  // Aprovar curso
   const tratarAprovarCurso = async (cursoId) => {
     definirAcaoCarregamento(true);
     try {
@@ -230,7 +221,6 @@ export const AdministracaoPainelPagina = () => {
     }
   };
 
-  // Confirmar rejeição do curso
   const tratarConfirmarRejeitarCurso = async () => {
     if (!selecionadoCurso) return;
     definirAcaoCarregamento(true);
@@ -262,7 +252,6 @@ export const AdministracaoPainelPagina = () => {
     }
   };
 
-  // Ver currículo do curso
   const tratarAbrirCursoRever = async (curso) => {
     const requestId = ++cursoReverRequest.current;
 
@@ -291,11 +280,9 @@ export const AdministracaoPainelPagina = () => {
     }
   };
 
-  // Contagens
   const pendenteApps = candidaturas.filter((a) => a.status === 'PENDING');
   const pendenteCursos = cursos.filter((c) => c.estadoAprovacao === 'PENDING');
 
-  // Filtros em memória
   const filteredCandidaturas = useMemo(() => {
     return candidaturas.filter((aplicacao) => {
       const matchEstado = aplicacaoFiltrar === 'ALL' || aplicacao.status === aplicacaoFiltrar;
@@ -389,7 +376,7 @@ export const AdministracaoPainelPagina = () => {
         </div>
       </div>
 
-      {/* ── NAVEGAÇÃO ENTRE ABAS (ESTILO SEGMENTADO CLEAN) ── */}
+
       <div className="admin-dashboard-panel-4">
         {[
           {
@@ -433,7 +420,7 @@ export const AdministracaoPainelPagina = () => {
       </div>
       {ativoSeparador === 'overview' && (
         <div className="admin-dashboard-panel-5">
-          {/* Métricas Principais */}
+
           <div
             className="gestao-metricas gestao-metricas-admin"
             aria-label="Resumo da plataforma"
@@ -471,7 +458,7 @@ export const AdministracaoPainelPagina = () => {
 
           <CursoEstadoGrafico courses={cursos} />
 
-          {/* Tarefas Pendentes de Atenção */}
+
           {(pendenteApps.length > 0 || pendenteCursos.length > 0) && (
             <div className="admin-dashboard-panel-12">
               <h3 className="admin-dashboard-subheading">
@@ -525,9 +512,9 @@ export const AdministracaoPainelPagina = () => {
             </div>
           )}
 
-          {/* Duas colunas com resumos rápidos */}
+
           <div className="admin-dashboard-panel-17">
-            {/* Utilizadores Recentes */}
+
             <div className="admin-dashboard-panel-18">
               <div className="admin-dashboard-panel-19">
                 <h3 className="admin-dashboard-subheading-2">Registos recentes</h3>
@@ -582,7 +569,7 @@ export const AdministracaoPainelPagina = () => {
               </div>
             </div>
 
-            {/* Cursos Recentes */}
+
             <div className="admin-dashboard-panel-18">
               <div className="admin-dashboard-panel-19">
                 <h3 className="admin-dashboard-subheading-2">Cursos recentes</h3>
@@ -640,10 +627,10 @@ export const AdministracaoPainelPagina = () => {
         </div>
       )}
 
-      {/* ── 2. CANDIDATURAS A FORMADOR ── */}
+
       {ativoSeparador === 'applications' && (
         <div className="admin-dashboard-panel-27">
-          {/* Barra de Filtros */}
+
           <div className="admin-dashboard-panel-28">
             <div className="admin-dashboard-panel-29">
               {[
@@ -750,7 +737,7 @@ export const AdministracaoPainelPagina = () => {
                     )}
                   </div>
 
-                  {/* Informações detalhadas da candidatura */}
+
                   <div className="admin-dashboard-panel-38">
                     <div>
                       <span className="admin-dashboard-label-5">Área: </span>
@@ -809,7 +796,7 @@ export const AdministracaoPainelPagina = () => {
         </div>
       )}
 
-      {/* ── 3. MODERAÇÃO DE CURSOS ── */}
+
       {ativoSeparador === 'courses' && (
         <div className="admin-dashboard-panel-27">
           <div className="admin-dashboard-panel-28">
@@ -919,10 +906,10 @@ export const AdministracaoPainelPagina = () => {
         </div>
       )}
 
-      {/* ── 4. GESTÃO DE UTILIZADORES ── */}
+
       {ativoSeparador === 'users' && (
         <div className="admin-dashboard-panel-18">
-          {/* Barra de Filtros e Pesquisa */}
+
           <div className="admin-dashboard-panel-47">
             <div className="admin-dashboard-panel-48">
               <span className="admin-dashboard-label-8">Cargo:</span>
@@ -971,7 +958,7 @@ export const AdministracaoPainelPagina = () => {
             </div>
           </div>
 
-          {/* Tabela de Utilizadores */}
+
           <div className="admin-dashboard-panel-49">
             <table className="admin-dashboard-table admin-users-table">
               <thead className="admin-dashboard-table-head">

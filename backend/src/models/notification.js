@@ -7,11 +7,11 @@ const Notificacao = {
     );
   },
   atualizarNotificacoesPorUtilizadorId(parametros = []) {
-    return executar('UPDATE notificacoes SET esta_lida = 1 WHERE id_utilizador = $1', parametros);
+    return executar('UPDATE notificacoes SET esta_lida = true WHERE id_utilizador = $1', parametros);
   },
   atualizarNotificacoesPorIdAndUtilizadorId(parametros = []) {
     return executar(
-      'UPDATE notificacoes SET esta_lida = 1 WHERE id = $1 AND id_utilizador = $2',
+      'UPDATE notificacoes SET esta_lida = true WHERE id = $1 AND id_utilizador = $2',
       parametros,
     );
   },

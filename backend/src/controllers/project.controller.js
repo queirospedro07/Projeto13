@@ -2,7 +2,7 @@ const Projeto = require('../models/project.js');
 const { assincronoFiltrar } = require('../utils/asyncCollections.js');
 const { randomUUID } = require('node:crypto');
 const { transacao } = require('../database/connection.js');
-const { podeEstudarCurso, podeGerirCurso, aulaComCurso } = require('../services/courseAccess.js');
+const { erroAcessoAula, podeGerirCurso, aulaComCurso } = require('../services/courseAccess.js');
 const { concluirAula } = require('../services/progress.js');
 const obterProjetoAvaliacoes = async (pedido, resposta) => {
   const registos = await Projeto.listarSubmissoesProjeto([
@@ -72,10 +72,8 @@ const obterProjetoAulaPorId = async (pedido, resposta) => {
     return resposta.status(404).json({
       error: 'Projeto não encontrado.',
     });
-  if (!(await podeEstudarCurso(pedido.user, await Projeto.procurarCursosPorId([aula.idCurso]))))
-    return resposta.status(403).json({
-      error: 'Sem acesso ao projeto.',
-    });
+  const erroAcesso = await erroAcessoAula(pedido.user, await Projeto.procurarCursosPorId([aula.idCurso]), aula.id);
+  if (erroAcesso) return resposta.status(403).json({ error: erroAcesso });
 
   return resposta.json(
     (await Projeto.procurarSubmissoesProjetoPorIdUtilizadorAndIdAula([pedido.user.id, aula.id])) ||
@@ -89,10 +87,8 @@ const enviarProjetoAulaPorId = async (pedido, resposta) => {
     return resposta.status(404).json({
       error: 'Projeto não encontrado.',
     });
-  if (!(await podeEstudarCurso(pedido.user, await Projeto.procurarCursosPorId([aula.idCurso]))))
-    return resposta.status(403).json({
-      error: 'Sem acesso ao projeto.',
-    });
+  const erroAcesso = await erroAcessoAula(pedido.user, await Projeto.procurarCursosPorId([aula.idCurso]), aula.id);
+  if (erroAcesso) return resposta.status(403).json({ error: erroAcesso });
   let url;
   try {
     url = new URL(pedido.body.url);

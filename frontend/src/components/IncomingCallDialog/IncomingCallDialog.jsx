@@ -16,7 +16,6 @@ export const RecebidaChamadaJanela = ({ onAcceptCall: onAceitarChamada }) => {
   useEffect(() => {
     if (!socket) return;
     const tratarRecebida = ({ caller: autorChamada, roomId: salaId }) => {
-      // Não reproduz o toque quando a chamada foi iniciada pelo próprio utilizador.
       if (autorChamada?.id === utilizador?.id) return;
       definirRecebidaChamada({
         caller: autorChamada,

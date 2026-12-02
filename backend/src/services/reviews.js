@@ -187,7 +187,7 @@ async function registarAvaliacao(utilizadorId, questionario, answers, resultado)
 async function temAprovadoAvaliacao(utilizadorId, aulaId) {
   return Boolean(
     await consultarUm(
-      'SELECT id FROM submissoes_questionario WHERE id_utilizador = $1 AND id_aula = $2 AND aprovado = 1 LIMIT 1',
+      'SELECT id FROM submissoes_questionario WHERE id_utilizador = $1 AND id_aula = $2 AND aprovado = true LIMIT 1',
       [utilizadorId, aulaId],
     ),
   );

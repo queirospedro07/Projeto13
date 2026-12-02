@@ -30,9 +30,6 @@
   .payment-simulation__form .payment-simulation__error {
     color: #dc2626;
   }
-  html.dark .payment-simulation__form .payment-simulation__error {
-    color: #fca5a5;
-  }
   .payment-simulation__result {
     display: grid;
     gap: 1rem;

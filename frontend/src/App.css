@@ -1,5 +1,3 @@
-/* Styles for Aplicacao. */
-
 @layer pages {
   .app-panel {
     display: flex;
@@ -10,13 +8,5 @@
     line-height: 1.25rem;
     --nexo-text-opacity: 1;
     color: rgb(115 115 115 / var(--nexo-text-opacity, 1));
-  }
-}
-
-/* Theme and shared surface adjustments. */
-
-@layer overrides {
-  html.dark .app-panel {
-    color: #71717a;
   }
 }

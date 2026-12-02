@@ -17,7 +17,7 @@ import { Janela } from '../Dialog';
 import { Botao } from '../Button';
 import { Avatar } from '../Avatar';
 import { PROFILE_NETWORKS, normalizarPerfilLigacao } from '../../utils/profileSocialLinks';
-import { PerfilCapa, BANNER_PRESETS } from '../ProfileCover';
+import { PerfilCapa, BANNER_PRESETS, PREDEFINICAO_CAPA } from '../ProfileCover';
 import { LigacoesRedesSociaisPerfil, NETWORK_ICONS } from '../ProfileSocialLinks';
 import './ProfileEditor.css';
 
@@ -508,13 +508,13 @@ export function PerfilEditor({
                           aria-label={`Capa ${p.label}`}
                           aria-pressed={
                             form.urlCapa === p.value ||
-                            (!form.urlCapa && p.value === 'gradient-indigo')
+                            (!form.urlCapa && p.value === PREDEFINICAO_CAPA)
                           }
                           onClick={() => atualizar('urlCapa', p.value)}
                         >
                           <PerfilCapa value={p.value} />
                           {(form.urlCapa === p.value ||
-                            (!form.urlCapa && p.value === 'gradient-indigo')) && <Check />}
+                            (!form.urlCapa && p.value === PREDEFINICAO_CAPA)) && <Check />}
                         </button>
                       ))}
                     </div>
@@ -523,7 +523,7 @@ export function PerfilEditor({
                       <input
                         id="edit-cover-color"
                         type="color"
-                        value={/^#[\da-f]{6}$/i.test(form.urlCapa) ? form.urlCapa : '#2563eb'}
+                        value={/^#[\da-f]{6}$/i.test(form.urlCapa) ? form.urlCapa : '#0063ee'}
                         onChange={(evento) => atualizar('urlCapa', evento.target.value)}
                       />
                       <button

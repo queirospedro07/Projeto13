@@ -35,10 +35,6 @@
     color: #dc2626;
   }
 
-  .dark .user-role-editor [role='alert'] {
-    color: #fca5a5;
-  }
-
   @media (max-width: 479px) {
     .user-role-editor-actions {
       display: grid;

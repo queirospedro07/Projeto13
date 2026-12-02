@@ -1,5 +1,3 @@
--- Atualiza apenas nomes de colunas das vistas de consulta.
--- Tabelas, dados e registos históricos de migração são conservados.
 DO $atualizar_consultas$
 DECLARE
   vista RECORD;
@@ -133,7 +131,6 @@ BEGIN
 END;
 $atualizar_consultas$;
 
--- Consultas em português. Vistas anteriores preservadas para compatibilidade.
 CREATE OR REPLACE VIEW consulta_utilizadores AS SELECT "id", "email", "username", "passwordHash" AS "hashPalavraPasse", "name", "role", "avatarUrl" AS "urlAvatar", "bio", "location", "dailyGoalMinutes" AS "objetivoDiarioMinutos", "minutesToday" AS "minutosHoje", "totalMinutes" AS "minutosTotais", "xp", "level", "isSuspended" AS "estaSuspenso", "createdAt" AS "criadoEm", "updatedAt" AS "atualizadoEm", "isTeacher" AS "eFormador" FROM users;
 CREATE OR REPLACE VIEW consulta_perfis AS SELECT "id", "userId" AS "idUtilizador", "headline", "website", "github", "linkedin", "bannerUrl" AS "urlCapa", "bannerPosition" AS "posicaoCapa", "isPublic" AS "ePublico", "showStreak", "showLeaderboard", "showBio" AS "mostrarBiografia", "showLocation" AS "mostrarLocalizacao", "showSocials" AS "mostrarRedesSociais", "showStats" AS "mostrarEstatisticas", "showCourses" AS "mostrarCursos", "showBadges", "themePreference" AS "preferenciaTema" FROM profiles;
 CREATE OR REPLACE VIEW consulta_cursos AS SELECT "id", "title", "slug", "description", "category", "difficulty", "thumbnailUrl" AS "urlMiniatura", "thumbnailPosition", "bannerUrl" AS "urlCapa", "bannerPosition" AS "posicaoCapa", "price", "isFree" AS "eGratuito", "isPublished" AS "estaPublicado", "approvalStatus" AS "estadoAprovacao", "adminNotes" AS "notasAdministracao", "submittedForReviewAt" AS "submetidoParaRevisaoEm", "reviewedAt" AS "revistoEm", "featured", "durationHours" AS "duracaoHoras", "language", "creatorId" AS "idFormador", "spaceId" AS "idEspaco", "defaultCallMode" AS "modoChamadaPredefinido", "allowStudentScreenShare" AS "permitirPartilhaEcraAluno", "allowStudentCamera" AS "permitirCamaraAluno", "learningOutcomes", "requirements", "documents", "createdAt" AS "criadoEm", "updatedAt" AS "atualizadoEm" FROM courses;

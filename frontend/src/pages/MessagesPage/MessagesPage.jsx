@@ -73,7 +73,6 @@ export const MensagensPagina = () => {
   const [novoConversaPesquisar, definirNovoConversaPesquisar] = useState('');
   const [novoConversaResultados, definirNovoConversaResultados] = useState([]);
 
-  // Pinned Peers State
   const [afixadoParticipanteIds, definirAfixadoParticipanteIds] = useState(() => {
     try {
       return lerJsonCompativel(localStorage.getItem(`nexo_pinned_peers_${utilizador?.id}`) || '[]');
@@ -85,7 +84,6 @@ export const MensagensPagina = () => {
     return localStorage.getItem(`nexo_only_pinned_${utilizador?.id}`) === 'true';
   });
 
-  // Read receipts preference
   const [mostrarLerReceipts, definirMostrarLerReceipts] = useState(() => {
     return typeof window !== 'undefined'
       ? localStorage.getItem(`nexo_read_receipts_${utilizador?.id}`) !== 'false'
@@ -574,7 +572,6 @@ export const MensagensPagina = () => {
     } catch {}
   };
 
-  // Ordena as conversas, colocando primeiro as que estão afixadas.
   const filteredConversas = conversas
     .filter((c) => {
       const matchesPesquisar =
@@ -600,11 +597,11 @@ export const MensagensPagina = () => {
 
   return (
     <div className="messages-page-panel">
-      {/* SIDEBAR (CONVERSATIONS / FRIENDS) */}
+
       <aside
         className={`messages-page-sidebar ${principalSeparador === 'friends' || (principalSeparador === 'chat' && ativoParticipante) ? 'messages-page-sidebar-2' : 'messages-page-sidebar-3'}`}
       >
-        {/* Header Tabs */}
+
         <div className="messages-page-panel-2">
           <div className="messages-page-panel-3">
             <button
@@ -646,7 +643,7 @@ export const MensagensPagina = () => {
           </button>
         </div>
 
-        {/* Search & Pinned Toggle Bar */}
+
         <div className="messages-page-panel-4">
           <div className="messages-page-panel-5">
             <Search className="messages-page-search" />
@@ -667,7 +664,7 @@ export const MensagensPagina = () => {
             )}
           </div>
 
-          {/* Toggle "Apenas Afixados" */}
+
           <button
             onClick={alternarApenasMostrarAfixado}
             className={`messages-page-button-7 ${apenasMostrarAfixado ? 'messages-page-button-8' : 'messages-page-button-9'}`}
@@ -681,7 +678,7 @@ export const MensagensPagina = () => {
           </button>
         </div>
 
-        {/* Conversation List */}
+
         <div className="messages-page-panel-6 custom-scrollbar">
           {pesquisarConsultar.trim() ? (
             <div>
@@ -816,7 +813,7 @@ export const MensagensPagina = () => {
                     </p>
                   </div>
 
-                  {/* Pin action button on hover */}
+
                   <button
                     type="button"
                     onClick={(evento) => alternarAfixarParticipante(c.peer.id, evento)}
@@ -828,7 +825,7 @@ export const MensagensPagina = () => {
                     />
                   </button>
 
-                  {/* Mostra a contagem apenas quando existem mensagens por ler. */}
+
                   {c.unreadCount > 0 && (
                     <span className="messages-page-label-11">{c.unreadCount}</span>
                   )}
@@ -839,7 +836,7 @@ export const MensagensPagina = () => {
         </div>
       </aside>
 
-      {/* MAIN CONTENT (CHAT / FRIENDS / CALL) */}
+
       <main
         className={`messages-page-main ${principalSeparador === 'chat' && !ativoParticipante ? 'messages-page-sidebar-2' : 'messages-page-sidebar-3'}`}
       >
@@ -894,7 +891,7 @@ export const MensagensPagina = () => {
             />
           ) : (
             <div className="messages-page-panel-17">
-              {/* Conversa Header */}
+
               <header className="messages-page-header">
                 <div className="messages-page-panel-19">
                   <button
@@ -937,7 +934,7 @@ export const MensagensPagina = () => {
                 </div>
 
                 <div className="messages-page-panel-22">
-                  {/* Pin Peer Botao */}
+
                   <button
                     onClick={(evento) => alternarAfixarParticipante(ativoParticipante.id, evento)}
                     className={`messages-page-button-18 ${afixadoParticipanteIds.includes(ativoParticipante.id) ? 'messages-page-button-19' : 'messages-page-button-20'}`}
@@ -993,7 +990,7 @@ export const MensagensPagina = () => {
                 </div>
               </header>
 
-              {/* Messages Scroll Area */}
+
               <div className="messages-page-panel-23 custom-scrollbar">
                 {mensagens.length === 0 ? (
                   <div className="messages-page-panel-24">
@@ -1050,7 +1047,7 @@ export const MensagensPagina = () => {
                               })}
                             </span>
 
-                            {/* Indica se a mensagem enviada já foi lida. */}
+
                             {isMe &&
                               mostrarLerReceipts &&
                               (isSeen ? (
@@ -1078,7 +1075,7 @@ export const MensagensPagina = () => {
                 <div ref={mensagensTerminarRef} />
               </div>
 
-              {/* Message Input Form */}
+
               <form
                 onSubmit={tratarEnviarMensagem}
                 className="messages-page-form pb-safe"

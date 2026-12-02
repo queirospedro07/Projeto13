@@ -48,28 +48,24 @@ const Perfil = {
     return executar(
       `UPDATE perfis SET
           titulo_perfil = CASE WHEN $1 = 1 THEN $2 ELSE titulo_perfil END,
-          github = CASE WHEN $3 = 1 THEN $4 ELSE github END,
-          linkedin = CASE WHEN $5 = 1 THEN $6 ELSE linkedin END,
-          website = CASE WHEN $7 = 1 THEN $8 ELSE website END,
-          url_banner = CASE WHEN $9 = 1 THEN $10 ELSE url_banner END,
-          preferencia_tema = COALESCE($11, preferencia_tema),
-          e_publico = COALESCE($12, e_publico),
-          mostrar_biografia = COALESCE($13, mostrar_biografia),
-          mostrar_localizacao = COALESCE($14, mostrar_localizacao),
-          mostrar_redes_sociais = COALESCE($15, mostrar_redes_sociais),
-          mostrar_estatisticas = COALESCE($16, mostrar_estatisticas),
-          mostrar_cursos = COALESCE($17, mostrar_cursos)
-          WHERE id_utilizador = $18`,
+          url_banner = CASE WHEN $3 = 1 THEN $4 ELSE url_banner END,
+          preferencia_tema = COALESCE($5, preferencia_tema),
+          e_publico = COALESCE($6, e_publico),
+          mostrar_biografia = COALESCE($7, mostrar_biografia),
+          mostrar_localizacao = COALESCE($8, mostrar_localizacao),
+          mostrar_redes_sociais = COALESCE($9, mostrar_redes_sociais),
+          mostrar_estatisticas = COALESCE($10, mostrar_estatisticas),
+          mostrar_cursos = COALESCE($11, mostrar_cursos)
+          WHERE id_utilizador = $12`,
       parametros,
     );
   },
   inserirPerfis(parametros = []) {
     return executar(
       `INSERT INTO perfis
-          (id, id_utilizador, titulo_perfil, github, linkedin,
-           website, url_banner, preferencia_tema,
+          (id, id_utilizador, titulo_perfil, url_banner, preferencia_tema,
            e_publico, mostrar_biografia, mostrar_localizacao, mostrar_redes_sociais, mostrar_estatisticas, mostrar_cursos)
-          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)`,
+          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
       parametros,
     );
   },

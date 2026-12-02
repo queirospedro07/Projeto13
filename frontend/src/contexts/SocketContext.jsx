@@ -24,12 +24,13 @@ export const FornecedorSocket = ({ children: conteudoFilho }) => {
     if (!utilizador?.id || !token) {
       definirSocket(null);
       definirIsConnected(false);
+      definirOnlineUtilizadoresListar([]);
 
       return undefined;
     }
 
-    const ambienteSocketUrl = import.meta.env?.VITE_SOCKET_URL || import.meta.env?.VITE_API_URL;
-    let socketServidorUrl = ambienteSocketUrl
+    const ambienteSocketUrl = import.meta.env?.VITE_SOCKET_URL?.trim() || import.meta.env?.VITE_API_URL?.trim();
+    const socketServidorUrl = ambienteSocketUrl
       ? ambienteSocketUrl.replace(/\/api\/?$/, '').replace(/\/$/, '')
       : window.location.origin;
 
@@ -37,6 +38,7 @@ export const FornecedorSocket = ({ children: conteudoFilho }) => {
 
     const novoSocket = io(socketServidorUrl, {
       transports: ['websocket', 'polling'],
+      tryAllTransports: true,
       auth: {
         token,
       },

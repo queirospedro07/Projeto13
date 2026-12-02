@@ -1,3 +1,5 @@
+const { consultarUm } = require('../database/connection.js');
+
 function validarAmbienteProducao(ambiente) {
   const erros = [];
   if (ambiente.NODE_ENV !== 'production') {
@@ -69,4 +71,14 @@ function validarAmbienteProducao(ambiente) {
   return erros;
 }
 
+async function verificarContasProducao() {
+  const contaDemo = await consultarUm("SELECT 1 FROM utilizadores WHERE id LIKE 'demo-%' LIMIT 1");
+  if (contaDemo) {
+    throw new Error(
+      'Existem contas de demonstração. Use uma base de produção limpa ou reveja essas contas antes da publicação.',
+    );
+  }
+}
+
 exports.validarAmbienteProducao = validarAmbienteProducao;
+exports.verificarContasProducao = verificarContasProducao;

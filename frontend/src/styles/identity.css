@@ -1,21 +1,15 @@
-/* Identidade comum: superfícies neutras e destaques azuis. */
 @layer overrides {
   :root {
     --interface-fonte: 'NexoFont', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    --interface-azul: #2563eb;
-    --interface-hover: #1d4ed8;
-    --interface-selecao: #eff6ff;
-    --interface-destaque: #1d4ed8;
+    --interface-azul: #0063ee;
+    --interface-hover: #0053ca;
+    --interface-selecao: #eef5ff;
+    --interface-destaque: #0057d1;
     --interface-superficie: #fff;
-    --interface-linha: #e4e7ec;
-    --interface-texto: #202630;
-  }
-  :root.dark {
-    --interface-selecao: #192b46;
-    --interface-destaque: #93c5fd;
-    --interface-superficie: #191b20;
-    --interface-linha: #30343d;
-    --interface-texto: #edf0f5;
+    --interface-linha: #dce1e9;
+    --interface-texto: #0f172a;
+    --interface-secundario: #4e5868;
+    --interface-fundo-suave: #f6f8fc;
   }
   :root .interface-interna,
   :root .area-gestao {
@@ -23,6 +17,23 @@
     --gestao-azul: var(--interface-azul);
     --gestao-azul-suave: var(--interface-selecao);
     font-family: var(--interface-fonte);
+  }
+  :root .app-layout-panel.interface-interna {
+    background: var(--interface-superficie);
+    color: var(--interface-texto);
+  }
+  .interface-interna > .navbar-header {
+    background: var(--interface-superficie);
+  }
+  .interface-interna > .navbar-header .navbar-link-3 {
+    border-color: var(--interface-azul);
+    background: var(--interface-azul);
+    color: #fff;
+  }
+  .interface-interna > .navbar-header .navbar-link-3:hover {
+    border-color: var(--interface-hover);
+    background: var(--interface-hover);
+    color: #fff;
   }
   :root
     :is(.interface-interna, .modal-panel-4, .course-enroll-modal-panel-4)
@@ -144,14 +155,10 @@
     transition: none;
   }
 }
-
-/* Controlos próprios das páginas, alinhados com os componentes comuns. */
 @layer overrides {
   :root
     :is(.interface-interna, .modal-panel-4, .course-enroll-modal-panel-4)
     :is(
-      .login-button,
-      .register-button,
       .search-results-page-button,
       .dashboard-button,
       .dashboard-button-3,
@@ -177,8 +184,6 @@
   :root
     :is(.interface-interna, .modal-panel-4, .course-enroll-modal-panel-4)
     :is(
-      .login-button,
-      .register-button,
       .search-results-page-button,
       .dashboard-button,
       .dashboard-button-3,
@@ -211,7 +216,6 @@
       .settings-page-button-2,
       .course-builder-button-13,
       .space-chat-button-4,
-      .help-center-tabs button[aria-current='page'],
       .help-center-filters button[aria-pressed='true']
     ) {
     background: var(--interface-selecao);
@@ -240,8 +244,6 @@
   :root
     .interface-interna
     :is(
-      .login-panel-5,
-      .register-panel-5,
       .course-builder-card,
       .course-builder-card-2,
       .course-builder-card-3,
@@ -256,13 +258,9 @@
   :root
     .interface-interna
     :is(
-      .login-heading,
-      .register-heading,
       .forgot-password-heading,
       .reset-password-title,
-      .search-results-page-title,
-      .terms-page-title,
-      .privacy-policy-page-title
+      .search-results-page-title
     ) {
     font-size: clamp(24px, 2.2vw, 30px);
     font-weight: 600;
@@ -287,31 +285,7 @@
     font-weight: 500;
     font-size: 13px;
   }
-  :root .interface-interna .help-center-heading {
-    background: var(--interface-superficie);
-    border-radius: 10px;
-    padding: clamp(20px, 4vw, 36px);
-  }
-  :root .interface-interna .help-center h1 {
-    font-size: clamp(26px, 3vw, 34px);
-    font-weight: 600;
-    letter-spacing: -0.025em;
-  }
-  :root .interface-interna .help-center-eyebrow {
-    letter-spacing: 0;
-    font-weight: 500;
-  }
-  @media (max-width: 640px) {
-    :root .interface-interna :is(.help-center, .terms-page-panel, .privacy-policy-page-panel) {
-      padding-inline: 16px;
-    }
-    :root .interface-interna :is(.help-center-tabs, .help-center-actions) {
-      flex-wrap: wrap;
-    }
-  }
 }
-
-/* Evita zoom automático nos campos e mantém alvos de toque confortáveis. */
 @layer overrides {
   @media (pointer: coarse) {
     :root
@@ -329,8 +303,6 @@
     :root
       :is(.interface-interna, .modal-panel-4, .course-enroll-modal-panel-4)
       :is(
-        .login-button,
-        .register-button,
         .search-results-page-button,
         .button-base-styles,
         .custom-select-trigger
@@ -339,14 +311,9 @@
     }
   }
 }
-
-/* Páginas internas: mesmos acabamentos, sem alterar a página inicial. */
 @layer overrides {
   :root {
     --interface-foco: #858f9e;
-  }
-  :root.dark {
-    --interface-foco: #98a2b3;
   }
   :root
     :is(.interface-interna, .modal-panel-4, .course-enroll-modal-panel-4)
@@ -371,9 +338,7 @@
     --nexo-scale-y: 1;
     transition-property: opacity;
   }
-  :root
-    .interface-interna
-    :is(.dashboard-panel-23, .dashboard-panel-31, .discover-spaces-panel-15):hover {
+  :root .interface-interna .discover-spaces-panel-15:hover {
     transform: none;
     box-shadow: none;
     border-color: var(--interface-foco);
@@ -381,10 +346,6 @@
   :root
     .interface-interna
     :is(
-      .dashboard-panel-6,
-      .dashboard-panel-13,
-      .dashboard-panel-23,
-      .dashboard-panel-31,
       .library-page-panel-12,
       .discover-spaces-panel-15,
       .course-details-panel-13,
@@ -491,16 +452,10 @@
     background: var(--interface-hover);
   }
 }
-
-/* Campos ativos: apenas mudança de fundo, sem contorno ou sublinhado. */
 @layer overrides {
   :root {
     --campo-ativo-fundo: #eef0f3;
     --campo-ativo-linha: #64748b;
-  }
-  :root.dark {
-    --campo-ativo-fundo: #2b2e36;
-    --campo-ativo-linha: #a8b3c4;
   }
   :root
     :is(.interface-interna, .modal-panel-4, .course-enroll-modal-panel-4)

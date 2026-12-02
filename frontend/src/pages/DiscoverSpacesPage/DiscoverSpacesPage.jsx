@@ -123,7 +123,7 @@ export const DescobrirEspacosPagina = () => {
         <div>
           <h1 className="discover-spaces-title">Catálogo de cursos</h1>
           <p className="discover-spaces-description">
-            Cursos estruturados com opção de comunidade interativa ou auto-estudo individual.
+            Escolhe um curso para estudares ao teu ritmo ou em conjunto com a comunidade.
           </p>
         </div>
 
@@ -251,7 +251,7 @@ export const DescobrirEspacosPagina = () => {
         </div>
       )}
 
-      {/* Janela de confirmação de matrícula / compra */}
+
       <CursoInscreverJanela
         isOpen={Boolean(enrollingCurso)}
         course={enrollingCurso}

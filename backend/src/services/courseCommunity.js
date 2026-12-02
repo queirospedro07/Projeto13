@@ -27,8 +27,8 @@ async function garantirCursoCommunity(utilizador, cursoId) {
     const agora = new Date().toISOString();
 
     await executar(
-      `INSERT INTO espacos (id,nome,slug,descricao,url_icone,url_banner,e_privado,categoria,id_proprietario,total_membros,criado_em)
-       VALUES ($1,$2,$3,$4,$5,$6,1,$7,$8,1,$9)`,
+      `INSERT INTO espacos (id,nome,slug,descricao,url_icone,url_banner,e_privado,categoria,id_proprietario,criado_em)
+       VALUES ($1,$2,$3,$4,$5,$6,true,$7,$8,$9)`,
       [
         espacoId,
         `Comunidade ${curso.title}`,

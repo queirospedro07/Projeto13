@@ -1,5 +1,3 @@
-/* Styles for ChamadaPalco. */
-
 @layer components {
   .call-stage-video {
     height: 100%;
@@ -42,13 +40,6 @@
     color: rgb(28 28 28 / var(--nexo-text-opacity, 1));
   }
 
-  .call-stage-panel:is(.dark *) {
-    --nexo-bg-opacity: 1;
-    background-color: rgb(9 10 15 / var(--nexo-bg-opacity, 1));
-    --nexo-text-opacity: 1;
-    color: rgb(243 243 243 / var(--nexo-text-opacity, 1));
-  }
-
   .call-stage-panel-2 {
     position: relative;
     inset: auto;
@@ -65,13 +56,6 @@
     font-family: var(--font-sans);
     --nexo-text-opacity: 1;
     color: rgb(28 28 28 / var(--nexo-text-opacity, 1));
-  }
-
-  .call-stage-panel-2:is(.dark *) {
-    --nexo-bg-opacity: 1;
-    background-color: rgb(9 10 15 / var(--nexo-bg-opacity, 1));
-    --nexo-text-opacity: 1;
-    color: rgb(243 243 243 / var(--nexo-text-opacity, 1));
   }
 
   .call-stage-panel-3 {
@@ -162,11 +146,6 @@
       var(--nexo-backdrop-sepia);
   }
 
-  .call-stage-header:is(.dark *) {
-    border-color: rgb(255 255 255 / 0.05);
-    background-color: rgb(9 10 15 / 0.9);
-  }
-
   @media (min-width: 640px) {
     .call-stage-header {
       padding-left: 1.25rem;
@@ -209,11 +188,6 @@
     color: rgb(28 28 28 / var(--nexo-text-opacity, 1));
   }
 
-  .call-stage-heading:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(255 255 255 / var(--nexo-text-opacity, 1));
-  }
-
   @media (min-width: 640px) {
     .call-stage-heading {
       max-width: 28rem;
@@ -238,11 +212,6 @@
     font-weight: 600;
     --nexo-text-opacity: 1;
     color: rgb(180 83 9 / var(--nexo-text-opacity, 1));
-  }
-
-  .call-stage-label-2:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(252 211 77 / var(--nexo-text-opacity, 1));
   }
 
   @media (min-width: 640px) {
@@ -287,13 +256,6 @@
     color: rgb(82 82 82 / var(--nexo-text-opacity, 1));
   }
 
-  .call-stage-panel-7:is(.dark *) {
-    border-color: rgb(255 255 255 / 0.05);
-    background-color: rgb(255 255 255 / 0.05);
-    --nexo-text-opacity: 1;
-    color: rgb(150 150 150 / var(--nexo-text-opacity, 1));
-  }
-
   @media (min-width: 360px) {
     .call-stage-panel-7 {
       display: block;
@@ -328,13 +290,6 @@
     color: rgb(64 64 64 / var(--nexo-text-opacity, 1));
   }
 
-  .call-stage-panel-8:is(.dark *) {
-    border-color: rgb(255 255 255 / 0.05);
-    background-color: rgb(255 255 255 / 0.05);
-    --nexo-text-opacity: 1;
-    color: rgb(212 212 212 / var(--nexo-text-opacity, 1));
-  }
-
   @media (min-width: 640px) {
     .call-stage-panel-8 {
       padding-left: 0.625rem;
@@ -349,11 +304,6 @@
     width: 0.875rem;
     --nexo-text-opacity: 1;
     color: rgb(115 115 115 / var(--nexo-text-opacity, 1));
-  }
-
-  .call-stage-users:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(150 150 150 / var(--nexo-text-opacity, 1));
   }
 
   .call-stage-button-2 {
@@ -372,17 +322,6 @@
     background-color: rgb(229 229 229 / 0.6);
     --nexo-text-opacity: 1;
     color: rgb(28 28 28 / var(--nexo-text-opacity, 1));
-  }
-
-  .call-stage-button-2:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(150 150 150 / var(--nexo-text-opacity, 1));
-  }
-
-  .call-stage-button-2:hover:is(.dark *) {
-    background-color: rgb(255 255 255 / 0.05);
-    --nexo-text-opacity: 1;
-    color: rgb(255 255 255 / var(--nexo-text-opacity, 1));
   }
 
   @media (min-width: 360px) {
@@ -429,11 +368,6 @@
       scaleX(var(--nexo-scale-x)) scaleY(var(--nexo-scale-y));
   }
 
-  .call-stage-button-3:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(251 113 133 / var(--nexo-text-opacity, 1));
-  }
-
   @media (min-width: 640px) {
     .call-stage-button-3 {
       display: none;
@@ -463,11 +397,6 @@
     padding-bottom: 0.5rem;
   }
 
-  .call-stage-panel-9:is(.dark *) {
-    border-color: rgb(255 255 255 / 0.05);
-    background-color: rgb(18 18 18 / 0.4);
-  }
-
   .call-stage-label-3 {
     margin-right: 0.25rem;
     display: flex;
@@ -481,21 +410,11 @@
     color: rgb(82 82 82 / var(--nexo-text-opacity, 1));
   }
 
-  .call-stage-label-3:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(150 150 150 / var(--nexo-text-opacity, 1));
-  }
-
   .call-stage-monitor {
     height: 0.875rem;
     width: 0.875rem;
     --nexo-text-opacity: 1;
     color: rgb(59 130 246 / var(--nexo-text-opacity, 1));
-  }
-
-  .call-stage-monitor:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(96 165 250 / var(--nexo-text-opacity, 1));
   }
 
   .call-stage-button-4 {
@@ -546,19 +465,6 @@
     background-color: rgb(243 243 243 / var(--nexo-bg-opacity, 1));
     --nexo-text-opacity: 1;
     color: rgb(28 28 28 / var(--nexo-text-opacity, 1));
-  }
-
-  .call-stage-button-6:is(.dark *) {
-    border-color: rgb(255 255 255 / 0.05);
-    background-color: rgb(255 255 255 / 0.05);
-    --nexo-text-opacity: 1;
-    color: rgb(212 212 212 / var(--nexo-text-opacity, 1));
-  }
-
-  .call-stage-button-6:hover:is(.dark *) {
-    background-color: rgb(255 255 255 / 0.1);
-    --nexo-text-opacity: 1;
-    color: rgb(255 255 255 / var(--nexo-text-opacity, 1));
   }
 
   .call-stage-check {
@@ -617,18 +523,6 @@
     color: rgb(28 28 28 / var(--nexo-text-opacity, 1));
   }
 
-  .call-stage-button-9:is(.dark *) {
-    border-color: rgb(255 255 255 / 0.05);
-    background-color: rgb(255 255 255 / 0.05);
-    --nexo-text-opacity: 1;
-    color: rgb(212 212 212 / var(--nexo-text-opacity, 1));
-  }
-
-  .call-stage-button-9:hover:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(255 255 255 / var(--nexo-text-opacity, 1));
-  }
-
   .call-stage-main {
     position: relative;
     display: flex;
@@ -678,10 +572,6 @@
     box-shadow:
       var(--nexo-ring-offset-shadow, 0 0 #0000), var(--nexo-ring-shadow, 0 0 #0000),
       var(--nexo-shadow);
-  }
-
-  .call-stage-panel-12:is(.dark *) {
-    border-color: rgb(255 255 255 / 0.1);
   }
 
   .call-stage-panel-13 {
@@ -820,12 +710,6 @@
       var(--nexo-shadow);
   }
 
-  .call-stage-panel-16:is(.dark *) {
-    border-color: rgb(255 255 255 / 0.1);
-    --nexo-bg-opacity: 1;
-    background-color: rgb(24 24 27 / var(--nexo-bg-opacity, 1));
-  }
-
   .call-stage-panel-17 {
     pointer-events: none;
     position: absolute;
@@ -891,15 +775,6 @@
     background-color: rgb(250 250 250 / var(--nexo-bg-opacity, 1));
   }
 
-  .call-stage-panel-18:is(.dark *) {
-    border-color: rgb(255 255 255 / 0.05);
-    background-color: rgb(255 255 255 / 0.05);
-  }
-
-  .call-stage-panel-18:hover:is(.dark *) {
-    background-color: rgb(255 255 255 / 0.1);
-  }
-
   .call-stage-panel-19 {
     display: flex;
     min-width: 0px;
@@ -924,11 +799,6 @@
     color: rgb(41 41 41 / var(--nexo-text-opacity, 1));
   }
 
-  .call-stage-label-5:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(229 229 229 / var(--nexo-text-opacity, 1));
-  }
-
   .call-stage-label-6 {
     height: 0.5rem;
     width: 0.5rem;
@@ -947,11 +817,6 @@
     font-weight: 450;
     --nexo-text-opacity: 1;
     color: rgb(244 63 94 / var(--nexo-text-opacity, 1));
-  }
-
-  .call-stage-label-7:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(251 113 133 / var(--nexo-text-opacity, 1));
   }
 
   .call-stage-headphone-off {
@@ -1037,15 +902,6 @@
     transition-duration: 200ms;
   }
 
-  .call-stage-panel-27:is(.dark *) {
-    background-color: rgb(24 24 27 / 0.9);
-    --nexo-shadow: 0 0 #0000;
-    --nexo-shadow-colored: 0 0 #0000;
-    box-shadow:
-      var(--nexo-ring-offset-shadow, 0 0 #0000), var(--nexo-ring-shadow, 0 0 #0000),
-      var(--nexo-shadow);
-  }
-
   .call-stage-panel-28 {
     border-color: rgb(16 185 129 / 0.8);
     --nexo-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
@@ -1075,14 +931,6 @@
     border-color: rgb(212 212 212 / var(--nexo-border-opacity, 1));
   }
 
-  .call-stage-panel-29:is(.dark *) {
-    border-color: rgb(255 255 255 / 0.1);
-  }
-
-  .call-stage-panel-29:hover:is(.dark *) {
-    border-color: rgb(255 255 255 / 0.2);
-  }
-
   .call-stage-panel-30 {
     display: flex;
     flex-direction: column;
@@ -1103,10 +951,6 @@
       var(--nexo-ring-offset-shadow), var(--nexo-ring-shadow), var(--nexo-shadow, 0 0 #0000);
     --nexo-ring-opacity: 1;
     --nexo-ring-color: rgb(229 229 229 / var(--nexo-ring-opacity, 1));
-  }
-
-  .call-stage-avatar:is(.dark *) {
-    --nexo-ring-color: rgb(255 255 255 / 0.1);
   }
 
   .call-stage-label-8 {
@@ -1155,11 +999,6 @@
     letter-spacing: -0.025em;
     --nexo-text-opacity: 1;
     color: rgb(41 41 41 / var(--nexo-text-opacity, 1));
-  }
-
-  .call-stage-label-10:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(229 229 229 / var(--nexo-text-opacity, 1));
   }
 
   .call-stage-button-11 {
@@ -1244,13 +1083,6 @@
       var(--nexo-backdrop-sepia);
   }
 
-  .call-stage-panel-33:is(.dark *) {
-    border-color: rgb(255 255 255 / 0.1);
-    background-color: rgb(18 18 18 / 0.75);
-    --nexo-text-opacity: 1;
-    color: rgb(255 255 255 / var(--nexo-text-opacity, 1));
-  }
-
   .call-stage-label-11 {
     max-width: 140px;
     overflow: hidden;
@@ -1325,13 +1157,6 @@
     color: rgb(64 64 64 / var(--nexo-text-opacity, 1));
   }
 
-  .call-stage-panel-38:is(.dark *) {
-    border-color: rgb(255 255 255 / 0.1);
-    background-color: rgb(18 18 18 / 0.6);
-    --nexo-text-opacity: 1;
-    color: rgb(212 212 212 / var(--nexo-text-opacity, 1));
-  }
-
   .call-stage-mic {
     height: 0.875rem;
     width: 0.875rem;
@@ -1359,12 +1184,6 @@
       var(--nexo-shadow);
   }
 
-  .call-stage-sidebar:is(.dark *) {
-    border-color: rgb(255 255 255 / 0.1);
-    --nexo-bg-opacity: 1;
-    background-color: rgb(9 9 11 / var(--nexo-bg-opacity, 1));
-  }
-
   @media (min-width: 640px) {
     .call-stage-sidebar {
       position: static;
@@ -1386,10 +1205,6 @@
     padding-left: 0.75rem;
     padding-right: 0.75rem;
     padding-top: env(safe-area-inset-top);
-  }
-
-  .call-stage-panel-39:is(.dark *) {
-    border-color: rgb(255 255 255 / 0.1);
   }
 
   @media (min-width: 640px) {
@@ -1432,15 +1247,6 @@
     background-color: rgb(243 243 243 / var(--nexo-bg-opacity, 1));
   }
 
-  .call-stage-button-12:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(212 212 212 / var(--nexo-text-opacity, 1));
-  }
-
-  .call-stage-button-12:hover:is(.dark *) {
-    background-color: rgb(255 255 255 / 0.05);
-  }
-
   .call-stage-x {
     height: 1.25rem;
     width: 1.25rem;
@@ -1467,11 +1273,6 @@
     letter-spacing: 0.05em;
     --nexo-text-opacity: 1;
     color: rgb(41 41 41 / var(--nexo-text-opacity, 1));
-  }
-
-  .call-stage-subheading:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(212 212 212 / var(--nexo-text-opacity, 1));
   }
 
   .call-stage-panel-41 {
@@ -1533,12 +1334,6 @@
     background-color: rgb(229 229 229 / var(--nexo-bg-opacity, 1));
   }
 
-  .call-stage-button-15:is(.dark *) {
-    background-color: rgb(255 255 255 / 0.1);
-    --nexo-text-opacity: 1;
-    color: rgb(229 229 229 / var(--nexo-text-opacity, 1));
-  }
-
   .call-stage-mic-off-2 {
     height: 1rem;
     width: 1rem;
@@ -1558,11 +1353,6 @@
     width: 1rem;
     --nexo-text-opacity: 1;
     color: rgb(82 82 82 / var(--nexo-text-opacity, 1));
-  }
-
-  .call-stage-headphones:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(212 212 212 / var(--nexo-text-opacity, 1));
   }
 
   .call-stage-button-16 {
@@ -1673,11 +1463,6 @@
     color: rgb(115 115 115 / var(--nexo-text-opacity, 1));
   }
 
-  .call-stage-panel-45:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(150 150 150 / var(--nexo-text-opacity, 1));
-  }
-
   .call-stage-panel-46 {
     margin-bottom: 0.125rem;
     display: flex;
@@ -1691,20 +1476,10 @@
     color: rgb(37 99 235 / var(--nexo-text-opacity, 1));
   }
 
-  .call-stage-label-14:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(96 165 250 / var(--nexo-text-opacity, 1));
-  }
-
   .call-stage-label-15 {
     font-size: 10px;
     --nexo-text-opacity: 1;
     color: rgb(150 150 150 / var(--nexo-text-opacity, 1));
-  }
-
-  .call-stage-label-15:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(115 115 115 / var(--nexo-text-opacity, 1));
   }
 
   .call-stage-description {
@@ -1719,12 +1494,6 @@
     color: rgb(115 115 115 / var(--nexo-text-opacity, 1));
   }
 
-  .call-stage-description-2:is(.dark *) {
-    background-color: rgb(255 255 255 / 0.05);
-    --nexo-text-opacity: 1;
-    color: rgb(150 150 150 / var(--nexo-text-opacity, 1));
-  }
-
   .call-stage-description-3 {
     border-width: 1px;
     --nexo-border-opacity: 1;
@@ -1733,14 +1502,6 @@
     background-color: rgb(243 243 243 / var(--nexo-bg-opacity, 1));
     --nexo-text-opacity: 1;
     color: rgb(41 41 41 / var(--nexo-text-opacity, 1));
-  }
-
-  .call-stage-description-3:is(.dark *) {
-    border-color: rgb(255 255 255 / 0.05);
-    --nexo-bg-opacity: 1;
-    background-color: rgb(24 24 27 / var(--nexo-bg-opacity, 1));
-    --nexo-text-opacity: 1;
-    color: rgb(229 229 229 / var(--nexo-text-opacity, 1));
   }
 
   .call-stage-form {
@@ -1753,12 +1514,6 @@
     background-color: rgb(255 255 255 / var(--nexo-bg-opacity, 1));
     padding: 0.75rem;
     padding-bottom: max(0.75rem, calc(env(safe-area-inset-bottom) + 0.5rem));
-  }
-
-  .call-stage-form:is(.dark *) {
-    border-color: rgb(255 255 255 / 0.1);
-    --nexo-bg-opacity: 1;
-    background-color: rgb(9 9 11 / var(--nexo-bg-opacity, 1));
   }
 
   .call-stage-field {
@@ -1789,19 +1544,6 @@
     border-color: rgb(59 130 246 / var(--nexo-border-opacity, 1));
     outline: 2px solid transparent;
     outline-offset: 2px;
-  }
-
-  .call-stage-field:is(.dark *) {
-    border-color: rgb(255 255 255 / 0.1);
-    --nexo-bg-opacity: 1;
-    background-color: rgb(24 24 27 / var(--nexo-bg-opacity, 1));
-    --nexo-text-opacity: 1;
-    color: rgb(255 255 255 / var(--nexo-text-opacity, 1));
-  }
-
-  .call-stage-field:is(.dark *)::placeholder {
-    --nexo-text-opacity: 1;
-    color: rgb(115 115 115 / var(--nexo-text-opacity, 1));
   }
 
   .call-stage-button-18 {
@@ -1871,11 +1613,6 @@
     padding: 0.625rem;
   }
 
-  .call-stage-panel-48:is(.dark *) {
-    border-color: rgb(255 255 255 / 0.05);
-    background-color: rgb(24 24 27 / 0.6);
-  }
-
   .call-stage-panel-49 {
     display: flex;
     align-items: center;
@@ -1890,21 +1627,11 @@
     color: rgb(28 28 28 / var(--nexo-text-opacity, 1));
   }
 
-  .call-stage-description-4:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(255 255 255 / var(--nexo-text-opacity, 1));
-  }
-
   .call-stage-description-5 {
     font-size: 10px;
     text-transform: capitalize;
     --nexo-text-opacity: 1;
     color: rgb(115 115 115 / var(--nexo-text-opacity, 1));
-  }
-
-  .call-stage-description-5:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(150 150 150 / var(--nexo-text-opacity, 1));
   }
 
   .call-stage-panel-50 {
@@ -1951,11 +1678,6 @@
       var(--nexo-backdrop-sepia);
   }
 
-  .call-stage-footer:is(.dark *) {
-    border-color: rgb(255 255 255 / 0.1);
-    background-color: rgb(9 10 15 / 0.95);
-  }
-
   @media (min-width: 640px) {
     .call-stage-footer {
       padding-left: 1.5rem;
@@ -1997,11 +1719,6 @@
       var(--nexo-backdrop-contrast) var(--nexo-backdrop-grayscale) var(--nexo-backdrop-hue-rotate)
       var(--nexo-backdrop-invert) var(--nexo-backdrop-opacity) var(--nexo-backdrop-saturate)
       var(--nexo-backdrop-sepia);
-  }
-
-  .call-stage-panel-51:is(.dark *) {
-    border-color: rgb(255 255 255 / 0.1);
-    background-color: rgb(24 24 27 / 0.9);
   }
 
   @media (min-width: 640px) {
@@ -2084,19 +1801,6 @@
     color: rgb(28 28 28 / var(--nexo-text-opacity, 1));
   }
 
-  .call-stage-button-21:is(.dark *) {
-    border-color: rgb(255 255 255 / 0.05);
-    background-color: rgb(255 255 255 / 0.1);
-    --nexo-text-opacity: 1;
-    color: rgb(229 229 229 / var(--nexo-text-opacity, 1));
-  }
-
-  .call-stage-button-21:hover:is(.dark *) {
-    background-color: rgb(255 255 255 / 0.15);
-    --nexo-text-opacity: 1;
-    color: rgb(255 255 255 / var(--nexo-text-opacity, 1));
-  }
-
   .call-stage-mic-off-3 {
     height: 1.25rem;
     width: 1.25rem;
@@ -2116,11 +1820,6 @@
     width: 1.25rem;
     --nexo-text-opacity: 1;
     color: rgb(82 82 82 / var(--nexo-text-opacity, 1));
-  }
-
-  .call-stage-headphones-2:is(.dark *) {
-    --nexo-text-opacity: 1;
-    color: rgb(212 212 212 / var(--nexo-text-opacity, 1));
   }
 
   .call-stage-button-22 {
@@ -2214,10 +1913,6 @@
     background-color: rgb(229 229 229 / var(--nexo-bg-opacity, 1));
   }
 
-  .call-stage-panel-52:is(.dark *) {
-    background-color: rgb(255 255 255 / 0.1);
-  }
-
   @media (min-width: 640px) {
     .call-stage-panel-52 {
       display: block;
@@ -2281,19 +1976,6 @@
     color: rgb(28 28 28 / var(--nexo-text-opacity, 1));
   }
 
-  .call-stage-button-27:is(.dark *) {
-    border-color: rgb(255 255 255 / 0.05);
-    background-color: rgb(255 255 255 / 0.1);
-    --nexo-text-opacity: 1;
-    color: rgb(150 150 150 / var(--nexo-text-opacity, 1));
-  }
-
-  .call-stage-button-27:hover:is(.dark *) {
-    background-color: rgb(255 255 255 / 0.15);
-    --nexo-text-opacity: 1;
-    color: rgb(255 255 255 / var(--nexo-text-opacity, 1));
-  }
-
   .call-stage-label-16 {
     position: absolute;
     top: -0.25rem;
@@ -2311,11 +1993,6 @@
       var(--nexo-ring-offset-shadow), var(--nexo-ring-shadow), var(--nexo-shadow, 0 0 #0000);
     --nexo-ring-opacity: 1;
     --nexo-ring-color: rgb(255 255 255 / var(--nexo-ring-opacity, 1));
-  }
-
-  .call-stage-label-16:is(.dark *) {
-    --nexo-ring-opacity: 1;
-    --nexo-ring-color: rgb(24 24 27 / var(--nexo-ring-opacity, 1));
   }
 
   .call-stage-button-28 {
@@ -2370,13 +2047,6 @@
     font-weight: 600;
     --nexo-text-opacity: 1;
     color: rgb(255 255 255 / var(--nexo-text-opacity, 1));
-  }
-
-  .call-stage-label-17:is(.dark *) {
-    --nexo-bg-opacity: 1;
-    background-color: rgb(212 212 212 / var(--nexo-bg-opacity, 1));
-    --nexo-text-opacity: 1;
-    color: rgb(28 28 28 / var(--nexo-text-opacity, 1));
   }
 
   .call-stage-button-29 {
@@ -2457,124 +2127,7 @@
   }
 }
 
-/* Theme and shared surface adjustments. */
-
 @layer overrides {
-  html.dark .call-stage-button,
-  html.dark .call-stage-button-6,
-  html.dark .call-stage-button-9,
-  html.dark .call-stage-panel-18,
-  html.dark .call-stage-panel-27,
-  html.dark .call-stage-sidebar,
-  html.dark .call-stage-form,
-  html.dark .call-stage-button-21,
-  html.dark .call-stage-button-27 {
-    background-color: #1a1a1a;
-  }
-
-  html.dark .call-stage-field,
-  html.dark .call-stage-panel-48 {
-    background-color: #121212;
-  }
-
-  html.dark .call-stage-panel,
-  html.dark .call-stage-panel-2,
-  html.dark .call-stage-button-15,
-  html.dark .call-stage-description-2,
-  html.dark .call-stage-description-3,
-  html.dark .call-stage-panel-51 {
-    background-color: #232323;
-  }
-
-  html.dark .call-stage-panel-52 {
-    background-color: #2b2b2b;
-  }
-
-  html.dark .call-stage-header,
-  html.dark .call-stage-panel-7,
-  html.dark .call-stage-panel-8,
-  html.dark .call-stage-panel-9,
-  html.dark .call-stage-panel-18,
-  html.dark .call-stage-panel-29,
-  html.dark .call-stage-panel-33,
-  html.dark .call-stage-panel-38,
-  html.dark .call-stage-sidebar,
-  html.dark .call-stage-panel-39,
-  html.dark .call-stage-description-3,
-  html.dark .call-stage-form,
-  html.dark .call-stage-field,
-  html.dark .call-stage-panel-48,
-  html.dark .call-stage-button-6,
-  html.dark .call-stage-button-9,
-  html.dark .call-stage-panel-12,
-  html.dark .call-stage-panel-16 {
-    border-color: #333333;
-  }
-
-  html.dark .call-stage-panel,
-  html.dark .call-stage-panel-2,
-  html.dark .call-stage-heading,
-  html.dark .call-stage-panel-33,
-  html.dark .call-stage-field,
-  html.dark .call-stage-description-4,
-  html.dark .call-stage-label-5,
-  html.dark .call-stage-label-10,
-  html.dark .call-stage-subheading,
-  html.dark .call-stage-description-3 {
-    color: #ffffff;
-  }
-
-  html.dark .call-stage-panel-8,
-  html.dark .call-stage-button-6,
-  html.dark .call-stage-button-9,
-  html.dark .call-stage-panel-38,
-  html.dark .call-stage-button-15,
-  html.dark .call-stage-button-21,
-  html.dark .call-stage-panel-7,
-  html.dark .call-stage-label-3,
-  html.dark .call-stage-button-12,
-  html.dark .call-stage-headphones,
-  html.dark .call-stage-headphones-2,
-  html.dark .call-stage-button-27 {
-    color: #a1a1aa;
-  }
-
-  html.dark .call-stage-users,
-  html.dark .call-stage-button-2,
-  html.dark .call-stage-panel-45,
-  html.dark .call-stage-description-2,
-  html.dark .call-stage-description-5,
-  html.dark .call-stage-video-off,
-  html.dark .call-stage-label-15,
-  html.dark .call-stage-panel-50,
-  html.dark .call-stage-video-off-2 {
-    color: #71717a;
-  }
-
-  html.dark .call-stage-panel-18:hover,
-  html.dark .call-stage-button:hover,
-  html.dark .call-stage-button-6:hover,
-  html.dark .call-stage-button-12:hover {
-    background-color: #262626;
-  }
-
-  html.dark .call-stage-button-15:hover,
-  html.dark .call-stage-button-21:hover,
-  html.dark .call-stage-button-27:hover {
-    background-color: #303030;
-  }
-
-  html.dark .call-stage-panel-29:hover {
-    border-color: #454545;
-  }
-
-  html.dark .call-stage-button-2:hover,
-  html.dark .call-stage-button-6:hover,
-  html.dark .call-stage-button-9:hover,
-  html.dark .call-stage-button-21:hover,
-  html.dark .call-stage-button-27:hover {
-    color: #ffffff;
-  }
 
   div.call-stage-panel.inset-0[class~='bg-black/80'],
   div.call-stage-sidebar.inset-0[class~='bg-black/80'] {
@@ -2582,10 +2135,5 @@
     backdrop-filter: blur(5px);
     -webkit-backdrop-filter: blur(5px);
     animation: modal-backdrop-in 180ms ease-out both;
-  }
-
-  html.dark div.call-stage-panel.inset-0[class~='dark:bg-black/90'],
-  html.dark div.call-stage-sidebar.inset-0[class~='dark:bg-black/90'] {
-    background-color: rgb(0 0 0 / 0.68);
   }
 }

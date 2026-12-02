@@ -1,37 +1,84 @@
 import './LessonVideoPlayer.css';
-import { useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import VimeoPlayer from '@vimeo/player';
 import {
   LuPlay as Play,
   LuPause as Pause,
   LuVolume2 as Volume2,
   LuVolumeX as VolumeX,
-  LuCheck as Check,
   LuVideo as Video,
 } from 'react-icons/lu';
 import { formatarDuracao } from '../../utils/formatting';
+import { seguroExternoUrl } from '../../utils/safeUrl';
 
-export const obterYouTubeIncorporadoUrl = (url) => {
-  if (!url) return null;
-  const trimmed = url.trim();
-  const match = trimmed.match(
-    /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/i,
-  );
-  if (match && match[1]) {
-    return `https://www.youtube-nocookie.com/embed/${match[1]}?rel=0&modestbranding=1`;
+let apiYouTube;
+
+function carregarApiYouTube() {
+  if (typeof window.YT?.Player === 'function') return Promise.resolve(window.YT);
+  if (apiYouTube) return apiYouTube;
+
+  apiYouTube = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://www.youtube.com/iframe_api';
+    script.async = true;
+
+    const falhou = () => {
+      limpar();
+      script.remove();
+      apiYouTube = undefined;
+      reject(new Error('Não foi possível carregar o leitor do YouTube.'));
+    };
+    const limpar = () => {
+      window.clearTimeout(limite);
+      delete window.onYouTubeIframeAPIReady;
+      script.onerror = null;
+    };
+    const limite = window.setTimeout(falhou, 12000);
+    script.onerror = falhou;
+    window.onYouTubeIframeAPIReady = () => {
+      limpar();
+      resolve(window.YT);
+    };
+    document.head.append(script);
+  });
+  return apiYouTube;
+}
+
+export function obterVideoIncorporado(ligacao) {
+  const segura = seguroExternoUrl(ligacao);
+  if (!segura || segura.startsWith('/')) return null;
+  const url = new URL(segura);
+  const { hostname, pathname, searchParams } = url;
+  const segmentos = pathname.split('/').filter(Boolean);
+  if (['youtube.com', 'www.youtube.com', 'm.youtube.com', 'www.youtube-nocookie.com', 'youtube-nocookie.com', 'youtu.be'].includes(hostname)) {
+    const id = hostname === 'youtu.be' ? segmentos[0]
+      : segmentos[0] === 'watch' ? searchParams.get('v')
+        : ['embed', 'shorts', 'live'].includes(segmentos[0]) ? segmentos[1] : null;
+    if (typeof id === 'string' && /^[a-zA-Z0-9_-]{11}$/.test(id))
+      return { src: `https://www.youtube-nocookie.com/embed/${id}?rel=0&playsinline=1`, plataforma: 'YouTube' };
   }
-
+  if (['vimeo.com', 'www.vimeo.com', 'player.vimeo.com'].includes(hostname)) {
+    const match = pathname.match(/^\/(?:video\/)?(\d+)(?:\/([a-zA-Z0-9]+))?\/?$/);
+    if (match) {
+      const codigo = searchParams.get('h') || match[2];
+      const src = new URL(`https://player.vimeo.com/video/${match[1]}`);
+      if (codigo && /^[a-zA-Z0-9]+$/.test(codigo)) src.searchParams.set('h', codigo);
+      return { src: src.href, plataforma: 'Vimeo' };
+    }
+  }
   return null;
-};
+}
 
 export const AulaVideoLeitor = ({
   urlVideo,
   title: titulo,
   duracaoMinutos: duracaoMin = 15,
-  isCompleted: isConcluido = false,
-  onMarkComplete: onMarcarConcluir,
+  onVideoEnd: onFimVideo,
 }) => {
-  const YouTubeIncorporadoUrl = obterYouTubeIncorporadoUrl(urlVideo);
+  const videoUrl = seguroExternoUrl(urlVideo);
+  const { src: incorporadoSrc, plataforma } = obterVideoIncorporado(videoUrl) || {};
   const videoRef = useRef(null);
+  const incorporadoRef = useRef(null);
   const [isPlaying, definirIsPlaying] = useState(false);
 
   const [isMuted, definirIsMuted] = useState(false);
@@ -40,6 +87,71 @@ export const AulaVideoLeitor = ({
   const [atualTempo, definirAtualTempo] = useState(0);
   const [duracao, definirDuracao] = useState(duracaoMin * 60);
   const [erroVideo, definirErroVideo] = useState('');
+  const [leituraExterna, definirLeituraExterna] = useState(false);
+  const [abriuLigacao, definirAbriuLigacao] = useState(false);
+  const sinalizarFim = useEffectEvent(() => onFimVideo?.());
+
+  useEffect(() => {
+    if (!incorporadoSrc) return;
+    const url = new URL(incorporadoSrc);
+    if (plataforma === 'YouTube') {
+      url.searchParams.set('enablejsapi', '1');
+      url.searchParams.set('origin', window.location.origin);
+    }
+
+    const recipiente = incorporadoRef.current;
+    const iframe = document.createElement('iframe');
+    iframe.title = titulo;
+    iframe.src = url.href;
+    iframe.allow = 'autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen';
+    iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+    iframe.allowFullscreen = true;
+    iframe.className = 'lesson-video-player-iframe';
+    recipiente.append(iframe);
+
+    let ativo = true;
+    const lidarComErro = () => {
+      if (ativo) definirLeituraExterna(true);
+    };
+    const limite = window.setTimeout(lidarComErro, 12000);
+    const pronto = () => {
+      window.clearTimeout(limite);
+      if (ativo) definirLeituraExterna(false);
+    };
+    const terminou = () => {
+      if (ativo) sinalizarFim();
+    };
+    let removerLeitor;
+    if (plataforma === 'YouTube') {
+      carregarApiYouTube().then((api) => {
+        if (!ativo) return;
+        const leitor = new api.Player(iframe, {
+          events: {
+            onReady: pronto,
+            onStateChange: ({ data }) => {
+              if (data === api.PlayerState.ENDED) terminou();
+            },
+            onError: lidarComErro,
+          },
+        });
+        removerLeitor = () => leitor.destroy();
+      }).catch(lidarComErro);
+    } else {
+      const leitor = new VimeoPlayer(iframe);
+      leitor.ready().then(pronto, lidarComErro);
+      leitor.on('ended', terminou);
+      leitor.on('error', lidarComErro);
+      removerLeitor = () => leitor.destroy().catch(() => {});
+    }
+
+    return () => {
+      ativo = false;
+      window.clearTimeout(limite);
+      removerLeitor?.();
+      iframe.remove();
+    };
+  }, [incorporadoSrc, plataforma, titulo]);
+
   const alternarReproduzir = async () => {
     const video = videoRef.current;
     if (!video) return;
@@ -94,18 +206,12 @@ export const AulaVideoLeitor = ({
   return (
     <div className="lesson-video-player-panel">
       <div className="lesson-video-player-panel-2 ui-group">
-        {YouTubeIncorporadoUrl ? (
-          <iframe
-            src={YouTubeIncorporadoUrl}
-            title={titulo}
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            allowFullScreen
-            className="lesson-video-player-iframe"
-          />
-        ) : urlVideo ? (
+        {incorporadoSrc ? (
+          <div className="lesson-video-player-embed" ref={incorporadoRef} />
+        ) : videoUrl ? (
           <video
             ref={videoRef}
-            src={urlVideo}
+            src={videoUrl}
             playsInline
             preload="metadata"
             onPlay={() => definirIsPlaying(true)}
@@ -115,7 +221,7 @@ export const AulaVideoLeitor = ({
             onLoadedMetadata={tratarTempoAtualizar}
             onEnded={() => {
               definirIsPlaying(false);
-              if (onMarcarConcluir && !isConcluido) onMarcarConcluir();
+              onFimVideo?.();
             }}
             className="lesson-video-player-video"
           />
@@ -131,7 +237,7 @@ export const AulaVideoLeitor = ({
           </div>
         )}
 
-        {!YouTubeIncorporadoUrl && urlVideo && (
+        {!incorporadoSrc && videoUrl && (
           <div className="lesson-video-player-panel-5">
             <input
               aria-label="Posição do vídeo"
@@ -210,25 +316,19 @@ export const AulaVideoLeitor = ({
           <p className="lesson-video-player-description-2">
             Duração estimada: {duracaoMin} minutos
           </p>
+          {(incorporadoSrc || (videoUrl && erroVideo)) && (
+            <a className="lesson-video-player-external" href={videoUrl} target="_blank" rel="noopener noreferrer" onClick={() => definirAbriuLigacao(true)}>
+              {plataforma ? `Abrir no ${plataforma}` : 'Abrir vídeo noutra janela'}
+            </a>
+          )}
         </div>
-
-        {onMarcarConcluir && (
-          <button
-            onClick={onMarcarConcluir}
-            className={`lesson-video-player-button-10 ${isConcluido ? 'lesson-video-player-button-11 subtle-shadow' : 'lesson-video-player-button-12'}`}
-          >
-            {isConcluido ? (
-              <>
-                <Check className="lesson-video-player-check" />
-                <span>Aula Concluída</span>
-              </>
-            ) : (
-              <>
-                <Check className="lesson-video-player-subtitles" />
-                <span>Concluir Aula</span>
-              </>
-            )}
-          </button>
+        {(leituraExterna || erroVideo) && videoUrl && (
+          <div className="lesson-video-player-fallback">
+            <p>Se o leitor estiver indisponível, abre o vídeo noutra janela e confirma quando terminares.</p>
+            <button type="button" className="lesson-video-player-button-10 lesson-video-player-button-12" disabled={!abriuLigacao} onClick={() => onFimVideo?.()}>
+              Já vi o vídeo
+            </button>
+          </div>
         )}
       </div>
     </div>

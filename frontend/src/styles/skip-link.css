@@ -1,4 +1,3 @@
-/* Load in the document head so the link is hidden before JavaScript starts. */
 .skip-link {
   position: absolute;
   width: 1px;

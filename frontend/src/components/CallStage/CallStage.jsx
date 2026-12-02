@@ -209,7 +209,7 @@ export const ChamadaPalco = ({
   const participanteCamaraStreamIdsRef = useRef(new Map());
   const participanteEcraRegistarIdsRef = useRef(new Map());
   const participanteCamaraRegistarIdsRef = useRef(new Map());
-  const recentesVideoFaixasRef = useRef(new Map()); // track.id -> { targetUserId, stream, track, streamId }
+  const recentesVideoFaixasRef = useRef(new Map());
 
   const remotoAudioElementsRef = useRef(new Map());
   const pendenteIceCandidatesRef = useRef(new Map());
@@ -220,14 +220,12 @@ export const ChamadaPalco = ({
   const animFrameRef = useRef(null);
   const ultimaSpeakingRef = useRef(false);
 
-  // Keep latest user in ref to avoid stale closures
   const utilizadorRef = useRef(utilizador);
 
   useEffect(() => {
     utilizadorRef.current = utilizador;
   }, [utilizador]);
 
-  // Duration Timer
   useEffect(() => {
     const timer = setInterval(() => definirChamadaDuracao((d) => d + 1), 1000);
 
@@ -340,7 +338,6 @@ export const ChamadaPalco = ({
     }
   };
 
-  // Helper to resolve whether a video track is screen share or camera
   const classifyAndStoreVideoRegistar = useCallback((registar, stream, destinoUtilizadorId) => {
     if (!destinoUtilizadorId) return;
     recentesVideoFaixasRef.current.set(registar.id, {
@@ -358,7 +355,6 @@ export const ChamadaPalco = ({
     } else if (knownEcraRegistarId && registar.id === knownEcraRegistarId) {
       isEcra = true;
     } else {
-      // Distingue a câmara da partilha de ecrã do mesmo participante.
       definirRemotoCamaraStreams((atualCameras) => {
         const temExistenteCam =
           !!atualCameras[destinoUtilizadorId] && atualCameras[destinoUtilizadorId].id !== stream.id;
@@ -381,7 +377,6 @@ export const ChamadaPalco = ({
         ...anterior,
         [destinoUtilizadorId]: stream,
       }));
-      // Destaca automaticamente o ecrã partilhado.
       definirSelecionadoEcraUtilizadorId(destinoUtilizadorId);
     } else {
       definirRemotoCamaraStreams((anterior) => ({
@@ -416,7 +411,6 @@ export const ChamadaPalco = ({
     };
   }, []);
 
-  // WebRTC Peer Connection Factory (Stable, not recreating on state updates)
   const obterOrCriarParticipanteLigacao = useCallback(
     (destinoSocketId, remotoUtilizador) => {
       if (participanteConnectionsRef.current.has(destinoSocketId)) {
@@ -427,7 +421,6 @@ export const ChamadaPalco = ({
 
       participanteConnectionsRef.current.set(destinoSocketId, pc);
 
-      // Add local audio
       if (localAudioStreamRef.current) {
         localAudioStreamRef.current.getAudioTracks().forEach((registar) => {
           try {
@@ -438,7 +431,6 @@ export const ChamadaPalco = ({
         });
       }
 
-      // Inclui a câmara local quando está ativa.
       if (localCamaraStreamRef.current) {
         const camRegistar = localCamaraStreamRef.current.getVideoTracks()[0];
         if (camRegistar) {
@@ -450,7 +442,6 @@ export const ChamadaPalco = ({
         }
       }
 
-      // Inclui a partilha de ecrã local quando está ativa.
       if (localEcraStreamRef.current) {
         const ecraRegistar = localEcraStreamRef.current.getVideoTracks()[0];
         if (ecraRegistar) {
@@ -511,7 +502,6 @@ export const ChamadaPalco = ({
     [socket, classifyAndStoreVideoRegistar],
   );
 
-  // Signaling: Send Offer
   const enviarOfferToParticipante = useCallback(
     async (destinoSocketId, autorChamadaUtilizador) => {
       try {
@@ -552,10 +542,8 @@ export const ChamadaPalco = ({
     [obterOrCriarParticipanteLigacao, socket],
   );
 
-  // Main Session & WebRTC Lifecycle
   useEffect(() => {
     let isMounted = true;
-    // A entrada na sala não espera pela autorização do microfone. As ligações usam STUN.
     if (socket && utilizadorRef.current?.id) {
       socket.emit('join-voice-room', {
         roomId: effectiveSalaId,
@@ -572,7 +560,6 @@ export const ChamadaPalco = ({
       });
     }
 
-    // 2. Initialize local audio stream in background and add to any open peer connections
     iniciarLocalAudio().then((stream) => {
       if (stream && isMounted) {
         const audioRegistar = stream.getAudioTracks()[0];
@@ -593,7 +580,6 @@ export const ChamadaPalco = ({
       }
     });
 
-    // Inicia a câmara quando essa foi a opção escolhida ao entrar.
     if (inicialCamaraOn) {
       navigator.mediaDevices
         .getUserMedia({
@@ -653,14 +639,12 @@ export const ChamadaPalco = ({
     }
 
     if (socket && utilizadorRef.current?.id) {
-      // Participantes que já se encontram na sala.
       socket.on('voice-room-existing-users', async (existenteListar) => {
         if (!Array.isArray(existenteListar) || !isMounted) return;
         definirParticipants((anterior) => {
           const seguinte = [...anterior];
           for (const item of existenteListar) {
             const remotoUtilizador = item.user;
-            // Identifica o participante remoto pelo identificador do socket.
             if (remotoUtilizador && item.socketId && item.socketId !== socket.id) {
               socketToUtilizadorRef.current.set(item.socketId, remotoUtilizador.id);
               utilizadorToSocketRef.current.set(remotoUtilizador.id, item.socketId);
@@ -717,7 +701,6 @@ export const ChamadaPalco = ({
           return seguinte;
         });
 
-        // Initiate WebRTC offers to all existing peers
         for (const item of existenteListar) {
           if (item.socketId && item.socketId !== socket.id) {
             if (item.user?.id) {
@@ -730,7 +713,6 @@ export const ChamadaPalco = ({
         }
       });
 
-      // 2. New remote user joined
       socket.on(
         'user-joined-voice',
         ({
@@ -781,7 +763,6 @@ export const ChamadaPalco = ({
         },
       );
 
-      // Negociação WebRTC com resolução de propostas simultâneas.
       socket.on(
         'voice-signal-offer',
         async ({
@@ -840,7 +821,6 @@ export const ChamadaPalco = ({
 
             await pc.setRemoteDescription(new RTCSessionDescription(offer));
 
-            // Drain queued ICE candidates
             const pendente = pendenteIceCandidatesRef.current.get(autorChamadaSocketId) || [];
             for (const cand of pendente) {
               try {
@@ -868,7 +848,6 @@ export const ChamadaPalco = ({
         },
       );
 
-      // 4. Incoming WebRTC Answer
       socket.on(
         'voice-signal-answer',
         async ({
@@ -910,7 +889,6 @@ export const ChamadaPalco = ({
         },
       );
 
-      // 5. Incoming ICE Candidate
       socket.on('voice-signal-ice', async ({ candidate, fromSocketId }) => {
         try {
           const pc = participanteConnectionsRef.current.get(fromSocketId);
@@ -925,7 +903,6 @@ export const ChamadaPalco = ({
         } catch {}
       });
 
-      // 6. Remote user state changed (Mic, Camera, Screen Share)
       socket.on(
         'user-voice-state-changed',
         ({
@@ -953,7 +930,6 @@ export const ChamadaPalco = ({
           if (camaraRegistarId)
             participanteCamaraRegistarIdsRef.current.set(utilizadorId, camaraRegistarId);
 
-          // Screen share turned OFF
           if (remotoEcraSharing === false && utilizadorId) {
             definirRemotoEcraStreams((anterior) => {
               const seguinte = {
@@ -966,10 +942,8 @@ export const ChamadaPalco = ({
             });
             definirSelecionadoEcraUtilizadorId((atual) => (atual === utilizadorId ? null : atual));
           }
-          // Screen share turned ON
           else if (remotoEcraSharing === true && utilizadorId) {
             definirSelecionadoEcraUtilizadorId(utilizadorId);
-            // Procura a faixa de vídeo correspondente entre as faixas recebidas.
             for (const [, dados] of recentesVideoFaixasRef.current.entries()) {
               if (dados.targetUserId === utilizadorId) {
                 if (
@@ -987,7 +961,6 @@ export const ChamadaPalco = ({
             }
           }
 
-          // Camera turned OFF
           if (remotoCamaraOn === false && utilizadorId) {
             definirRemotoCamaraStreams((anterior) => {
               const seguinte = {
@@ -999,7 +972,6 @@ export const ChamadaPalco = ({
               return seguinte;
             });
           }
-          // Camera turned ON
           else if (remotoCamaraOn === true && utilizadorId) {
             for (const [, dados] of recentesVideoFaixasRef.current.entries()) {
               if (dados.targetUserId === utilizadorId) {
@@ -1037,7 +1009,6 @@ export const ChamadaPalco = ({
         },
       );
 
-      // 7. Speaking state changed
       socket.on(
         'user-voice-speaking-changed',
         ({ idUtilizador: utilizadorId, socketId, isSpeaking }) => {
@@ -1058,7 +1029,6 @@ export const ChamadaPalco = ({
         },
       );
 
-      // 8. Remote user left voice
       socket.on('user-left-voice', ({ idUtilizador: utilizadorId, socketId }) => {
         definirParticipants((anterior) =>
           anterior.filter(
@@ -1110,7 +1080,6 @@ export const ChamadaPalco = ({
         }
       });
 
-      // 9. Voice chat message
       socket.on('voice-chat-message', (msg) => {
         if (!msg) return;
         definirConversaMensagens((anterior) => {
@@ -1166,7 +1135,6 @@ export const ChamadaPalco = ({
     };
   }, [effectiveSalaId, socket, obterOrCriarParticipanteLigacao, enviarOfferToParticipante, aviso]);
 
-  // Controls: Toggle Mic
   const alternarMic = useCallback(() => {
     definirIsMicMuted((anteriorMuted) => {
       const seguinteMuted = !anteriorMuted;
@@ -1182,7 +1150,6 @@ export const ChamadaPalco = ({
         soundEffects.reproduzirAtivarMicrofone();
       }
 
-      // Reativar o microfone também repõe a receção de áudio.
       let seguinteDeafened = isDeafenedRef.current;
       if (!seguinteMuted && isDeafenedRef.current) {
         seguinteDeafened = false;
@@ -1221,26 +1188,22 @@ export const ChamadaPalco = ({
     });
   }, [effectiveSalaId, socket, atualizarChamadaAudioEstado]);
 
-  // Controls: Toggle Deafen
   const alternarSilenciarAudio = useCallback(() => {
     const seguinteDeafened = !isDeafenedRef.current;
 
     isDeafenedRef.current = seguinteDeafened;
     definirIsDeafened(seguinteDeafened);
 
-    // 1. Mute or unmute all remote audio elements
     remotoAudioElementsRef.current.forEach((audio) => {
       audio.muted = seguinteDeafened;
     });
 
-    // 2. Play sound effects
     if (seguinteDeafened) {
       soundEffects.reproduzirSilenciarAudio();
     } else {
       soundEffects.reproduzirAtivarAudio();
     }
 
-    // 3. Ao ficar deafen, o microfone fica OFF também!
     let seguinteMicMuted = isMicMuted;
     if (seguinteDeafened) {
       seguinteMicMuted = true;
@@ -1277,7 +1240,6 @@ export const ChamadaPalco = ({
     });
   }, [effectiveSalaId, isMicMuted, socket, atualizarChamadaAudioEstado]);
 
-  // Sync initial audio state to ContextoChamadaAtiva
   useEffect(() => {
     atualizarChamadaAudioEstado({
       isMuted: isMicMuted,
@@ -1285,7 +1247,6 @@ export const ChamadaPalco = ({
     });
   }, [atualizarChamadaAudioEstado]);
 
-  // Escuta as alterações de áudio e saída feitas nos controlos globais.
   useEffect(() => {
     const tratarRemotoAlternarMic = () => {
       alternarMic();
@@ -1310,7 +1271,6 @@ export const ChamadaPalco = ({
     };
   }, [alternarMic, alternarSilenciarAudio, onDisconnect]);
 
-  // Controls: Toggle Camera
   const alternarCamara = async () => {
     const atualUtilizadorId = utilizadorRef.current?.id;
     if (isCamaraOn) {
@@ -1405,7 +1365,6 @@ export const ChamadaPalco = ({
     }
   };
 
-  // Helper to cleanly stop local screen sharing
   const pararLocalEcraPartilhar = useCallback(() => {
     const atualUtilizadorId = utilizadorRef.current?.id;
     if (localEcraStreamRef.current) {
@@ -1455,7 +1414,6 @@ export const ChamadaPalco = ({
     definirSelecionadoEcraUtilizadorId((atual) => (atual === atualUtilizadorId ? null : atual));
   }, [effectiveSalaId, enviarOfferToParticipante, socket]);
 
-  // Controls: Toggle Screen Share
   const alternarEcraPartilhar = async () => {
     const atualUtilizadorId = utilizadorRef.current?.id;
     if (isEcraSharing) {
@@ -1478,7 +1436,6 @@ export const ChamadaPalco = ({
         const ecraRegistar = stream.getVideoTracks()[0];
         const ecraAudioRegistar = stream.getAudioTracks()[0];
 
-        // Responde ao botão do navegador que termina a partilha.
         ecraRegistar.onended = () => {
           pararLocalEcraPartilhar();
         };
@@ -1574,7 +1531,6 @@ export const ChamadaPalco = ({
     }
   };
 
-  // Compile active screen shares
   const ativoEcraShares = [];
   if (isEcraSharing && localEcraStream) {
     ativoEcraShares.push({
@@ -1599,7 +1555,6 @@ export const ChamadaPalco = ({
     }
   });
 
-  // Reconcile selected screen share
   useEffect(() => {
     if (ativoEcraShares.length > 0) {
       if (!selecionadoEcraUtilizadorId) {
@@ -1628,7 +1583,7 @@ export const ChamadaPalco = ({
       data-call-stage="true"
       className={isMobile || isJanela ? 'call-stage-panel' : 'call-stage-panel-2'}
     >
-      {/* Audio Autoplay Unblock Banner */}
+
       {autoplayBlocked && (
         <div className="call-stage-panel-3">
           <Volume2 className="call-stage-volume2" />
@@ -1642,7 +1597,7 @@ export const ChamadaPalco = ({
         </div>
       )}
 
-      {/* Header */}
+
       <header className="call-stage-header">
         <div className="call-stage-panel-4">
           <div className="call-stage-panel-5">
@@ -1678,7 +1633,7 @@ export const ChamadaPalco = ({
             )}
           </button>
 
-          {/* Saída rápida no cabeçalho em ecrãs pequenos. */}
+
           <button
             type="button"
             onClick={() => {
@@ -1695,7 +1650,7 @@ export const ChamadaPalco = ({
         </div>
       </header>
 
-      {/* Active Screen Shares Bar */}
+
       {ativoEcraShares.length > 0 && (
         <div className="call-stage-panel-9">
           <div className="call-stage-panel-5">
@@ -1733,10 +1688,10 @@ export const ChamadaPalco = ({
         </div>
       )}
 
-      {/* Stage Body */}
+
       <main className="call-stage-main">
         <div className="call-stage-panel-10 custom-scrollbar">
-          {/* Vista de destaque da partilha de ecrã. */}
+
           {isViewingEcra ? (
             <div className="call-stage-panel-11">
               <div className="call-stage-panel-12">
@@ -1776,7 +1731,7 @@ export const ChamadaPalco = ({
                 </div>
               </div>
 
-              {/* Participants Strip Below Screen Share */}
+
               {!isEcraMaximized && (
                 <div className="call-stage-panel-15">
                   {participants.map((p) => {
@@ -1829,7 +1784,7 @@ export const ChamadaPalco = ({
                   })}
                 </div>
               )}
-            </div> /* Grid View */
+            </div>
           ) : (
             <div
               className={`call-stage-panel-21 ${participants.length === 1 ? 'call-stage-panel-22' : participants.length === 2 ? 'call-stage-panel-23' : participants.length <= 4 ? 'call-stage-panel-24' : participants.length <= 6 ? 'call-stage-panel-25' : 'call-stage-panel-26'}`}
@@ -1873,7 +1828,7 @@ export const ChamadaPalco = ({
                       </div>
                     )}
 
-                    {/* Permite abrir o ecrã partilhado pelo participante. */}
+
                     {p.isScreenSharing && (
                       <button
                         onClick={() => definirSelecionadoEcraUtilizadorId(p.id)}
@@ -1885,7 +1840,7 @@ export const ChamadaPalco = ({
                       </button>
                     )}
 
-                    {/* Participant Name & Status Distintivo */}
+
                     <div className="call-stage-panel-32">
                       <div className="call-stage-panel-33">
                         <span className="call-stage-label-11">{p.name}</span>
@@ -1919,7 +1874,7 @@ export const ChamadaPalco = ({
           )}
         </div>
 
-        {/* Side Drawer: Conversa or Participants */}
+
         {sideDrawer !== 'none' && (
           <aside className="call-stage-sidebar">
             <div className="call-stage-panel-39">
@@ -1942,7 +1897,7 @@ export const ChamadaPalco = ({
               </div>
 
               <div className="call-stage-panel-41">
-                {/* Quick Mic in Drawer Header */}
+
                 <button
                   type="button"
                   onClick={alternarMic}
@@ -1957,7 +1912,7 @@ export const ChamadaPalco = ({
                   )}
                 </button>
 
-                {/* Quick Deafen in Drawer Header */}
+
                 <button
                   type="button"
                   onClick={alternarSilenciarAudio}
@@ -1972,7 +1927,7 @@ export const ChamadaPalco = ({
                   )}
                 </button>
 
-                {/* Quick Camera in Drawer Header */}
+
                 <button
                   type="button"
                   onClick={alternarCamara}
@@ -1987,7 +1942,7 @@ export const ChamadaPalco = ({
                   )}
                 </button>
 
-                {/* Quick Leave in Drawer Header */}
+
                 <button
                   type="button"
                   onClick={() => {
@@ -2084,10 +2039,10 @@ export const ChamadaPalco = ({
         )}
       </main>
 
-      {/* Control Bar Rodape */}
+
       <footer className="call-stage-footer">
         <div className="call-stage-panel-51">
-          {/* Mic */}
+
           <button
             type="button"
             onClick={alternarMic}
@@ -2102,7 +2057,7 @@ export const ChamadaPalco = ({
             )}
           </button>
 
-          {/* Deafen (Ensurdecer) */}
+
           <button
             type="button"
             onClick={alternarSilenciarAudio}
@@ -2121,7 +2076,7 @@ export const ChamadaPalco = ({
             )}
           </button>
 
-          {/* Camera */}
+
           <button
             type="button"
             onClick={alternarCamara}
@@ -2136,7 +2091,7 @@ export const ChamadaPalco = ({
             )}
           </button>
 
-          {/* Screen Share */}
+
           {(isEcraSharing || typeof navigator.mediaDevices?.getDisplayMedia === 'function') && (
             <button
               type="button"
@@ -2155,7 +2110,7 @@ export const ChamadaPalco = ({
 
           <div className="call-stage-panel-52" />
 
-          {/* Conversa Drawer Toggle */}
+
           <button
             type="button"
             onClick={() => definirSideDrawer((anterior) => (anterior === 'chat' ? 'none' : 'chat'))}
@@ -2167,7 +2122,7 @@ export const ChamadaPalco = ({
             {conversaMensagens.length > 1 && <span className="call-stage-label-16" />}
           </button>
 
-          {/* Participants Drawer Toggle */}
+
           <button
             type="button"
             onClick={() =>
@@ -2185,7 +2140,7 @@ export const ChamadaPalco = ({
 
           <div className="call-stage-panel-52" />
 
-          {/* Leave Call */}
+
           <button
             type="button"
             onClick={() => {

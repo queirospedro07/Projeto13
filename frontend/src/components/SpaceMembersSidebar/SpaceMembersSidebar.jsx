@@ -15,7 +15,7 @@ export const EspacoMembrosBarraLateral = ({ space: espaco }) => {
 
   return (
     <aside className="space-members-sidebar-sidebar custom-scrollbar">
-      {/* Criador & Instrutor */}
+
       <div className="space-members-sidebar-panel">
         <div className="space-members-sidebar-panel-2">Criador & Instrutor</div>
         <Link
@@ -40,7 +40,7 @@ export const EspacoMembrosBarraLateral = ({ space: espaco }) => {
         </Link>
       </div>
 
-      {/* Membros da Comunidade */}
+
       <div>
         <div className="space-members-sidebar-panel-2">
           Membros da Comunidade {membros.length > 0 && `(${membros.length})`}

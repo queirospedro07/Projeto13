@@ -90,7 +90,6 @@ export const BarraLateral = () => {
     carregarBarraLateralDados();
   }, [utilizador?.id, isFormador, localizacao.pathname]);
 
-  // Sincroniza os cursos afixados e a visibilidade com alterações na mesma página.
   useEffect(() => {
     const tratarSincronizar = () => {
       try {
@@ -145,7 +144,6 @@ export const BarraLateral = () => {
     };
   }, [socket]);
 
-  // Filtrar e ordenar cursos inscritos (excluindo cursos ocultados)
   const sortedEnrolledCursos = useMemo(() => {
     if (!enrolledCursos || enrolledCursos.length === 0) return [];
     const visibleCursos = enrolledCursos.filter((evento) => {

@@ -1,5 +1,7 @@
 const { assincronoParaCada } = require('../utils/asyncCollections.js');
-const { consultarUm, executar, transacao } = require('./connection.js');
+const { consultarUm, executar, transacao, bloquearTransacao } = require('./connection.js');
+const { garantirCursoCommunity } = require('../services/courseCommunity.js');
+const curriculos = require('./demoCurricula.js');
 const bcrypt = require('bcryptjs');
 const DEMO_PASSWORD = 'nexoDemo2026!';
 const demonstracaoUtilizadores = [
@@ -199,6 +201,187 @@ const demonstracaoCursos = [
   },
 ];
 
+const praticas = {
+  'demo-course-html-css': {
+    modo: 'instant', modulo: 'Construir e testar uma página',
+    artigo: ['Do HTML ao layout', 'Usa um cabeçalho, um elemento main e um rodapé. Dentro de main, agrupa os cartões com CSS Grid. Começa por uma coluna e acrescenta colunas quando houver espaço.'],
+    recurso: ['Lista de verificação para telemóvel', 'Testa a página a 320, 768 e 1440 px. Navega com Tab e confirma que o foco está visível. Experimenta ampliar o texto e verifica se aparece scroll horizontal.'],
+    pergunta: ['Que abordagem ajuda a criar um layout responsivo?', 'Começar por uma coluna e ajustar com a largura disponível', 'Definir uma largura fixa para todos os ecrãs', 'Esconder o conteúdo em telemóvel'],
+    projeto: ['Criar uma página de portefólio', 'Cria uma página com cabeçalho, três projetos e contactos. Deve funcionar a 320 px e ser navegável por teclado. Entrega uma ligação para a página ou para o repositório, com instruções para a abrir.'],
+  },
+  'demo-course-javascript': {
+    modo: 'sequential', modulo: 'Interação sem recarregar a página',
+    artigo: ['Estado e eventos', 'Guarda a lista de tarefas num array. Ao submeter o formulário, impede a navegação, valida o texto e atualiza o array. Depois redesenha a lista a partir desse estado.'],
+    recurso: ['Casos para testar um formulário', 'Testa um valor vazio, espaços no início e no fim, remoção da última tarefa e recarregamento da página. Confirma que as tarefas são acrescentadas uma única vez.'],
+    pergunta: ['Que método evita a submissão normal de um formulário tratado em JavaScript?', 'event.preventDefault()', 'event.stopPropagation()', 'Array.filter()'],
+    projeto: ['Construir uma lista de tarefas', 'Permite adicionar, concluir e remover tarefas. Guarda a lista no armazenamento local e mostra uma mensagem quando o campo estiver vazio. Entrega uma demonstração ou um repositório com quatro casos de teste.'],
+  },
+  'demo-course-python': {
+    modo: 'modules', modulo: 'Trabalhar com dados de um ficheiro',
+    artigo: ['Ler e organizar registos', 'Abre o ficheiro com with e indica a codificação UTF-8. Usa csv.DictReader para ler os cabeçalhos. Converte os valores numéricos antes de somar e trata as linhas incompletas em separado.'],
+    recurso: ['Dados para praticar', 'Cria um CSV com o cabeçalho categoria,valor e três linhas: livros,12; livros,8; material,5. O resultado deve apresentar 20 para livros e 5 para material. Usa uma linha por registo.'],
+    pergunta: ['Porquê abrir um ficheiro com with?', 'Para o fechar automaticamente no fim do bloco', 'Para converter todos os campos em números', 'Para ordenar os registos do CSV'],
+    projeto: ['Relatório de despesas por categoria', 'Lê um CSV, agrega despesas por categoria e apresenta os totais. Indica o número de linhas inválidas. Entrega o script, um CSV de exemplo e o resultado esperado.'],
+  },
+  'demo-course-git': {
+    modo: 'modules', modulo: 'Colaborar numa alteração',
+    artigo: ['Da tarefa ao pedido de revisão', 'Parte do ramo principal atualizado. Cria um ramo para a tarefa, faz commits pequenos e inclui instruções de teste no pedido de revisão. Mantém alterações independentes em pedidos separados.'],
+    recurso: ['Lista de verificação para revisão', 'Antes de enviar: revê git diff, confirma que os testes passam e verifica que o histórico só contém ficheiros necessários. Inclui no pedido uma descrição breve e os passos de verificação.'],
+    pergunta: ['O que mostra git diff antes de git add?', 'As alterações locais ainda fora da área de preparação', 'Os ramos existentes no servidor', 'Os utilizadores com acesso ao repositório'],
+    projeto: ['Simular uma revisão de código', 'Cria um ramo, regista duas alterações em commits separados e abre um pedido de revisão com contexto e testes. Entrega a ligação ou uma captura que mostre o historial e a descrição do pedido.'],
+  },
+  'demo-course-sql': {
+    modo: 'sequential', modulo: 'Responder a perguntas com SQL',
+    artigo: ['Da junção ao total', 'Identifica primeiro a chave que liga as tabelas. Usa LEFT JOIN quando queres conservar linhas sem correspondência. Depois agrupa pelo identificador da entidade e agrega os valores com SUM ou COUNT.'],
+    recurso: ['Esquema de exercício', 'Usa clientes(id, nome) e encomendas(id, cliente_id, valor). Inclui um cliente sem encomendas e outro com duas. Testa se o relatório inclui ambos e se a soma está correta.'],
+    pergunta: ['Que junção inclui todos os clientes mesmo sem encomendas?', 'LEFT JOIN de clientes para encomendas', 'INNER JOIN de clientes para encomendas', 'CROSS JOIN sem condição'],
+    projeto: ['Relatório de encomendas', 'Cria as tabelas, insere dados e escreve duas consultas: total por cliente, incluindo clientes sem encomendas, e as três maiores encomendas. Entrega o ficheiro SQL e os resultados esperados.'],
+  },
+};
+
+function criarPergunta(id, [enunciado, correta, alternativa, outra, explicacao], posicao) {
+  const opcoes = [alternativa, outra];
+  opcoes.splice(posicao % 3, 0, correta);
+  return {
+    id,
+    type: 'single',
+    question: enunciado,
+    explanation: explicacao,
+    options: opcoes.map((text, indice) => ({ id: `${id}-opcao-${indice + 1}`, text, isCorrect: indice === posicao % 3 })),
+  };
+}
+
+function artigoComLista(markdown, passos = [], dica = '') {
+  return JSON.stringify({
+    markdown,
+    calloutText: dica,
+    checklist: passos.map((text, indice) => ({ id: `passo-${indice + 1}`, text })),
+  });
+}
+
+function documentosDoCurso(curso, curriculo, projeto) {
+  const guia = [curso.title, curriculo.descricao, 'Objetivos', ...curriculo.objetivos.map((o) => `• ${o}`),
+    'Requisitos', ...curriculo.requisitos.map((o) => `• ${o}`), 'Preparação', curriculo.preparacao].join('\n\n');
+  const exercicios = curriculo.modulos.map(({ titulo, exercicio: [nome, tarefa, resultado] }) =>
+    `${titulo}\n${nome}\n\n${tarefa}\n\nResultado esperado\n${resultado}`).join('\n\n──────────\n\n');
+  const solucoes = curriculo.modulos.map(({ titulo, exercicio: [nome, , resultado, resposta], perguntas }) =>
+    `${titulo}\n${nome}\n\n${resposta}\n\n${resultado}\n\n${perguntas.map(([pergunta, correta, , , explicacao]) =>
+      `${pergunta}\n${correta}. ${explicacao}`).join('\n\n')}`).join('\n\n──────────\n\n');
+  return [
+    ['Guia de estudo', 'guia-do-curso.txt', guia],
+    ['Caderno de exercícios', 'exercicios.txt', exercicios],
+    ['Resoluções e explicações', 'resolucoes.txt', solucoes],
+    ['Enunciado e critérios do projeto', 'projeto-final.txt', `${curriculo.projeto[0]}\n\n${projeto}`],
+    ...curriculo.ficheiros,
+  ].map(([title, fileName, texto]) => ({
+    id: `${curso.id}-material-${fileName}`,
+    title,
+    fileName,
+    type: fileName.split('.').at(-1).toUpperCase(),
+    sizeBytes: Buffer.byteLength(texto, 'utf8'),
+    url: `data:text/plain;base64,${Buffer.from(texto, 'utf8').toString('base64')}`,
+  }));
+}
+
+async function configurarComunidade(curso, guardado) {
+  if (guardado.id_espaco) return;
+  const espaco = await garantirCursoCommunity({ id: guardado.id_criador, role: 'CREATOR' }, curso.id);
+  const canais = [
+    ['avisos', 'text', 'announcement', 'Datas, orientações e novidades da turma.'],
+    ['geral', 'text', 'discussion', 'Apresenta-te e partilha o que estás a construir.'],
+    ['duvidas', 'qa', 'qa', 'Coloca aqui as dúvidas dos exercícios e do projeto final.'],
+    ['projetos', 'showcase', 'discussion', 'Partilha as tuas entregas para receber comentários da turma.'],
+    ['sala-de-estudo', 'voice', 'discussion', 'Espaço para estudar em conjunto e discutir as soluções.'],
+  ];
+  for (const [indice, [nome, tipo, modo, topico]] of canais.entries()) {
+    await executar(
+      `INSERT INTO canais (id, id_espaco, nome, tipo, topico, indice_ordem, e_voz, esta_bloqueado, modo_acesso, modo_voz)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'open') ON CONFLICT DO NOTHING`,
+      [`${espaco}-${nome}`, espaco, nome, tipo, topico, indice, tipo === 'voice' ? 1 : 0, modo === 'announcement' ? 1 : 0, modo],
+    );
+  }
+}
+
+async function ampliarCurso(curso, curriculo, pratica, questionarioBase, { inserirModulo, inserirAula, agora }) {
+  const primeiroModulo = `${curso.id}-module-1`;
+  const moduloFinal = `${curso.id}-module-review`;
+  const novoModulo = `${curso.id}-module-3`;
+  await bloquearTransacao(`course-community:${curso.id}`);
+  const cursoGuardado = await consultarUm(
+    `SELECT id_criador, id_espaco, nexo_documentos_curso(id) AS documentos,
+      nexo_textos_curso(id, 'objetivo') AS objetivos, nexo_textos_curso(id, 'requisito') AS requisitos,
+      EXISTS (SELECT 1 FROM modulos_curso WHERE id = $2) AS ampliado
+      FROM cursos WHERE id = $1 FOR UPDATE`,
+    [curso.id, novoModulo],
+  );
+  if (cursoGuardado.ampliado) return;
+
+  const projeto = [curriculo.projeto[1], 'O que entregar',
+    'Submete uma ligação que o formador possa abrir. Junta as instruções, os resultados esperados e as verificações que realizaste.',
+    'Critérios de avaliação', ...curriculo.rubrica.map((texto) => `• ${texto}`)].join('\n\n');
+  const materiais = documentosDoCurso(curso, curriculo, projeto);
+  let documentosExistentes;
+  try { documentosExistentes = JSON.parse(cursoGuardado.documentos || '[]'); } catch { documentosExistentes = null; }
+  const documentos = Array.isArray(documentosExistentes)
+    ? [...documentosExistentes, ...materiais.filter((novo) => !documentosExistentes.some((antigo) => antigo?.id === novo.id))]
+    : null;
+  await executar(
+    `UPDATE cursos SET descricao = CASE WHEN descricao = $2 THEN $3 ELSE descricao END,
+       atualizado_em = $4 WHERE id = $1`,
+    [curso.id, curso.description, curriculo.descricao, agora],
+  );
+  await executar('SELECT nexo_guardar_materiais_curso($1, $2, $3, $4)', [
+    curso.id,
+    cursoGuardado.objetivos ? null : JSON.stringify(curriculo.objetivos),
+    cursoGuardado.requisitos ? null : JSON.stringify(curriculo.requisitos),
+    documentos && JSON.stringify(documentos),
+  ]);
+
+  for (const [indice, [titulo]] of curso.lessons.entries()) {
+    await executar('UPDATE aulas SET conteudo = $2 WHERE id = $1 AND conteudo = $3',
+      [`${curso.id}-lesson-${indice + 1}`, curriculo.videos[indice], `Vídeo de demonstração sobre ${titulo.toLowerCase()}.`]);
+  }
+
+  await executar('UPDATE modulos_curso SET indice_ordem = 5 WHERE id = $1 AND indice_ordem = 2', [moduloFinal]);
+  await inserirAula(`${primeiroModulo}-setup`, primeiroModulo, 'Preparação e plano de estudo', artigoComLista(curriculo.preparacao, curriculo.requisitos), null, 10, 2, 'text');
+
+  for (const [indice, modulo] of curriculo.modulos.entries()) {
+    const idModulo = `${curso.id}-module-${indice + 3}`;
+    const [exercicio, tarefa, resultado] = modulo.exercicio;
+    const checkpoint = {
+      title: 'Verificar a aprendizagem',
+      description: 'Responde às três perguntas. Revê a explicação de cada resposta antes de avançar.',
+      pontuacaoAprovacao: 66,
+      questions: modulo.perguntas.map((pergunta, posicao) => criarPergunta(`${idModulo}-q${posicao + 1}`, pergunta, indice + posicao)),
+    };
+    await inserirModulo(idModulo, curso.id, modulo.titulo, tarefa, indice + 2, 'sequential');
+    await inserirAula(`${idModulo}-article`, idModulo, 'Conceitos e exemplo guiado', artigoComLista(modulo.artigo, modulo.passos, modulo.exercicio[3]), null, 15, 0, 'text');
+    await inserirAula(`${idModulo}-exercise`, idModulo, exercicio, `${tarefa}\n\nResultado esperado\n${resultado}\n\nEncontras o enunciado e a resolução nos materiais do curso.`, null, 20, 1, 'resource');
+    await inserirAula(`${idModulo}-quiz`, idModulo, checkpoint.title, JSON.stringify(checkpoint), null, 8, 2, 'quiz');
+  }
+
+  const finalBase = JSON.parse(questionarioBase);
+  const perguntasFinais = [...curriculo.modulos.map((modulo, indice) => modulo.perguntas[indice]), curriculo.modulos[2].perguntas[0]];
+  const final = {
+    ...finalBase,
+    description: 'Responde às cinco perguntas de revisão. Precisas de pelo menos 70% para passar ao projeto.',
+    questions: [...finalBase.questions, ...perguntasFinais.map((pergunta, indice) => criarPergunta(`${moduloFinal}-q${indice + 2}`, pergunta, indice))],
+  };
+  await executar('UPDATE aulas SET conteudo = $2, duracao_minutos = 12 WHERE id = $1 AND conteudo = $3',
+    [`${moduloFinal}-quiz`, JSON.stringify(final), questionarioBase]);
+  await executar('UPDATE aulas SET titulo = $2, conteudo = $3, duracao_minutos = 45 WHERE id = $1 AND conteudo = $4',
+    [`${moduloFinal}-project`, curriculo.projeto[0], projeto, pratica.projeto[1]]);
+
+  await executar(
+    `UPDATE cursos SET duracao_horas = (SELECT ROUND(SUM(a.duracao_minutos) / 60.0, 1)
+      FROM aulas a JOIN modulos_curso m ON m.id = a.id_modulo WHERE m.id_curso = $1)
+      WHERE id = $1 AND duracao_horas = $2`,
+    [curso.id, curso.duracaoHoras],
+  );
+
+  if (curriculo.comunidade) await configurarComunidade(curso, cursoGuardado);
+}
+
 async function prepararDadosDemonstracao({ idFormadorResponsavel: formadorId } = {}) {
   if (process.env.NODE_ENV === 'production')
     throw new Error('Demonstração indisponível em produção.');
@@ -217,13 +400,13 @@ async function prepararDadosDemonstracao({ idFormadorResponsavel: formadorId } =
     const inserirUtilizador = async (...parametros) =>
       await executar(
         `INSERT INTO utilizadores (id, email, nome_utilizador, hash_palavra_passe, nome, papel, url_avatar, biografia, localizacao, meta_diaria_minutos, minutos_hoje, minutos_totais, esta_suspenso, criado_em, atualizado_em)
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 45, 0, 0, 0, $10, $11) ON CONFLICT DO NOTHING`,
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 45, 0, 0, false, $10, $11) ON CONFLICT DO NOTHING`,
         parametros,
       );
     const inserirPerfil = async (...parametros) =>
       await executar(
         `INSERT INTO perfis (id, id_utilizador, titulo_perfil, e_publico, mostrar_classificacao, preferencia_tema)
-      VALUES ($1, $2, $3, 1, 1, 'light') ON CONFLICT DO NOTHING`,
+      VALUES ($1, $2, $3, true, true, 'light') ON CONFLICT DO NOTHING`,
         parametros,
       );
 
@@ -252,19 +435,19 @@ async function prepararDadosDemonstracao({ idFormadorResponsavel: formadorId } =
     const inserirCurso = async (...parametros) =>
       await executar(
         `INSERT INTO cursos (id, titulo, slug, descricao, categoria, dificuldade, url_miniatura, url_banner, preco, e_gratuito, e_publicado, estado_aprovacao, destaque, duracao_horas, idioma, id_criador, id_espaco, criado_em, atualizado_em)
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 1, 'APPROVED', $11, $12, 'Português', $13, NULL, $14, $15) ON CONFLICT DO NOTHING`,
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, true, 'APPROVED', $11, $12, 'Português', $13, NULL, $14, $15) ON CONFLICT DO NOTHING`,
         parametros,
       );
     const inserirModulo = async (...parametros) =>
       await executar(
-        `INSERT INTO modulos_curso (id, id_curso, titulo, descricao, indice_ordem)
-      VALUES ($1, $2, $3, $4, 0) ON CONFLICT DO NOTHING`,
+        `INSERT INTO modulos_curso (id, id_curso, titulo, descricao, indice_ordem, modo_desbloqueio)
+      VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT DO NOTHING`,
         parametros,
       );
     const inserirAula = async (...parametros) =>
       await executar(
         `INSERT INTO aulas (id, id_modulo, titulo, tipo, conteudo, url_video, duracao_minutos, indice_ordem, recompensa_xp)
-      VALUES ($1, $2, $3, 'video', $4, $5, $6, $7, 25) ON CONFLICT DO NOTHING`,
+      VALUES ($1, $2, $3, $8, $4, $5, $6, $7, 25) ON CONFLICT DO NOTHING`,
         parametros,
       );
 
@@ -289,7 +472,7 @@ async function prepararDadosDemonstracao({ idFormadorResponsavel: formadorId } =
 
       const moduloId = `${curso.id}-module-1`;
 
-      await inserirModulo(moduloId, curso.id, curso.module, curso.description);
+      await inserirModulo(moduloId, curso.id, curso.module, curso.description, 0, 'instant');
       await assincronoParaCada(curso.lessons, async ([titulo, YouTubeId, duracaoMin], indice) => {
         await inserirAula(
           `${curso.id}-lesson-${indice + 1}`,
@@ -299,8 +482,41 @@ async function prepararDadosDemonstracao({ idFormadorResponsavel: formadorId } =
           `https://www.youtube.com/watch?v=${YouTubeId}`,
           duracaoMin,
           indice,
+          'video',
         );
       });
+
+      const pratica = praticas[curso.id];
+      const praticaId = `${curso.id}-module-practice`;
+      const avaliacaoId = `${curso.id}-module-review`;
+      await executar(
+        `UPDATE cursos SET modo_progressao = $2 WHERE id = $1 AND modo_progressao = 'instant'
+          AND NOT EXISTS (SELECT 1 FROM modulos_curso WHERE id = $3)`,
+        [curso.id, pratica.modo, praticaId],
+      );
+      await inserirModulo(praticaId, curso.id, pratica.modulo, 'Aplica o que aprendeste a um exercício prático.', 1, 'sequential');
+      await inserirModulo(avaliacaoId, curso.id, 'Avaliação e projeto', 'Verifica a compreensão e entrega um trabalho para avaliação.', 2, 'sequential');
+      const [enunciado, ...respostas] = pratica.pergunta;
+      const questionario = JSON.stringify({
+        title: 'Revisão de conhecimentos',
+        description: 'Escolhe a resposta correta antes de passares ao projeto.',
+        pontuacaoAprovacao: 70,
+        questions: [{
+          id: `${curso.id}-question-1`,
+          question: enunciado,
+          type: 'single',
+          options: [respostas[1], respostas[0], respostas[2]].map((opcao, indice) => ({
+            id: `opcao-${indice + 1}`,
+            text: opcao,
+            isCorrect: indice === 1,
+          })),
+        }],
+      });
+      await inserirAula(`${praticaId}-article`, praticaId, ...pratica.artigo, null, 12, 0, 'text');
+      await inserirAula(`${praticaId}-resource`, praticaId, ...pratica.recurso, null, 8, 1, 'resource');
+      await inserirAula(`${avaliacaoId}-quiz`, avaliacaoId, 'Revisão de conhecimentos', questionario, null, 5, 0, 'quiz');
+      await inserirAula(`${avaliacaoId}-project`, avaliacaoId, ...pratica.projeto, null, 30, 1, 'project');
+      await ampliarCurso(curso, curriculos[curso.id], pratica, questionario, { inserirModulo, inserirAula, agora });
     });
 
     const inserirInscricao = async (...parametros) =>
@@ -329,6 +545,16 @@ async function prepararDadosDemonstracao({ idFormadorResponsavel: formadorId } =
         indice % 2 ? 24 : 0,
       );
     });
+
+    const cursosComTurma = demonstracaoCursos.filter(({ id }) => curriculos[id].comunidade).map(({ id }) => id);
+    await executar(
+      `INSERT INTO membros_espacos (id, id_utilizador, id_espaco, papel, aderiu_em)
+       SELECT 'member-' || c.id_espaco || '-' || i.id_utilizador, i.id_utilizador, c.id_espaco, 'MEMBER', $2
+       FROM cursos c JOIN inscricoes i ON i.id_curso = c.id
+       WHERE c.id = ANY($1::text[]) AND c.id_espaco IS NOT NULL AND i.id_utilizador <> c.id_criador
+       ON CONFLICT DO NOTHING`,
+      [cursosComTurma, agora],
+    );
   });
 }
 

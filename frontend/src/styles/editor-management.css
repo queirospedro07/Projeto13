@@ -1,4 +1,3 @@
-/* Editor e administração usam os mesmos materiais da aplicação. */
 @layer overrides {
   :root .interface-interna .course-builder-panel-21 {
     background: transparent;
@@ -574,8 +573,6 @@
     color: var(--interface-destaque);
   }
 }
-
-/* Ajustes finais de interação e superfícies. */
 @layer overrides {
   .custom-select-empty {
     padding: 14px 12px;
@@ -701,37 +698,6 @@
   :root .interface-interna .area-administracao .gestao-metricas > :first-child {
     padding-left: 20px;
   }
-  :root.dark {
-    --interface-superficie: #000;
-    --bg-card: #000;
-    --interface-linha: #262626;
-    --border-color: #262626;
-    --campo-ativo-fundo: #000;
-  }
-  :root.dark .app-shell,
-  :root.dark
-    .interface-interna
-    :is(
-      .app-layout-main,
-      .sidebar-sidebar,
-      .card-panel,
-      .area-gestao,
-      .course-builder-panel-21,
-      .creator-review,
-      .creator-review-filters,
-      .creator-members-panel-12,
-      .discover-spaces-panel-15,
-      .admin-dashboard-panel-18,
-      .admin-dashboard-panel-33,
-      .admin-dashboard-panel-41
-    ),
-  :root.dark :is(.modal-panel-4, .course-enroll-modal-panel-4, .custom-select-menu) {
-    background-color: #000;
-  }
-  :root.dark .area-gestao {
-    --gestao-fundo: #000;
-    --gestao-linha: #262626;
-  }
   :root
     :is(.interface-interna, .modal-panel-4, .course-enroll-modal-panel-4)
     :is(
@@ -756,11 +722,6 @@
     ):is(:focus, :focus-visible) {
     border-color: #9b9b9b;
   }
-  :root.dark
-    .interface-interna
-    :is(input:not([type='checkbox']):not([type='radio']), textarea, select) {
-    background-color: #000;
-  }
   @media (max-width: 850px) {
     :root .interface-interna .discover-spaces-panel-5 {
       grid-template-columns: 1fr;
@@ -782,37 +743,6 @@
 }
 
 @layer overrides {
-  :root.dark
-    :is(
-      .app-navbar,
-      .sidebar-sidebar,
-      .landing-page-panel,
-      .landing-page-section,
-      .landing-page-section-2,
-      .landing-page-section-3
-    ) {
-    background-color: #000;
-  }
-  :root.dark
-    .interface-interna
-    :is(
-      .course-player-panel,
-      .course-player-panel-2,
-      .course-player-panel-3,
-      .messages-page-sidebar,
-      .space-chat-panel,
-      .settings-page-panel
-    ) {
-    background-color: #000;
-  }
-  :root.dark .interface-interna .help-center-search:focus-within {
-    background-color: #000;
-    box-shadow: none;
-    border-color: #9b9b9b;
-  }
-}
-
-@layer overrides {
   :root
     :is(.interface-interna, .modal-panel-4, .course-enroll-modal-panel-4)
     :is(
@@ -823,9 +753,6 @@
       select
     ) {
     background-color: var(--interface-superficie);
-  }
-  :root.dark .interface-interna :is(.sidebar-panel-22, .sidebar-panel-23) {
-    background-color: #000;
   }
 }
 
@@ -905,21 +832,6 @@
 }
 
 @layer overrides {
-  :root.dark .landing-page-panel .landing-page-panel-9 {
-    background: #000;
-    border-color: transparent;
-    box-shadow: none;
-    border-radius: 0;
-  }
-  :root.dark .landing-page-panel .landing-page-panel-10 {
-    display: none;
-  }
-  :root.dark .landing-page-video {
-    mask-image:
-      linear-gradient(to right, transparent, #000 4%, #000 96%, transparent),
-      linear-gradient(to bottom, transparent, #000 5%, #000 95%, transparent);
-    mask-composite: intersect;
-  }
   :root .interface-interna .discover-spaces-panel-2 {
     border-bottom: 0;
     padding-bottom: 0;
