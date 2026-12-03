@@ -47,9 +47,6 @@ export const DefinicoesPagina = () => {
   const [mostrarRedesSociais, definirMostrarRedesSociais] = useState(
     utilizador?.profile?.mostrarRedesSociais !== false,
   );
-  const [mostrarEstatisticas, definirMostrarEstatisticas] = useState(
-    utilizador?.profile?.mostrarEstatisticas !== false,
-  );
   const [mostrarCursos, definirMostrarCursos] = useState(
     utilizador?.profile?.mostrarCursos !== false,
   );
@@ -101,7 +98,6 @@ export const DefinicoesPagina = () => {
       definirMostrarBiografia(utilizador.profile.mostrarBiografia !== false);
       definirMostrarLocalizacao(utilizador.profile.mostrarLocalizacao !== false);
       definirMostrarRedesSociais(utilizador.profile.mostrarRedesSociais !== false);
-      definirMostrarEstatisticas(utilizador.profile.mostrarEstatisticas !== false);
       definirMostrarCursos(utilizador.profile.mostrarCursos !== false);
     }
   }, [utilizador]);
@@ -115,7 +111,6 @@ export const DefinicoesPagina = () => {
           mostrarBiografia: mostrarBiografia,
           mostrarLocalizacao: mostrarLocalizacao,
           mostrarRedesSociais: mostrarRedesSociais,
-          mostrarEstatisticas: mostrarEstatisticas,
           mostrarCursos: mostrarCursos,
         })
         .then(({ data: dados }) => dados);

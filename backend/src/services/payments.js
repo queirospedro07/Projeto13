@@ -129,7 +129,7 @@ async function simularPagamento(utilizador, cursoId, entrada = {}) {
     );
     if (resultado === 'approved') {
       await executar(
-        'INSERT INTO inscricoes (id, id_utilizador, id_curso, inscrito_em, percentagem_progresso) VALUES ($1, $2, $3, $4, 0)',
+        'INSERT INTO inscricoes (id, id_utilizador, id_curso, inscrito_em) VALUES ($1, $2, $3, $4)',
         [randomUUID(), utilizador.id, curso.id, pagamento.criadoEm],
       );
       if (

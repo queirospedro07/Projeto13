@@ -2,7 +2,7 @@ const { executar, consultarUm, consultarTodos } = require('../database/connectio
 const Espaco = {
   inserirCanais(parametros = []) {
     return executar(
-      'INSERT INTO canais(id,id_espaco,nome,tipo,topico,e_voz,questao_orientadora) VALUES($1,$2,$3,$4,$5,$6,$7)',
+      "INSERT INTO canais(id,id_espaco,nome,tipo,topico,questao_orientadora) VALUES($1,$2,$3,CASE WHEN $6::boolean THEN 'voice' ELSE $4 END,$5,$7)",
       parametros,
     );
   },
@@ -14,7 +14,7 @@ const Espaco = {
   },
   atualizarCanal(parametros = []) {
     return executar(
-      'UPDATE canais SET nome=$1,tipo=$2,topico=$3,e_voz=$4,questao_orientadora=$5 WHERE id=$6 AND id_espaco=$7',
+      "UPDATE canais SET nome=$1,tipo=CASE WHEN $4::boolean THEN 'voice' ELSE $2 END,topico=$3,questao_orientadora=$5 WHERE id=$6 AND id_espaco=$7",
       parametros,
     );
   },
@@ -162,7 +162,7 @@ const Espaco = {
   },
   inserirInscricoes(parametros = []) {
     return executar(
-      'INSERT INTO inscricoes (id, id_utilizador, id_curso, inscrito_em, percentagem_progresso) VALUES ($1, $2, $3, $4, 0) ON CONFLICT DO NOTHING',
+      'INSERT INTO inscricoes (id, id_utilizador, id_curso, inscrito_em) VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING',
       parametros,
     );
   },

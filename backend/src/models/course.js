@@ -150,17 +150,10 @@ const Curso = {
   },
   listarAulasPorModuloIdParaAulas(parametros = []) {
     return consultarTodos(
-      `SELECT l.*, q.id as quiz_id, q.title as quiz_title, q."recompensaExperiencia" as "quiz_xpReward"
+      `SELECT l.*
          FROM consulta_aulas l
-         LEFT JOIN consulta_questionarios q ON q."idAula" = l.id
          WHERE l."idModulo" = $1
          ORDER BY l."indiceOrdem" ASC, l.id ASC`,
-      parametros,
-    );
-  },
-  listarPerguntasPorQuestionarioId(parametros = []) {
-    return consultarTodos(
-      'SELECT * FROM consulta_perguntas_questionario WHERE "idQuestionario" = $1 ORDER BY "indiceOrdem" ASC',
       parametros,
     );
   },
@@ -257,7 +250,7 @@ const Curso = {
   },
   inserirInscricoes(parametros = []) {
     return executar(
-      'INSERT INTO inscricoes (id, id_utilizador, id_curso, inscrito_em, percentagem_progresso) VALUES ($1, $2, $3, $4, 0)',
+      'INSERT INTO inscricoes (id, id_utilizador, id_curso, inscrito_em) VALUES ($1, $2, $3, $4)',
       parametros,
     );
   },

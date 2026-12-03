@@ -63,7 +63,7 @@ const atualizarQuestionarioAvaliacoesPorId = async (pedido, resposta) => {
       error: 'A nota deve ser um número inteiro entre 0 e 100.',
     });
   const resultado = {
-    ...lerJsonCompativel(tentativa.resultado),
+    ...lerJsonCompativel(tentativa.resultado_completo),
     score: pontuacao,
     passed: pontuacao >= questionario.pontuacaoAprovacao,
     pendingTeacherReviewCount: 0,
@@ -72,8 +72,7 @@ const atualizarQuestionarioAvaliacoesPorId = async (pedido, resposta) => {
   await transacao(async () => {
     await Questionario.reverQuestionarioSubmissao([
       pontuacao,
-      resultado.passed ? 1 : 0,
-      JSON.stringify(resultado),
+      resultado.passed,
       pedido.user.id,
       new Date().toISOString(),
       tentativa.id,

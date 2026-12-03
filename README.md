@@ -21,6 +21,8 @@ O código do backend está organizado em `backend/src/` por responsabilidade: `c
 
 O frontend separa as páginas e os componentes da interface em `frontend/src/`.
 
+O [modelo PostgreSQL](docs/modelo-de-dados.md) explica a normalização, os tipos e a migração de bases existentes. O [dicionário de dados](docs/dicionario-postgresql.md) lista os campos e as restrições do esquema. Para verificar uma atualização numa base temporária, corre `npm.cmd --prefix backend run test:database`.
+
 ## 1. Base de dados e API no Render
 
 Criar uma base **PostgreSQL** e copiar a ligação interna fornecida pelo Render. A base deve estar na mesma região da API. A base de dados não é criada pelo `render.yaml`; escolhe o plano no painel do Render.

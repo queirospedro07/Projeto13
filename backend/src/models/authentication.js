@@ -7,8 +7,7 @@ const Autenticacao = {
     return consultarUm(
       `SELECT id, email, nome_utilizador AS username, hash_palavra_passe AS "hashPalavraPasse",
                nome AS name, papel AS role, (papel = 'CREATOR' OR (papel = 'ADMIN' AND admin_formador = true)) AS "eFormador", url_avatar AS "urlAvatar", biografia AS bio,
-               localizacao AS location, meta_diaria_minutos AS "objetivoDiarioMinutos", minutos_hoje AS "minutosHoje",
-               minutos_totais AS "minutosTotais", esta_suspenso AS "estaSuspenso", versao_sessao AS "versaoSessao"
+               localizacao AS location, esta_suspenso AS "estaSuspenso", versao_sessao AS "versaoSessao"
         FROM utilizadores
         WHERE LOWER(email) = $1 OR LOWER(nome_utilizador) = $2`,
       parametros,
@@ -18,8 +17,6 @@ const Autenticacao = {
     return consultarUm(
       `SELECT id, email, nome_utilizador AS username, nome AS name, papel AS role, (papel = 'CREATOR' OR (papel = 'ADMIN' AND admin_formador = true)) AS "eFormador",
               url_avatar AS "urlAvatar", biografia AS bio, localizacao AS location,
-              meta_diaria_minutos AS "objetivoDiarioMinutos",
-              minutos_hoje AS "minutosHoje", minutos_totais AS "minutosTotais",
               esta_suspenso AS "estaSuspenso"
        FROM utilizadores
        WHERE id = $1`,

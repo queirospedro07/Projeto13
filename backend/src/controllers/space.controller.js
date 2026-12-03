@@ -196,8 +196,6 @@ const obterEspacoPorId = async (pedido, resposta) => {
           username: m.username,
           urlAvatar: m.urlAvatar,
           role: m.user_role,
-          xp: m.xp,
-          level: m.level,
         },
       })),
       isMember: isMembro,

@@ -1,6 +1,7 @@
 const { assincronoParaCada } = require('../utils/asyncCollections.js');
 const { consultarUm, executar, transacao, bloquearTransacao } = require('./connection.js');
 const { garantirCursoCommunity } = require('../services/courseCommunity.js');
+const { guardarDefinicaoQuestionario } = require('../services/quizDefinition.js');
 const curriculos = require('./demoCurricula.js');
 const bcrypt = require('bcryptjs');
 const DEMO_PASSWORD = 'nexoDemo2026!';
@@ -108,7 +109,6 @@ const demonstracaoCursos = [
     duracaoHoras: 3.5,
     price: 0,
     eGratuito: 1,
-    featured: 1,
     module: 'Fundamentos de HTML e CSS',
     lessons: [
       ['Estrutura de uma página HTML', 'UB1O30fR-EE', 15],
@@ -129,7 +129,6 @@ const demonstracaoCursos = [
     duracaoHoras: 4.0,
     price: 0,
     eGratuito: 1,
-    featured: 1,
     module: 'Primeiros passos com JavaScript',
     lessons: [
       ['Sintaxe e primeiros programas', 'hdI2bqOjy3c', 17],
@@ -150,7 +149,6 @@ const demonstracaoCursos = [
     duracaoHoras: 5.0,
     price: 0,
     eGratuito: 1,
-    featured: 0,
     module: 'Introdução à programação com Python',
     lessons: [
       ['Primeiros passos em Python', '_uQrJ0TkZlc', 20],
@@ -171,7 +169,6 @@ const demonstracaoCursos = [
     duracaoHoras: 2.5,
     price: 0,
     eGratuito: 1,
-    featured: 0,
     module: 'Controlo de versões essencial',
     lessons: [
       ['Repositórios, commits e histórico', 'RGOj5yH7evk', 16],
@@ -192,7 +189,6 @@ const demonstracaoCursos = [
     duracaoHoras: 3.0,
     price: 29,
     eGratuito: 0,
-    featured: 0,
     module: 'Consultas e relações em SQL',
     lessons: [
       ['Consultas SELECT e filtros', 'HXV3zeQKqGY', 20],
@@ -295,9 +291,9 @@ async function configurarComunidade(curso, guardado) {
   ];
   for (const [indice, [nome, tipo, modo, topico]] of canais.entries()) {
     await executar(
-      `INSERT INTO canais (id, id_espaco, nome, tipo, topico, indice_ordem, e_voz, esta_bloqueado, modo_acesso, modo_voz)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'open') ON CONFLICT DO NOTHING`,
-      [`${espaco}-${nome}`, espaco, nome, tipo, topico, indice, tipo === 'voice' ? 1 : 0, modo === 'announcement' ? 1 : 0, modo],
+      `INSERT INTO canais (id, id_espaco, nome, tipo, topico, indice_ordem, esta_bloqueado, modo_acesso, modo_voz)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'open') ON CONFLICT DO NOTHING`,
+      [`${espaco}-${nome}`, espaco, nome, tipo, topico, indice, modo === 'announcement', modo],
     );
   }
 }
@@ -367,8 +363,14 @@ async function ampliarCurso(curso, curriculo, pratica, questionarioBase, { inser
     description: 'Responde às cinco perguntas de revisão. Precisas de pelo menos 70% para passar ao projeto.',
     questions: [...finalBase.questions, ...perguntasFinais.map((pergunta, indice) => criarPergunta(`${moduloFinal}-q${indice + 2}`, pergunta, indice))],
   };
-  await executar('UPDATE aulas SET conteudo = $2, duracao_minutos = 12 WHERE id = $1 AND conteudo = $3',
-    [`${moduloFinal}-quiz`, JSON.stringify(final), questionarioBase]);
+  const idQuestionarioFinal = `${moduloFinal}-quiz`;
+  const ampliou = await executar(
+    `UPDATE aulas SET duracao_minutos = 12 WHERE id = $1
+      AND nexo_questionario_aula(id) @> $2::jsonb
+      AND jsonb_array_length(nexo_questionario_aula(id)->'questions') = 1`,
+    [idQuestionarioFinal, questionarioBase],
+  );
+  if (ampliou.changes) await guardarDefinicaoQuestionario(idQuestionarioFinal, JSON.stringify(final));
   await executar('UPDATE aulas SET titulo = $2, conteudo = $3, duracao_minutos = 45 WHERE id = $1 AND conteudo = $4',
     [`${moduloFinal}-project`, curriculo.projeto[0], projeto, pratica.projeto[1]]);
 
@@ -399,14 +401,14 @@ async function prepararDadosDemonstracao({ idFormadorResponsavel: formadorId } =
   return await transacao(async () => {
     const inserirUtilizador = async (...parametros) =>
       await executar(
-        `INSERT INTO utilizadores (id, email, nome_utilizador, hash_palavra_passe, nome, papel, url_avatar, biografia, localizacao, meta_diaria_minutos, minutos_hoje, minutos_totais, esta_suspenso, criado_em, atualizado_em)
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 45, 0, 0, false, $10, $11) ON CONFLICT DO NOTHING`,
+        `INSERT INTO utilizadores (id, email, nome_utilizador, hash_palavra_passe, nome, papel, url_avatar, biografia, localizacao, esta_suspenso, criado_em, atualizado_em)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, false, $10, $11) ON CONFLICT DO NOTHING`,
         parametros,
       );
     const inserirPerfil = async (...parametros) =>
       await executar(
-        `INSERT INTO perfis (id, id_utilizador, titulo_perfil, e_publico, mostrar_classificacao, preferencia_tema)
-      VALUES ($1, $2, $3, true, true, 'light') ON CONFLICT DO NOTHING`,
+        `INSERT INTO perfis (id, id_utilizador, titulo_perfil, e_publico, preferencia_tema)
+      VALUES ($1, $2, $3, true, 'light') ON CONFLICT DO NOTHING`,
         parametros,
       );
 
@@ -427,15 +429,15 @@ async function prepararDadosDemonstracao({ idFormadorResponsavel: formadorId } =
       await inserirPerfil(`prof-${utilizador.id}`, utilizador.id, utilizador.headline);
     });
     await executar(
-      `INSERT INTO categorias (id, nome, slug, descricao, icone)
-      VALUES ('cat-data-demo', 'Dados & Bases de Dados', 'data', 'Consultas, modelação e gestão de bases de dados.', 'Database') ON CONFLICT DO NOTHING`,
+      `INSERT INTO categorias (id, nome, slug)
+      VALUES ('cat-data-demo', 'Dados & Bases de Dados', 'data') ON CONFLICT DO NOTHING`,
       [],
     );
 
     const inserirCurso = async (...parametros) =>
       await executar(
-        `INSERT INTO cursos (id, titulo, slug, descricao, categoria, dificuldade, url_miniatura, url_banner, preco, e_gratuito, e_publicado, estado_aprovacao, destaque, duracao_horas, idioma, id_criador, id_espaco, criado_em, atualizado_em)
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, true, 'APPROVED', $11, $12, 'Português', $13, NULL, $14, $15) ON CONFLICT DO NOTHING`,
+        `INSERT INTO cursos (id, titulo, slug, descricao, categoria, dificuldade, url_miniatura, url_banner, preco, e_publicado, estado_aprovacao, duracao_horas, idioma, id_criador, id_espaco, criado_em, atualizado_em)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, true, 'APPROVED', $10, 'Português', $11, NULL, $12, $13) ON CONFLICT DO NOTHING`,
         parametros,
       );
     const inserirModulo = async (...parametros) =>
@@ -444,12 +446,14 @@ async function prepararDadosDemonstracao({ idFormadorResponsavel: formadorId } =
       VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT DO NOTHING`,
         parametros,
       );
-    const inserirAula = async (...parametros) =>
-      await executar(
-        `INSERT INTO aulas (id, id_modulo, titulo, tipo, conteudo, url_video, duracao_minutos, indice_ordem, recompensa_xp)
-      VALUES ($1, $2, $3, $8, $4, $5, $6, $7, 25) ON CONFLICT DO NOTHING`,
-        parametros,
+    const inserirAula = async (id, modulo, titulo, conteudo, url, duracao, ordem, tipo) => {
+      const resultado = await executar(
+        `INSERT INTO aulas (id, id_modulo, titulo, tipo, conteudo, url_video, duracao_minutos, indice_ordem)
+      VALUES ($1, $2, $3, $8, $4, $5, $6, $7) ON CONFLICT DO NOTHING`,
+        [id, modulo, titulo, tipo === 'quiz' ? null : conteudo, url, duracao, ordem, tipo],
       );
+      if (resultado.changes && tipo === 'quiz') await guardarDefinicaoQuestionario(id, conteudo);
+    };
 
     await assincronoParaCada(demonstracaoCursos, async (curso) => {
       await inserirCurso(
@@ -462,8 +466,6 @@ async function prepararDadosDemonstracao({ idFormadorResponsavel: formadorId } =
         curso.urlMiniatura,
         curso.urlMiniatura,
         curso.price,
-        curso.eGratuito,
-        curso.featured,
         curso.duracaoHoras,
         formadorId && curso.id === 'demo-course-html-css' ? formadorId : curso.idFormador,
         agora,
@@ -521,8 +523,8 @@ async function prepararDadosDemonstracao({ idFormadorResponsavel: formadorId } =
 
     const inserirInscricao = async (...parametros) =>
       await executar(
-        `INSERT INTO inscricoes (id, id_utilizador, id_curso, inscrito_em, percentagem_progresso, id_ultima_aula)
-      VALUES ($1, $2, $3, $4, $5, NULL) ON CONFLICT DO NOTHING`,
+        `INSERT INTO inscricoes (id, id_utilizador, id_curso, inscrito_em)
+      VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING`,
         parametros,
       );
     const demonstracaoInscricoes = [
@@ -542,7 +544,6 @@ async function prepararDadosDemonstracao({ idFormadorResponsavel: formadorId } =
         `demo-student-${aluno}`,
         cursoId,
         agora,
-        indice % 2 ? 24 : 0,
       );
     });
 

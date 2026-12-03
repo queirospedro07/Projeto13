@@ -180,13 +180,10 @@ function validarCursoBody(pedido, resposta, seguinte) {
         typeof aula.title !== 'string' ||
         aula.title.length > 200 ||
         !['video', 'text', 'article', 'resource', 'quiz', 'project'].includes(aula.type) ||
-        ['duracaoMinutos', 'recompensaExperiencia'].some(
-          (chave) =>
-            aula[chave] !== undefined &&
-            (!Number.isFinite(Number(aula[chave])) ||
-              Number(aula[chave]) < 0 ||
-              Number(aula[chave]) > 10000),
-        ) ||
+        (aula.duracaoMinutos !== undefined &&
+          (!Number.isFinite(Number(aula.duracaoMinutos)) ||
+            Number(aula.duracaoMinutos) < 0 ||
+            Number(aula.duracaoMinutos) > 10000)) ||
         (aula.urlVideo && !seguroUrl(aula.urlVideo)) ||
         JSON.stringify(aula.content || aula.richArticle || aula.customData || '').length > 100000 ||
         (aula.quiz &&

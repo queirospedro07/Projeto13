@@ -8,7 +8,8 @@
     "migrate": "node src/database/migrate.js",
     "admin:create": "node create-admin.js",
     "account:promote": "node promote-admin.js",
-    "production:check": "node check-production.js"
+    "production:check": "node check-production.js",
+    "test:database": "node --test test/database-normalization.test.js"
   },
   "engines": {
     "node": "24.x"

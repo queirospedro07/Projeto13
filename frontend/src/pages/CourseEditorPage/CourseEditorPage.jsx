@@ -49,7 +49,6 @@ export const QuestionarioAulaEditor = ({ quiz: questionario, onChange: onAlterar
     title: '',
     description: '',
     pontuacaoAprovacao: '',
-    recompensaExperiencia: 50,
     questions: [],
   };
   const tratarAtualizarCampo = (campo, valor) => {
@@ -894,7 +893,6 @@ export const CursoEditorPagina = () => {
                     content: l.content || '',
                     urlVideo: l.urlVideo || '',
                     duracaoMinutos: l.duracaoMinutos > 0 ? l.duracaoMinutos : '',
-                    recompensaExperiencia: l.recompensaExperiencia ?? 25,
                     quiz: l.quiz || null,
                     richArticle: l.richArticle || null,
                   }))
@@ -1073,7 +1071,6 @@ export const CursoEditorPagina = () => {
           duracaoMinutos: '',
           urlVideo: '',
           content: '',
-          recompensaExperiencia: 25,
         };
         if (aulaType === 'video') {
           novoLes.videoChapters = [];
@@ -1087,7 +1084,6 @@ export const CursoEditorPagina = () => {
             title: '',
             description: '',
             pontuacaoAprovacao: '',
-            recompensaExperiencia: 50,
             questions: [],
           };
         }

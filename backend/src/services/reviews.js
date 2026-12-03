@@ -1,5 +1,5 @@
 const { lerJsonCompativel } = require('../utils/fieldCompatibility.js');
-const { consultarUm, consultarTodos, executar } = require('../database/connection.js');
+const { consultarUm, executar, transacao } = require('../database/connection.js');
 const { aulaComCurso } = require('./courseAccess.js');
 const { randomUUID } = require('node:crypto');
 const parse = (valor, fallback) => {
@@ -22,21 +22,8 @@ const normalizar = (text) =>
 async function carregarAvaliacao(aulaId) {
   const aula = await aulaComCurso(aulaId);
   if (!aula || aula.type !== 'quiz') return null;
-  const guardado = await consultarUm('SELECT * FROM consulta_questionarios WHERE "idAula" = $1', [
-    aula.id,
-  ]);
   const conteudo = parse(aula.content, {});
-  let perguntas = Array.isArray(conteudo.questions) ? conteudo.questions : [];
-  if (!perguntas.length && guardado)
-    perguntas = (
-      await consultarTodos(
-        'SELECT * FROM consulta_perguntas_questionario WHERE "idQuestionario" = $1 ORDER BY "indiceOrdem"',
-        [guardado.id],
-      )
-    ).map((q) => ({
-      ...q,
-      options: parse(q.options, []),
-    }));
+  const perguntas = Array.isArray(conteudo.questions) ? conteudo.questions : [];
   const formatted = perguntas.map((q, indice) => ({
     ...q,
     id: String(q.id || `q-${indice}`),
@@ -56,11 +43,11 @@ async function carregarAvaliacao(aulaId) {
     idAula: aula.id,
     idCurso: aula.idCurso,
     id: aula.id,
-    title: conteudo.title || guardado?.title || aula.title,
+    title: conteudo.title || aula.title,
     description: conteudo.description || '',
     pontuacaoAprovacao: Math.max(
       1,
-      Math.min(100, Number(conteudo.pontuacaoAprovacao || guardado?.pontuacaoAprovacao) || 70),
+      Math.min(100, Number(conteudo.pontuacaoAprovacao) || 70),
     ),
     questions: formatted,
   };
@@ -166,20 +153,25 @@ function classificarAvaliacao(questionario, answers) {
 async function registarAvaliacao(utilizadorId, questionario, answers, resultado) {
   const id = randomUUID();
 
-  await executar(
-    'INSERT INTO submissoes_questionario (id, id_utilizador, id_aula, respostas, resultado, nota, aprovado, pendente, criado_em) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)',
-    [
-      id,
-      utilizadorId,
-      questionario.idAula,
-      JSON.stringify(answers),
-      JSON.stringify(resultado),
-      resultado.score,
-      resultado.passed ? 1 : 0,
-      resultado.pendingTeacherReviewCount ? 1 : 0,
-      new Date().toISOString(),
-    ],
-  );
+  const respostas = Object.fromEntries(questionario.questions.map(({ id }) => [id, answers[id]]));
+  await transacao(async () => {
+    await executar(
+      `INSERT INTO submissoes_questionario
+         (id, id_utilizador, id_aula, resultado, nota, aprovado, numero_pendente, criado_em)
+       VALUES ($1, $2, $3, $4::jsonb - ARRAY['score', 'passed', 'pendingTeacherReviewCount'], $5, $6, $7, $8)`,
+      [
+        id,
+        utilizadorId,
+        questionario.idAula,
+        JSON.stringify(resultado),
+        resultado.score,
+        resultado.passed,
+        resultado.pendingTeacherReviewCount,
+        new Date().toISOString(),
+      ],
+    );
+    await executar('SELECT nexo_guardar_respostas($1, $2::jsonb)', [id, JSON.stringify(respostas)]);
+  });
 
   return id;
 }

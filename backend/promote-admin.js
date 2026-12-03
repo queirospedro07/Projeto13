@@ -20,11 +20,11 @@ async function principal() {
       [nomeUtilizador],
     );
     if (!utilizador) throw new Error('Conta não encontrada. Nenhuma conta foi criada ou alterada.');
-    if (utilizador.papel !== 'ADMIN' || utilizador.admin_formador !== 1) {
+    if (utilizador.papel !== 'ADMIN' || !utilizador.admin_formador) {
       await transacao(
         async () =>
           await executar(
-            "UPDATE utilizadores SET papel = 'ADMIN', admin_formador = 1, versao_sessao = versao_sessao + 1, atualizado_em = $1 WHERE id = $2",
+            "UPDATE utilizadores SET papel = 'ADMIN', admin_formador = true, versao_sessao = versao_sessao + 1, atualizado_em = $1 WHERE id = $2",
             [new Date().toISOString(), utilizador.id],
           ),
       );

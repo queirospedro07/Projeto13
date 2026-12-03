@@ -1,3 +1,4 @@
+const { guardarDefinicaoQuestionario } = require('../services/quizDefinition.js');
 const { consultarUm, executar, consultarTodos } = require('../database/connection.js');
 const Formador = {
   somarAprovadoRevenuePorFormadorId(parametros = []) {
@@ -76,7 +77,7 @@ const Formador = {
   },
   procurarQuestionarioRegistoPorFormadorId(parametros = []) {
     return consultarUm(
-      'SELECT AVG(qa.nota) as "avgScore" FROM submissoes_questionario qa JOIN consulta_aulas l ON qa.id_aula = l.id JOIN consulta_modulos_curso cm ON l."idModulo" = cm.id JOIN consulta_cursos c ON cm."idCurso" = c.id WHERE c."idFormador" = $1 AND qa.pendente = false',
+      'SELECT AVG(qa.nota) as "avgScore" FROM submissoes_questionario qa JOIN consulta_aulas l ON qa.id_aula = l.id JOIN consulta_modulos_curso cm ON l."idModulo" = cm.id JOIN consulta_cursos c ON cm."idCurso" = c.id WHERE c."idFormador" = $1 AND qa.numero_pendente = 0',
       parametros,
     );
   },
@@ -102,15 +103,6 @@ const Formador = {
       parametros,
     );
   },
-  procurarQPorAulaId(parametros = []) {
-    return consultarUm('SELECT * FROM consulta_questionarios WHERE "idAula" = $1', parametros);
-  },
-  listarPerguntasPorQuestionarioId(parametros = []) {
-    return consultarTodos(
-      'SELECT * FROM consulta_perguntas_questionario WHERE "idQuestionario" = $1 ORDER BY "indiceOrdem" ASC',
-      parametros,
-    );
-  },
   listarCanaisPorEspacoId(parametros = []) {
     return consultarTodos(
       'SELECT * FROM consulta_canais WHERE "idEspaco" = $1 ORDER BY "indiceOrdem" ASC',
@@ -130,7 +122,7 @@ const Formador = {
     return consultarUm('SELECT * FROM consulta_cursos WHERE id = $1', parametros);
   },
   async atualizarCursoDetalhes(preserveAprovacao, parametros = []) {
-    const [objetivos, requisitos, documentos, data, id, progressao] = parametros.slice(16);
+    const [objetivos, requisitos, documentos, data, id, progressao] = parametros.slice(15);
     await executar(
       `UPDATE cursos SET
           titulo = COALESCE($1, titulo),
@@ -139,21 +131,20 @@ const Formador = {
           dificuldade = COALESCE($4, dificuldade),
           idioma = COALESCE($5, idioma),
           preco = $6,
-          e_gratuito = $7,
-          e_publicado = COALESCE($8, e_publicado),
-          estado_aprovacao = CASE WHEN $20 THEN estado_aprovacao ELSE 'DRAFT' END,
-          url_miniatura = COALESCE($9, url_miniatura),
-          posicao_miniatura = COALESCE($10, posicao_miniatura),
-          url_banner = COALESCE($11, url_banner),
-          posicao_banner = COALESCE($12, posicao_banner),
-          duracao_horas = $13,
-          modo_chamada_padrao = COALESCE($14, modo_chamada_padrao),
-          permitir_partilha_ecra_aluno = $15,
-          permitir_camara_aluno = $16,
-          modo_progressao = COALESCE($19, modo_progressao),
-          atualizado_em = $17
-         WHERE id = $18`,
-      [...parametros.slice(0, 16), data, id, progressao, preserveAprovacao],
+          e_publicado = COALESCE($7, e_publicado),
+          estado_aprovacao = CASE WHEN $19 THEN estado_aprovacao ELSE 'DRAFT' END,
+          url_miniatura = COALESCE($8, url_miniatura),
+          posicao_miniatura = COALESCE($9, posicao_miniatura),
+          url_banner = COALESCE($10, url_banner),
+          posicao_banner = COALESCE($11, posicao_banner),
+          duracao_horas = $12,
+          modo_chamada_padrao = COALESCE($13, modo_chamada_padrao),
+          permitir_partilha_ecra_aluno = $14,
+          permitir_camara_aluno = $15,
+          modo_progressao = COALESCE($18, modo_progressao),
+          atualizado_em = $16
+         WHERE id = $17`,
+      [...parametros.slice(0, 15), data, id, progressao, preserveAprovacao],
     );
     await executar('SELECT nexo_guardar_materiais_curso($1, $2, $3, $4)', [id, objetivos, requisitos, documentos]);
   },
@@ -165,15 +156,6 @@ const Formador = {
   },
   listarExAulasPorModuloId(parametros = []) {
     return consultarTodos('SELECT id FROM consulta_aulas WHERE "idModulo" = $1', parametros);
-  },
-  eliminarQuestionarioPerguntasPorAulaId(parametros = []) {
-    return executar(
-      'DELETE FROM perguntas_quiz WHERE id_quiz IN (SELECT id FROM consulta_questionarios WHERE "idAula" = $1)',
-      parametros,
-    );
-  },
-  eliminarQuestionariosPorAulaId(parametros = []) {
-    return executar('DELETE FROM questionarios WHERE id_aula = $1', parametros);
   },
   eliminarAulaProgressoPorAulaId(parametros = []) {
     return executar('DELETE FROM progresso_aulas WHERE id_aula = $1', parametros);
@@ -217,46 +199,26 @@ const Formador = {
       parametros,
     );
   },
-  atualizarAula(parametros = []) {
-    return executar(
-      'UPDATE aulas SET titulo = $1, tipo = $2, conteudo = $3, url_video = $4, duracao_minutos = $5, indice_ordem = $6, recompensa_xp = $7 WHERE id = $8 AND id_modulo = $9',
-      parametros,
+  async atualizarAula(parametros = []) {
+    const [titulo, tipo, conteudo, ...restantes] = parametros;
+    const resultado = await executar(
+      'UPDATE aulas SET titulo = $1, tipo = $2, conteudo = $3, url_video = $4, duracao_minutos = $5, indice_ordem = $6 WHERE id = $7 AND id_modulo = $8',
+      [titulo, tipo, tipo === 'quiz' ? null : conteudo, ...restantes],
     );
+    if (!resultado.changes) return;
+    if (tipo === 'quiz') await guardarDefinicaoQuestionario(parametros[6], conteudo, true);
+    else await executar('DELETE FROM questionarios WHERE id_aula = $1', [parametros[6]]);
   },
   procurarAulasPorId(parametros = []) {
     return consultarUm('SELECT id FROM consulta_aulas WHERE id = $1', parametros);
   },
-  inserirAulas(parametros = []) {
-    return executar(
-      'INSERT INTO aulas (id, id_modulo, titulo, tipo, conteudo, url_video, duracao_minutos, indice_ordem, recompensa_xp) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)',
-      parametros,
+  async inserirAulas(parametros = []) {
+    const [id, modulo, titulo, tipo, conteudo, ...restantes] = parametros;
+    await executar(
+      'INSERT INTO aulas (id, id_modulo, titulo, tipo, conteudo, url_video, duracao_minutos, indice_ordem) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)',
+      [id, modulo, titulo, tipo, tipo === 'quiz' ? null : conteudo, ...restantes],
     );
-  },
-  procurarQExistsPorAulaId(parametros = []) {
-    return consultarUm('SELECT id FROM consulta_questionarios WHERE "idAula" = $1', parametros);
-  },
-  atualizarQuestionariosPorTituloAndDescricaoAndAprovacaoPontuacaoAndExperienciaRewardAndId(
-    parametros = [],
-  ) {
-    return executar(
-      'UPDATE questionarios SET titulo = $1, descricao = $2, pontuacao_aprovacao = $3, recompensa_xp = $4 WHERE id = $5',
-      parametros,
-    );
-  },
-  eliminarQuestionarioPerguntasPorQuestionarioId(parametros = []) {
-    return executar('DELETE FROM perguntas_quiz WHERE id_quiz = $1', parametros);
-  },
-  inserirQuestionarios(parametros = []) {
-    return executar(
-      'INSERT INTO questionarios (id, id_aula, titulo, descricao, pontuacao_aprovacao, recompensa_xp) VALUES ($1, $2, $3, $4, $5, $6)',
-      parametros,
-    );
-  },
-  inserirQuestionarioPerguntas(parametros = []) {
-    return executar(
-      'INSERT INTO perguntas_quiz (id, id_quiz, pergunta, opcoes, indice_opcao_correta, explicacao, indice_ordem) VALUES ($1, $2, $3, $4, $5, $6, $7)',
-      parametros,
-    );
+    if (tipo === 'quiz') await guardarDefinicaoQuestionario(id, conteudo);
   },
   procurarCanaisPorIdAndEspacoId(parametros = []) {
     return consultarUm(
@@ -266,13 +228,13 @@ const Formador = {
   },
   atualizarCanalDefinicoes(parametros = []) {
     return executar(
-      'UPDATE canais SET nome = $1, tipo = $2, topico = $3, indice_ordem = $4, e_voz = $5, modo_acesso = $6, modo_voz = $7 WHERE id = $8',
+      "UPDATE canais SET nome = $1, tipo = CASE WHEN $5::boolean THEN 'voice' ELSE $2 END, topico = $3, indice_ordem = $4, modo_acesso = $6, modo_voz = $7 WHERE id = $8",
       parametros,
     );
   },
   inserirCanais(parametros = []) {
     return executar(
-      'INSERT INTO canais (id, id_espaco, nome, tipo, topico, indice_ordem, e_voz, esta_bloqueado, questao_orientadora, diretrizes, modo_acesso, modo_voz) VALUES ($1, $2, $3, $4, $5, $6, $7, false, $8, $9, $10, $11)',
+      "INSERT INTO canais (id, id_espaco, nome, tipo, topico, indice_ordem, esta_bloqueado, questao_orientadora, diretrizes, modo_acesso, modo_voz) VALUES ($1, $2, $3, CASE WHEN $7::boolean THEN 'voice' ELSE $4 END, $5, $6, false, $8, $9, $10, $11)",
       parametros,
     );
   },
@@ -332,17 +294,17 @@ const Formador = {
   },
   inserirCanaisParaLookup(parametros = []) {
     return executar(
-      `INSERT INTO canais (id, id_espaco, nome, tipo, topico, indice_ordem, e_voz, esta_bloqueado, questao_orientadora, diretrizes, modo_acesso, modo_voz)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, false, $8, $9, $10, $11)`,
+      `INSERT INTO canais (id, id_espaco, nome, tipo, topico, indice_ordem, esta_bloqueado, questao_orientadora, diretrizes, modo_acesso, modo_voz)
+             VALUES ($1, $2, $3, CASE WHEN $7::boolean THEN 'voice' ELSE $4 END, $5, $6, false, $8, $9, $10, $11)`,
       parametros,
     );
   },
   async inserirCursos(parametros = []) {
-    const [objetivos, requisitos, documentos, criado, atualizado, progressao] = parametros.slice(22);
+    const [objetivos, requisitos, documentos, criado, atualizado, progressao] = parametros.slice(21);
     await executar(
-      `INSERT INTO cursos (id, titulo, slug, descricao, categoria, dificuldade, url_miniatura, posicao_miniatura, url_banner, posicao_banner, preco, e_gratuito, e_publicado, estado_aprovacao, notas_admin, submetido_para_revisao_em, destaque, duracao_horas, idioma, id_criador, id_espaco, modo_chamada_padrao, permitir_partilha_ecra_aluno, permitir_camara_aluno, criado_em, atualizado_em, modo_progressao)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, NULL, $15, false, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25)`,
-      [...parametros.slice(0, 22), criado, atualizado, progressao],
+      `INSERT INTO cursos (id, titulo, slug, descricao, categoria, dificuldade, url_miniatura, posicao_miniatura, url_banner, posicao_banner, preco, e_publicado, estado_aprovacao, notas_admin, submetido_para_revisao_em, duracao_horas, idioma, id_criador, id_espaco, modo_chamada_padrao, permitir_partilha_ecra_aluno, permitir_camara_aluno, criado_em, atualizado_em, modo_progressao)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, NULL, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24)`,
+      [...parametros.slice(0, 21), criado, atualizado, progressao],
     );
     await executar('SELECT nexo_guardar_materiais_curso($1, $2, $3, $4)', [parametros[0], objetivos, requisitos, documentos]);
   },
@@ -352,30 +314,9 @@ const Formador = {
       parametros,
     );
   },
-  inserirAulasParaLookup(parametros = []) {
-    return executar(
-      `INSERT INTO aulas (id, id_modulo, titulo, tipo, conteudo, url_video, duracao_minutos, indice_ordem, recompensa_xp)
-                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
-      parametros,
-    );
-  },
-  inserirQuestionariosParaLookup(parametros = []) {
-    return executar(
-      `INSERT INTO questionarios (id, id_aula, titulo, descricao, pontuacao_aprovacao, recompensa_xp)
-                   VALUES ($1, $2, $3, $4, $5, $6)`,
-      parametros,
-    );
-  },
-  inserirQuestionarioPerguntasParaLookup(parametros = []) {
-    return executar(
-      `INSERT INTO perguntas_quiz (id, id_quiz, pergunta, opcoes, indice_opcao_correta, explicacao, indice_ordem)
-                       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-      parametros,
-    );
-  },
   inserirInscricoes(parametros = []) {
     return executar(
-      'INSERT INTO inscricoes (id, id_utilizador, id_curso, inscrito_em, percentagem_progresso) VALUES ($1, $2, $3, $4, 0) ON CONFLICT DO NOTHING',
+      'INSERT INTO inscricoes (id, id_utilizador, id_curso, inscrito_em) VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING',
       parametros,
     );
   },
@@ -447,7 +388,7 @@ const Formador = {
   },
   inserirInscricoesParaEnviarFormadorCursosPorCursoIdColaboradores(parametros = []) {
     return executar(
-      'INSERT INTO inscricoes (id, id_utilizador, id_curso, percentagem_progresso, inscrito_em) VALUES ($1, $2, $3, 100, $4)',
+      'INSERT INTO inscricoes (id, id_utilizador, id_curso, inscrito_em) VALUES ($1, $2, $3, $4)',
       parametros,
     );
   },
@@ -487,7 +428,7 @@ const Formador = {
   },
   inserirInscricoesParaLookup(parametros = []) {
     return executar(
-      'INSERT INTO inscricoes (id,id_utilizador,id_curso,inscrito_em,percentagem_progresso) VALUES ($1,$2,$3,$4,0)',
+      'INSERT INTO inscricoes (id,id_utilizador,id_curso,inscrito_em) VALUES ($1,$2,$3,$4)',
       parametros,
     );
   },

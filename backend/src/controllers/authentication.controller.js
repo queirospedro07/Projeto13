@@ -167,9 +167,6 @@ const obterMe = async (pedido, resposta) => {
       urlAvatar: utilizador.urlAvatar,
       bio: utilizador.bio,
       location: utilizador.location,
-      objetivoDiarioMinutos: utilizador.objetivoDiarioMinutos,
-      minutosHoje: utilizador.minutosHoje,
-      minutosTotais: utilizador.minutosTotais,
       profile: {
         ligacoesRedesSociais: await obterPerfilSocialLigacoes(utilizador.id),
         headline: perfil.headline || '',
@@ -181,7 +178,6 @@ const obterMe = async (pedido, resposta) => {
         mostrarBiografia: perfil.mostrarBiografia !== 0 ? 1 : 0,
         mostrarLocalizacao: perfil.mostrarLocalizacao !== 0 ? 1 : 0,
         mostrarRedesSociais: perfil.mostrarRedesSociais !== 0 ? 1 : 0,
-        mostrarEstatisticas: perfil.mostrarEstatisticas !== 0 ? 1 : 0,
         mostrarCursos: perfil.mostrarCursos !== 0 ? 1 : 0,
         preferenciaTema: perfil.preferenciaTema || 'light',
       },

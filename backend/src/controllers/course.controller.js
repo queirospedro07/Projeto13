@@ -172,7 +172,6 @@ const obterCurso = async (pedido, resposta) => {
         price: curso.price,
         precoReferencia: await obterPrecoReferencia(curso.id),
         eGratuito: curso.eGratuito === 1 || curso.price === 0,
-        featured: curso.featured === 1,
         duracaoHoras: curso.duracaoHoras,
         language: curso.language,
         creator: {
@@ -283,63 +282,10 @@ const obterCursoPorId = async (pedido, resposta) => {
     const modulos = await Curso.listarModulosPorCursoIdParaObterCursoPorId([curso.id]);
     let modulosComAulas = await assincronoMap(modulos, async (m) => {
       const aulas = await Curso.listarAulasPorModuloIdParaAulas([m.id]);
-      const formattedAulas = await assincronoMap(aulas, async (l) => {
-        let questionarioObj = null;
-        let cleanConteudo = l.content || '';
+      const formattedAulas = aulas.map((l) => {
+        let cleanConteudo = l.type === 'quiz' ? '' : l.content || '';
         let richArticleObj = null;
-        if (l.type === 'quiz') {
-          if (l.content) {
-            try {
-              const parsed = lerJsonCompativel(l.content);
-              if (parsed && (Array.isArray(parsed.questions) || parsed.title)) {
-                questionarioObj = parsed;
-                cleanConteudo =
-                  parsed.description ||
-                  'Responda às questões para validar a sua compreensão da matéria.';
-              }
-            } catch (_) {}
-          }
-
-          if (!questionarioObj && l.quiz_id) {
-            const perguntas = await Curso.listarPerguntasPorQuestionarioId([l.quiz_id]);
-
-            questionarioObj = {
-              id: l.quiz_id,
-              title: l.quiz_title,
-              recompensaExperiencia: l.quiz_xpReward,
-              questions: perguntas.map((q) => {
-                let parsedOpcoes;
-                try {
-                  parsedOpcoes =
-                    typeof q.options === 'string' ? lerJsonCompativel(q.options) : q.options;
-                } catch (_) {
-                  parsedOpcoes = [];
-                }
-
-                const formattedOpcoes = Array.isArray(parsedOpcoes)
-                  ? parsedOpcoes.map((opt, idx) => ({
-                      id: `opt-${q.id}-${idx}`,
-                      text: typeof opt === 'string' ? opt : opt.text,
-                      isCorrect: idx === q.indiceOpcaoCorreta,
-                    }))
-                  : [];
-
-                return {
-                  id: q.id,
-                  question: q.question,
-                  options: formattedOpcoes,
-                  explanation: q.explanation,
-                  points: 10,
-                  type: 'single',
-                };
-              }),
-            };
-            if (!cleanConteudo || cleanConteudo.trim().startsWith('{')) {
-              cleanConteudo =
-                'Responda às questões práticas para testar os seus conhecimentos desta aula.';
-            }
-          }
-        } else if (l.type === 'text' || l.type === 'article') {
+        if (l.type === 'text' || l.type === 'article') {
           if (l.content && l.content.trim().startsWith('{')) {
             try {
               const parsed = lerJsonCompativel(l.content);
@@ -357,10 +303,8 @@ const obterCursoPorId = async (pedido, resposta) => {
           type: l.type,
           duracaoMinutos: l.duracaoMinutos,
           indiceOrdem: l.indiceOrdem,
-          recompensaExperiencia: l.recompensaExperiencia,
           urlVideo: l.urlVideo,
           content: cleanConteudo,
-          quiz: questionarioObj,
           richArticle: richArticleObj,
         };
       });

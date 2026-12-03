@@ -63,7 +63,7 @@ async function emitirCertificado(utilizadorId, cursoId) {
     const id = randomUUID();
 
     await executar(
-      'INSERT INTO certificados (id, id_utilizador, id_curso, nome_destinatario, titulo_curso, id_credencial, emitido_em, pontuacao) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)',
+      'INSERT INTO certificados (id, id_utilizador, id_curso, nome_destinatario, titulo_curso, id_credencial, emitido_em) VALUES ($1, $2, $3, $4, $5, $6, $7)',
       [
         id,
         utilizadorId,
@@ -72,7 +72,6 @@ async function emitirCertificado(utilizadorId, cursoId) {
         curso.title,
         `NEXO-${randomUUID().replaceAll('-', '').toUpperCase()}`,
         new Date().toISOString(),
-        100,
       ],
     );
 
@@ -113,7 +112,7 @@ async function concluirAula(utilizador, cursoIdentificador, aulaId) {
     const agora = new Date().toISOString();
     if (!inscricao) {
       await executar(
-        'INSERT INTO inscricoes (id, id_utilizador, id_curso, inscrito_em, percentagem_progresso) VALUES ($1, $2, $3, $4, 0)',
+        'INSERT INTO inscricoes (id, id_utilizador, id_curso, inscrito_em) VALUES ($1, $2, $3, $4)',
         [randomUUID(), utilizador.id, curso.id, agora],
       );
       inscricao = await consultarUm(
@@ -154,16 +153,11 @@ async function concluirAula(utilizador, cursoIdentificador, aulaId) {
     );
     const concluidoContar = aulas.filter((registo) => done.has(registo.id)).length;
     const todosConcluido = aulas.length > 0 && concluidoContar === aulas.length;
-    const percentagem = todosConcluido
-      ? 100
-      : aulas.length
-        ? Math.min(99, Math.round((concluidoContar / aulas.length) * 100))
-        : 0;
-
     await executar(
-      'UPDATE inscricoes SET percentagem_progresso = $1, concluido_em = $2, id_ultima_aula = $3 WHERE id = $4',
-      [percentagem, percentagem === 100 ? agora : null, aulaId, inscricao.id],
+      'UPDATE inscricoes SET concluido_em = $1, id_ultima_aula = $2 WHERE id = $3',
+      [todosConcluido ? inscricao.concluidoEm || agora : null, aulaId, inscricao.id],
     );
+    await executar('DELETE FROM inscricao_progresso_importado WHERE id_inscricao = $1', [inscricao.id]);
 
     const certificado =
       todosConcluido && (await podeEmitirCertificado(utilizador.id, curso.id))
@@ -179,7 +173,6 @@ async function concluirAula(utilizador, cursoIdentificador, aulaId) {
           isCompleted: Boolean(registo.completed),
         })),
       },
-      xpGained: 0,
       completedCount: concluidoContar,
       totalCount: aulas.length,
     };

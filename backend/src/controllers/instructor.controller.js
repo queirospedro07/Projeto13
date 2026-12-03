@@ -215,26 +215,6 @@ const obterFormadorCursosPorCursoId = async (pedido, resposta) => {
           } catch {}
         }
 
-        if (les.type === 'quiz' && !les.quiz) {
-          const q = await Formador.procurarQPorAulaId([les.id]);
-          if (q) {
-            const perguntas = await Formador.listarPerguntasPorQuestionarioId([q.id]);
-
-            q.questions = perguntas.map((qq) => ({
-              ...qq,
-              options: (() => {
-                try {
-                  return typeof qq.options === 'string'
-                    ? lerJsonCompativel(qq.options)
-                    : qq.options || [];
-                } catch (_) {
-                  return [];
-                }
-              })(),
-            }));
-            les.quiz = q;
-          }
-        }
       }
     }
 
@@ -382,7 +362,6 @@ const atualizarFormadorCursosPorCursoId = async (pedido, resposta) => {
         dificuldade?.trim() ?? null,
         language?.trim() ?? null,
         (isGratuito ?? pertencente.eGratuito) ? 0 : Number(preco ?? pertencente.price),
-        (isGratuito ?? pertencente.eGratuito) ? 1 : 0,
         seguroIsPublicado,
         miniaturaUrl !== undefined ? miniaturaUrl : null,
         miniaturaPosicao || null,
@@ -443,8 +422,8 @@ const atualizarFormadorCursosPorCursoId = async (pedido, resposta) => {
           if (!recebidaModIds.has(exMod.id)) {
             const exAulas = await Formador.listarExAulasPorModuloId([exMod.id]);
             for (const el of exAulas) {
-              await Formador.eliminarQuestionarioPerguntasPorAulaId([el.id]);
-              await Formador.eliminarQuestionariosPorAulaId([el.id]);
+
+
               await Formador.eliminarAulaProgressoPorAulaId([el.id]);
               await Formador.eliminarNotasPorAulaId([el.id]);
             }
@@ -491,8 +470,8 @@ const atualizarFormadorCursosPorCursoId = async (pedido, resposta) => {
             );
             for (const exLes of existenteAulas) {
               if (!recebidaLesIds.has(exLes.id)) {
-                await Formador.eliminarQuestionarioPerguntasPorAulaId([exLes.id]);
-                await Formador.eliminarQuestionariosPorAulaId([exLes.id]);
+
+
                 await Formador.eliminarAulaProgressoPorAulaId([exLes.id]);
                 await Formador.eliminarNotasPorAulaId([exLes.id]);
                 await Formador.eliminarAulasPorId([exLes.id]);
@@ -521,7 +500,6 @@ const atualizarFormadorCursosPorCursoId = async (pedido, resposta) => {
                   les.urlVideo || '',
                   Number(les.duracaoMinutos ?? 15),
                   lIdx,
-                  Number(les.recompensaExperiencia || 25),
                   lesId,
                   modId,
                 ]);
@@ -537,62 +515,9 @@ const atualizarFormadorCursosPorCursoId = async (pedido, resposta) => {
                   les.urlVideo || '',
                   Number(les.duracaoMinutos ?? 15),
                   lIdx,
-                  Number(les.recompensaExperiencia || 25),
                 ]);
               }
 
-              if (les.quiz) {
-                const questionarioId = `quiz-${lesId}`;
-                const qExists = await Formador.procurarQExistsPorAulaId([lesId]);
-                if (qExists) {
-                  await Formador.atualizarQuestionariosPorTituloAndDescricaoAndAprovacaoPontuacaoAndExperienciaRewardAndId(
-                    [
-                      les.quiz.title || `Questionário: ${les.title}`,
-                      les.quiz.description || '',
-                      Number(les.quiz.pontuacaoAprovacao || 70),
-                      Number(les.quiz.recompensaExperiencia || 50),
-                      qExists.id,
-                    ],
-                  );
-                  await Formador.eliminarQuestionarioPerguntasPorQuestionarioId([qExists.id]);
-                } else {
-                  await Formador.inserirQuestionarios([
-                    questionarioId,
-                    lesId,
-                    les.quiz.title || `Questionário: ${les.title}`,
-                    les.quiz.description || '',
-                    Number(les.quiz.pontuacaoAprovacao || 70),
-                    Number(les.quiz.recompensaExperiencia || 50),
-                  ]);
-                }
-
-                const ativoQuestionarioId = qExists ? qExists.id : questionarioId;
-                if (Array.isArray(les.quiz.questions)) {
-                  await assincronoParaCada(les.quiz.questions, async (q, qIdx) => {
-                    const qId = randomUUID();
-                    const opcoesArray = Array.isArray(q.options)
-                      ? q.options.map((opt) => (typeof opt === 'string' ? opt : opt.text))
-                      : ['Opção A', 'Opção B'];
-                    let corretaOpcaoIndice = 0;
-                    if (Array.isArray(q.options)) {
-                      const idx = q.options.findIndex((opt) => opt && opt.isCorrect);
-                      if (idx >= 0) corretaOpcaoIndice = idx;
-                    } else if (q.indiceOpcaoCorreta !== undefined) {
-                      corretaOpcaoIndice = Number(q.indiceOpcaoCorreta);
-                    }
-
-                    await Formador.inserirQuestionarioPerguntas([
-                      qId,
-                      ativoQuestionarioId,
-                      q.question || `Questão ${qIdx + 1}`,
-                      JSON.stringify(opcoesArray),
-                      corretaOpcaoIndice,
-                      q.explanation || '',
-                      qIdx,
-                    ]);
-                  });
-                }
-              }
             });
           }
         });
@@ -875,7 +800,6 @@ const enviarFormadorCursos = async (pedido, resposta) => {
         capaUrl || null,
         capaPosicao || '50% 50%',
         isGratuito ? 0 : Number(preco || 0),
-        isGratuito ? 1 : 0,
         isPub,
         aprovacaoEstado,
         agora,
@@ -920,7 +844,7 @@ const enviarFormadorCursos = async (pedido, resposta) => {
                       ? JSON.stringify(les.customData)
                       : les.content || '';
 
-              await Formador.inserirAulasParaLookup([
+              await Formador.inserirAulas([
                 lesId,
                 modId,
                 les.title ?? `Aula ${lIdx + 1}`,
@@ -929,45 +853,7 @@ const enviarFormadorCursos = async (pedido, resposta) => {
                 les.urlVideo || '',
                 Number(les.duracaoMinutos ?? 15),
                 lIdx,
-                Number(les.recompensaExperiencia || 25),
               ]);
-              if (les.quiz) {
-                const questionarioId = randomUUID();
-
-                await Formador.inserirQuestionariosParaLookup([
-                  questionarioId,
-                  lesId,
-                  les.quiz.title || `Questionário: ${les.title}`,
-                  les.quiz.description || '',
-                  Number(les.quiz.pontuacaoAprovacao || 70),
-                  Number(les.quiz.recompensaExperiencia || 50),
-                ]);
-                if (Array.isArray(les.quiz.questions)) {
-                  await assincronoParaCada(les.quiz.questions, async (q, qIdx) => {
-                    const qId = randomUUID();
-                    const opcoesArray = Array.isArray(q.options)
-                      ? q.options.map((opt) => (typeof opt === 'string' ? opt : opt.text))
-                      : ['Opção A', 'Opção B', 'Opção C', 'Opção D'];
-                    let corretaOpcaoIndice = 0;
-                    if (Array.isArray(q.options)) {
-                      const idx = q.options.findIndex((opt) => opt && opt.isCorrect);
-                      if (idx >= 0) corretaOpcaoIndice = idx;
-                    } else if (q.indiceOpcaoCorreta !== undefined) {
-                      corretaOpcaoIndice = Number(q.indiceOpcaoCorreta);
-                    }
-
-                    await Formador.inserirQuestionarioPerguntasParaLookup([
-                      qId,
-                      questionarioId,
-                      q.question || `Questão ${qIdx + 1}`,
-                      JSON.stringify(opcoesArray),
-                      corretaOpcaoIndice,
-                      q.explanation || '',
-                      qIdx,
-                    ]);
-                  });
-                }
-              }
             });
           }
         });
@@ -1014,8 +900,6 @@ const obterFormadorMembros = async (pedido, resposta) => {
         username: m.username,
         urlAvatar: m.urlAvatar,
         email: m.email,
-        level: m.level,
-        xp: m.xp,
       },
     }));
 
@@ -1140,7 +1024,6 @@ const enviarFormadorCursosPorCursoIdColaboradores = async (pedido, resposta) => 
       username: destinoUtilizador.username,
       email: destinoUtilizador.email,
       urlAvatar: destinoUtilizador.urlAvatar,
-      level: destinoUtilizador.level,
     });
   } catch (erro) {
     console.error('Add collaborator error:', erro);

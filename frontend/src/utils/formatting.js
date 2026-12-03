@@ -14,10 +14,6 @@ export const formatarBytes = (bytes) => {
   return `${parseFloat((bytes / Math.pow(k, i)).toFixed(1))} ${sizes[i]}`;
 };
 
-export const formatarExperiencia = (experiencia) => {
-  return `${(experiencia || 0).toLocaleString('pt-PT')} XP`;
-};
-
 export const formatarDificuldade = (dificuldade) => {
   switch (dificuldade?.toLowerCase()) {
     case 'beginner':

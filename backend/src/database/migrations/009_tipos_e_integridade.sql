@@ -1,5 +1,49 @@
 SET LOCAL TIME ZONE 'UTC';
 
+DO $validar_sinalizadores$
+DECLARE
+  campo record;
+  invalido boolean;
+BEGIN
+  FOR campo IN SELECT * FROM (VALUES
+      ('utilizadores', 'esta_suspenso'),
+      ('utilizadores', 'admin_formador'),
+      ('perfis', 'e_publico'),
+      ('perfis', 'mostrar_sequencia'),
+      ('perfis', 'mostrar_classificacao'),
+      ('perfis', 'mostrar_biografia'),
+      ('perfis', 'mostrar_localizacao'),
+      ('perfis', 'mostrar_redes_sociais'),
+      ('perfis', 'mostrar_estatisticas'),
+      ('perfis', 'mostrar_cursos'),
+      ('perfis', 'mostrar_insignias'),
+      ('cursos', 'e_gratuito'),
+      ('cursos', 'e_publicado'),
+      ('cursos', 'destaque'),
+      ('cursos', 'permitir_partilha_ecra_aluno'),
+      ('cursos', 'permitir_camara_aluno'),
+      ('submissoes_questionario', 'aprovado'),
+      ('submissoes_questionario', 'pendente'),
+      ('inscricoes', 'esta_oculto'),
+      ('progresso_aulas', 'concluido'),
+      ('espacos', 'e_privado'),
+      ('canais', 'e_voz'),
+      ('canais', 'esta_bloqueado'),
+      ('mensagens', 'esta_afixado'),
+      ('tentativas_quiz', 'passou'),
+      ('notificacoes', 'esta_lida'),
+      ('mensagens_diretas', 'esta_lida')
+  ) AS sinalizador(tabela, coluna)
+  LOOP
+    EXECUTE format('SELECT EXISTS (SELECT 1 FROM %I WHERE %I NOT IN (0, 1))', campo.tabela, campo.coluna)
+    INTO invalido;
+    IF invalido THEN
+      RAISE EXCEPTION 'Sinalizador inválido antes da migração: %.%.', campo.tabela, campo.coluna;
+    END IF;
+  END LOOP;
+END;
+$validar_sinalizadores$;
+
 DROP VIEW consulta_categorias;
 
 DROP VIEW consulta_tokens_recuperacao;

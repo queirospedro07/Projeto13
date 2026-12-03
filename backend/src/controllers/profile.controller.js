@@ -26,7 +26,6 @@ const obterPerfilUtilizadorPorIdentificador = async (pedido, resposta) => {
     const mostrarBiografia = utilizador.mostrarBiografia !== 0;
     const mostrarLocalizacao = utilizador.mostrarLocalizacao !== 0;
     const mostrarRedesSociais = utilizador.mostrarRedesSociais !== 0;
-    const mostrarEstatisticas = utilizador.mostrarEstatisticas !== 0;
     if (!isSelf && !isPublico) {
       return resposta.json({
         id: utilizador.id,
@@ -51,9 +50,6 @@ const obterPerfilUtilizadorPorIdentificador = async (pedido, resposta) => {
       urlAvatar: utilizador.urlAvatar,
       bio: !isSelf && !mostrarBiografia ? null : utilizador.bio,
       location: !isSelf && !mostrarLocalizacao ? null : utilizador.location,
-      objetivoDiarioMinutos: !isSelf && !mostrarEstatisticas ? 0 : utilizador.objetivoDiarioMinutos,
-      minutosHoje: !isSelf && !mostrarEstatisticas ? 0 : utilizador.minutosHoje,
-      minutosTotais: !isSelf && !mostrarEstatisticas ? 0 : utilizador.minutosTotais,
       profile: {
         headline: !isSelf && !mostrarBiografia ? null : utilizador.headline,
         ligacoesRedesSociais:
@@ -67,7 +63,6 @@ const obterPerfilUtilizadorPorIdentificador = async (pedido, resposta) => {
         mostrarBiografia: utilizador.mostrarBiografia !== 0 ? 1 : 0,
         mostrarLocalizacao: utilizador.mostrarLocalizacao !== 0 ? 1 : 0,
         mostrarRedesSociais: utilizador.mostrarRedesSociais !== 0 ? 1 : 0,
-        mostrarEstatisticas: utilizador.mostrarEstatisticas !== 0 ? 1 : 0,
         mostrarCursos: utilizador.mostrarCursos !== 0 ? 1 : 0,
       },
       courses: await (async () => {
@@ -124,7 +119,6 @@ const atualizarPerfilPerfil = async (pedido, resposta) => {
       mostrarBiografia: mostrarBiografia,
       mostrarLocalizacao: mostrarLocalizacao,
       mostrarRedesSociais: mostrarRedesSociais,
-      mostrarEstatisticas: mostrarEstatisticas,
       mostrarCursos: mostrarCursos,
     } = pedido.body;
     let cleanSocialLigacoes;
@@ -175,7 +169,6 @@ const atualizarPerfilPerfil = async (pedido, resposta) => {
       mostrarBiografia,
       mostrarLocalizacao,
       mostrarRedesSociais,
-      mostrarEstatisticas,
       mostrarCursos,
     ])
       if (valor !== undefined && ![true, false, 0, 1].includes(valor))
@@ -207,7 +200,6 @@ const atualizarPerfilPerfil = async (pedido, resposta) => {
           mostrarBiografia !== undefined ? (mostrarBiografia ? 1 : 0) : null,
           mostrarLocalizacao !== undefined ? (mostrarLocalizacao ? 1 : 0) : null,
           mostrarRedesSociais !== undefined ? (mostrarRedesSociais ? 1 : 0) : null,
-          mostrarEstatisticas !== undefined ? (mostrarEstatisticas ? 1 : 0) : null,
           mostrarCursos !== undefined ? (mostrarCursos ? 1 : 0) : null,
           pedido.user.id,
         ]);
@@ -222,7 +214,6 @@ const atualizarPerfilPerfil = async (pedido, resposta) => {
           mostrarBiografia !== undefined ? (mostrarBiografia ? 1 : 0) : 1,
           mostrarLocalizacao !== undefined ? (mostrarLocalizacao ? 1 : 0) : 1,
           mostrarRedesSociais !== undefined ? (mostrarRedesSociais ? 1 : 0) : 1,
-          mostrarEstatisticas !== undefined ? (mostrarEstatisticas ? 1 : 0) : 1,
           mostrarCursos !== undefined ? (mostrarCursos ? 1 : 0) : 1,
         ]);
       }
@@ -250,7 +241,6 @@ const atualizarPerfilPerfil = async (pedido, resposta) => {
           mostrarBiografia: atualizado?.mostrarBiografia !== 0 ? 1 : 0,
           mostrarLocalizacao: atualizado?.mostrarLocalizacao !== 0 ? 1 : 0,
           mostrarRedesSociais: atualizado?.mostrarRedesSociais !== 0 ? 1 : 0,
-          mostrarEstatisticas: atualizado?.mostrarEstatisticas !== 0 ? 1 : 0,
           mostrarCursos: atualizado?.mostrarCursos !== 0 ? 1 : 0,
         },
       },

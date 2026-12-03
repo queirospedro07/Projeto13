@@ -7,8 +7,7 @@ const Utilizador = {
     return await consultarUm(
       `SELECT id, email, nome_utilizador AS username,
              nome AS name, papel AS role, url_avatar AS "urlAvatar", biografia AS bio,
-             localizacao AS location, meta_diaria_minutos AS "objetivoDiarioMinutos", minutos_hoje AS "minutosHoje",
-             minutos_totais AS "minutosTotais", esta_suspenso AS "estaSuspenso",
+             localizacao AS location, esta_suspenso AS "estaSuspenso",
              criado_em AS "criadoEm", atualizado_em AS "atualizadoEm"
       FROM utilizadores
       WHERE LOWER(email) = $1`,
@@ -19,8 +18,7 @@ const Utilizador = {
     return await consultarUm(
       `SELECT id, email, nome_utilizador AS username,
              nome AS name, papel AS role, url_avatar AS "urlAvatar", biografia AS bio,
-             localizacao AS location, meta_diaria_minutos AS "objetivoDiarioMinutos", minutos_hoje AS "minutosHoje",
-             minutos_totais AS "minutosTotais", esta_suspenso AS "estaSuspenso",
+             localizacao AS location, esta_suspenso AS "estaSuspenso",
              criado_em AS "criadoEm", atualizado_em AS "atualizadoEm"
       FROM utilizadores
       WHERE LOWER(nome_utilizador) = $1`,
@@ -56,8 +54,8 @@ const Utilizador = {
 
     await transacao(async () => {
       await executar(
-        `INSERT INTO utilizadores (id, email, nome_utilizador, hash_palavra_passe, nome, papel, url_avatar, biografia, localizacao, meta_diaria_minutos, minutos_hoje, minutos_totais, esta_suspenso, criado_em, atualizado_em)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, '', '', 45, 0, 0, false, $8, $9)`,
+        `INSERT INTO utilizadores (id, email, nome_utilizador, hash_palavra_passe, nome, papel, url_avatar, biografia, localizacao, esta_suspenso, criado_em, atualizado_em)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, '', '', false, $8, $9)`,
         [
           utilizadorId,
           cleanEmail,
@@ -76,8 +74,8 @@ const Utilizador = {
           [utilizadorId, agora, '2026-10-15'],
         );
       await executar(
-        `INSERT INTO perfis (id, id_utilizador, titulo_perfil, e_publico, mostrar_classificacao, preferencia_tema)
-         VALUES ($1, $2, '', true, true, 'light')`,
+        `INSERT INTO perfis (id, id_utilizador, titulo_perfil, e_publico, preferencia_tema)
+         VALUES ($1, $2, '', true, 'light')`,
         [`prof-${utilizadorId}`, utilizadorId],
       );
       await executar(
@@ -106,9 +104,6 @@ const Utilizador = {
       location: 'localizacao',
       urlAvatar: 'url_avatar',
       role: 'papel',
-      objetivoDiarioMinutos: 'meta_diaria_minutos',
-      minutosHoje: 'minutos_hoje',
-      minutosTotais: 'minutos_totais',
       estaSuspenso: 'esta_suspenso',
     };
     const seguroKeys = Object.keys(campos).filter((k) => COLUMN_MAP[k]);

@@ -8,10 +8,10 @@ const Perfil = {
   procurarUtilizadorPorId(parametros = []) {
     return consultarUm(
       `SELECT u.id, u.name, u.username, u.role, u."urlAvatar", u.bio, u.location,
-             u."objetivoDiarioMinutos", u."minutosHoje", u."minutosTotais", u."criadoEm",
+             u."criadoEm",
              p.headline, p.website, p.github, p.linkedin, p."urlCapa", p."preferenciaTema",
              p."ePublico", p."mostrarBiografia", p."mostrarLocalizacao",
-             p."mostrarRedesSociais", p."mostrarEstatisticas", p."mostrarCursos"
+             p."mostrarRedesSociais", p."mostrarCursos"
       FROM consulta_utilizadores u
       LEFT JOIN consulta_perfis p ON u.id = p."idUtilizador"
       WHERE LOWER(u.username) = $1 OR u.id = $2`,
@@ -54,9 +54,8 @@ const Perfil = {
           mostrar_biografia = COALESCE($7, mostrar_biografia),
           mostrar_localizacao = COALESCE($8, mostrar_localizacao),
           mostrar_redes_sociais = COALESCE($9, mostrar_redes_sociais),
-          mostrar_estatisticas = COALESCE($10, mostrar_estatisticas),
-          mostrar_cursos = COALESCE($11, mostrar_cursos)
-          WHERE id_utilizador = $12`,
+          mostrar_cursos = COALESCE($10, mostrar_cursos)
+          WHERE id_utilizador = $11`,
       parametros,
     );
   },
@@ -64,19 +63,18 @@ const Perfil = {
     return executar(
       `INSERT INTO perfis
           (id, id_utilizador, titulo_perfil, url_banner, preferencia_tema,
-           e_publico, mostrar_biografia, mostrar_localizacao, mostrar_redes_sociais, mostrar_estatisticas, mostrar_cursos)
-          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+           e_publico, mostrar_biografia, mostrar_localizacao, mostrar_redes_sociais, mostrar_cursos)
+          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
       parametros,
     );
   },
   procurarAtualizadoPorId(parametros = []) {
     return consultarUm(
       `SELECT u.id, u.email, u.username, u.name, u.role, u."urlAvatar", u.bio, u.location,
-             u."objetivoDiarioMinutos", u."minutosHoje", u."minutosTotais",
              u."estaSuspenso", u."criadoEm", u."atualizadoEm",
              p.headline, p.website, p.github, p.linkedin, p."urlCapa", p."preferenciaTema",
              p."ePublico", p."mostrarBiografia", p."mostrarLocalizacao",
-             p."mostrarRedesSociais", p."mostrarEstatisticas", p."mostrarCursos"
+             p."mostrarRedesSociais", p."mostrarCursos"
       FROM consulta_utilizadores u LEFT JOIN consulta_perfis p ON u.id = p."idUtilizador"
       WHERE u.id = $1`,
       parametros,
