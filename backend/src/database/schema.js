@@ -2,65 +2,118 @@ const {
   readFileSync: lerFicheiroSincronizar,
   readdirSync: readdirSincronizar,
 } = require('node:fs');
+const { join } = require('node:path');
 const { createHash: criarResumo } = require('node:crypto');
 const { obterConjuntoLigacoes } = require('./connection.js');
+
+const DIRETORIO = join(__dirname, 'migrations');
+const ATUALIZACAO_CONSULTAS = '006_atualizar_consultas_portugues.sql';
+const INICIO_EVOLUCAO = '001_02_contas-e-perfis.sql';
+const FIM_EVOLUCAO = '001_28_pagamentos-simulados.sql';
+const INTEGRIDADE_EVOLUCAO = '001_41_integridade-do-percurso.sql';
+const REGISTO_EVOLUCAO = '001_41_registar-esquema.sql';
+const INTEGRIDADE_OFICIAL = '015_integridade_do_percurso.sql';
 
 function calcularChecksum(sql) {
   return criarResumo('sha256').update(sql).digest('hex');
 }
 
-async function executarMigracoes(conjuntoLigacoes = obterConjuntoLigacoes()) {
-  const client = await conjuntoLigacoes.connect();
+async function lerHistorico(client) {
+  const { rows } = await client.query('SELECT name, checksum FROM nexo_migrations');
+  return new Map(rows.map(({ name, checksum }) => [name, checksum]));
+}
+
+async function aplicarMigracao(client, nome, sql, checksum) {
   try {
-    await client.query('BEGIN');
+    await client.query(sql);
+    await client.query('INSERT INTO nexo_migrations(name, checksum) VALUES ($1, $2)', [
+      nome,
+      checksum,
+    ]);
+  } catch (erro) {
+    throw new Error(`Falhou a migração ${nome}: ${erro.message}`, { cause: erro });
+  }
+}
+
+function conferirChecksum(nome, sql, checksum, anterior, aceitarVersoesAnteriores) {
+  if (anterior === checksum) return;
+  const sqlLf = sql.replace(/\r\n/g, '\n');
+  const resumos = [checksum, calcularChecksum(sqlLf), calcularChecksum(sqlLf.replace(/\n/g, '\r\n'))];
+  if (
+    resumos.includes(anterior) ||
+    (aceitarVersoesAnteriores &&
+      resumos.some((resumo) => reconhecerConsultaAnterior(nome, anterior, resumo)))
+  ) return;
+  throw new Error(
+    `A migração ${nome} foi alterada depois de aplicada. Resumo aplicado: ${anterior}; resumo do ficheiro: ${checksum}.`,
+  );
+}
+
+async function consolidarEvolucao(client, historico) {
+  if (!historico.has(FIM_EVOLUCAO)) {
+    throw new Error('Aplica as migrações da evolução até à etapa 28 para poder consolidar a base.');
+  }
+
+  // A migração 015 tem o mesmo SQL que a migração de integridade da etapa 41.
+  const sqlIntegridade = lerFicheiroSincronizar(join(DIRETORIO, INTEGRIDADE_OFICIAL), 'utf8');
+  if (!historico.has(INTEGRIDADE_EVOLUCAO)) {
+    await aplicarMigracao(client, INTEGRIDADE_EVOLUCAO, sqlIntegridade, calcularChecksum(sqlIntegridade));
+  }
+  const sqlRegisto = lerFicheiroSincronizar(join(DIRETORIO, 'evolucao', REGISTO_EVOLUCAO), 'utf8');
+  await aplicarMigracao(client, REGISTO_EVOLUCAO, sqlRegisto, calcularChecksum(sqlRegisto));
+  return lerHistorico(client);
+}
+
+async function executarMigracoes(conjuntoLigacoes = obterConjuntoLigacoes(), schema) {
+  const nomes = readdirSincronizar(DIRETORIO, { withFileTypes: true })
+    .filter((ficheiro) => ficheiro.isFile() && ficheiro.name.endsWith('.sql'))
+    .map((ficheiro) => ficheiro.name)
+    .sort();
+  if (!nomes.length) throw new Error('A pasta de migrações PostgreSQL está vazia.');
+
+  const client = await conjuntoLigacoes.connect();
+  let erroLigacao;
+  try {
+    await client.query('BEGIN ISOLATION LEVEL READ COMMITTED');
     await client.query('SELECT pg_advisory_xact_lock(63842915)');
+    if (schema) {
+      const { rows: [{ atual }] } = await client.query('SELECT current_schema() AS atual');
+      if (atual !== schema) throw new Error(`O esquema PostgreSQL "${schema}" não está acessível.`);
+    }
+
     await client.query(
       'CREATE TABLE IF NOT EXISTS nexo_migrations (name TEXT PRIMARY KEY, checksum TEXT NOT NULL, applied_at TIMESTAMPTZ NOT NULL DEFAULT now())',
     );
 
-    const diretorio = require('node:path').resolve(__dirname, './migrations/');
-    for (const nome of readdirSincronizar(diretorio)
-      .filter((ficheiro) => ficheiro.endsWith('.sql'))
-      .sort()) {
-      const sql = lerFicheiroSincronizar(
-        require('node:path').resolve(__dirname, `./migrations/${nome}`),
-        'utf8',
-      );
-      const checksum = calcularChecksum(sql);
-      const existente = (
-        await client.query('SELECT checksum FROM nexo_migrations WHERE name = $1', [nome])
-      ).rows[0];
-      if (existente && existente.checksum !== checksum) {
-        const sqlLf = sql.replace(/\r\n/g, '\n');
-        const resumos = [checksum, calcularChecksum(sqlLf), calcularChecksum(sqlLf.replace(/\n/g, '\r\n'))];
-        const atualizacaoDisponivel = require('node:fs').existsSync(
-          require('node:path').join(diretorio, '006_atualizar_consultas_portugues.sql'),
-        );
-        if (
-          !resumos.includes(existente.checksum) &&
-          (!atualizacaoDisponivel ||
-            !resumos.some((resumo) => reconhecerConsultaAnterior(nome, existente.checksum, resumo)))
-        )
-          throw new Error(
-            `A migração ${nome} foi alterada depois de aplicada. Resumo aplicado: ${existente.checksum}; resumo do ficheiro: ${checksum}.`,
-          );
+    let historico = await lerHistorico(client);
+    if (historico.has(INICIO_EVOLUCAO) && !historico.has(REGISTO_EVOLUCAO)) {
+      if (nomes.some((nome) => historico.has(nome))) {
+        throw new Error('O histórico mistura migrações oficiais com uma evolução por consolidar.');
       }
+      historico = await consolidarEvolucao(client, historico);
+    }
 
-      if (!existente) {
-        await client.query(sql);
-        await client.query('INSERT INTO nexo_migrations(name, checksum) VALUES ($1, $2)', [
-          nome,
-          checksum,
-        ]);
+    const aceitarVersoesAnteriores = nomes.includes(ATUALIZACAO_CONSULTAS);
+    for (const nome of nomes) {
+      const sql = lerFicheiroSincronizar(join(DIRETORIO, nome), 'utf8');
+      const checksum = calcularChecksum(sql);
+      if (historico.has(nome)) {
+        conferirChecksum(nome, sql, checksum, historico.get(nome), aceitarVersoesAnteriores);
+      } else {
+        await aplicarMigracao(client, nome, sql, checksum);
       }
     }
 
     await client.query('COMMIT');
   } catch (erro) {
-    await client.query('ROLLBACK');
+    try {
+      await client.query('ROLLBACK');
+    } catch (erroRollback) {
+      erroLigacao = erroRollback;
+    }
     throw erro;
   } finally {
-    client.release();
+    client.release(erroLigacao);
   }
 }
 

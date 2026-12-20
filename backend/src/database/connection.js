@@ -117,7 +117,7 @@ async function ligarBaseDados() {
 
   const { executarMigracoes } = require('./schema.js');
 
-  await executarMigracoes();
+  await executarMigracoes(obterConjuntoLigacoes(), process.env.DATABASE_SCHEMA || 'public');
 
   return obterConjuntoLigacoes();
 }

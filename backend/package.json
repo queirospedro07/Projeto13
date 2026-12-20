@@ -9,7 +9,7 @@
     "admin:create": "node create-admin.js",
     "account:promote": "node promote-admin.js",
     "production:check": "node check-production.js",
-    "test:database": "node --test test/database-normalization.test.js"
+    "test:database": "node --test --test-isolation=none test/database-normalization.test.js"
   },
   "engines": {
     "node": "24.x"

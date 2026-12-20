@@ -5,7 +5,7 @@ const { mkdtemp, readFile, readdir, rm } = require('node:fs/promises');
 const { basename, dirname, join, resolve } = require('node:path');
 const { tmpdir } = require('node:os');
 const { createServer } = require('node:net');
-const { Client } = require('pg');
+const { Client, Pool } = require('pg');
 
 async function obterPorta() {
   const servidor = createServer();
@@ -89,6 +89,26 @@ test('migrar o esquema anterior para o modelo normalizado e conservar os dados',
     await base.initialise();
     await base.start();
     ligada = true;
+    await base.createDatabase('nexo_instalacao');
+    const instalacao = new Pool({ connectionString: url.replace(/\/postgres$/, '/nexo_instalacao') });
+    try {
+      const { executarMigracoes } = require('../src/database/schema.js');
+      await assert.rejects(executarMigracoes(instalacao, 'inexistente'), /não está acessível/);
+      assert.equal((await instalacao.query("SELECT to_regclass('nexo_migrations') AS tabela")).rows[0].tabela, null);
+
+      await Promise.all([
+        executarMigracoes(instalacao, 'public'),
+        executarMigracoes(instalacao, 'public'),
+      ]);
+      const { rows } = await instalacao.query('SELECT name FROM nexo_migrations ORDER BY name');
+      const nomes = (await readdir(join(__dirname, '../src/database/migrations')))
+        .filter((nome) => nome.endsWith('.sql'))
+        .sort();
+      assert.deepEqual(rows.map(({ name }) => name), nomes);
+    } finally {
+      await instalacao.end();
+    }
+
     await client.connect();
     await criarBaseLegada(client);
     await inserirDadosLegados(client);
@@ -97,6 +117,8 @@ test('migrar o esquema anterior para o modelo normalizado e conservar os dados',
     fecharBaseDados = connection.fecharBaseDados;
     await connection.ligarBaseDados();
     await connection.ligarBaseDados();
+
+    assert.equal((await client.query("SELECT to_regclass('confirmacoes_email') AS tabela")).rows[0].tabela, null);
 
     const metricasAntigas = await client.query(
       `SELECT column_name FROM information_schema.columns
